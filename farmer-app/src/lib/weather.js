@@ -49,6 +49,18 @@ export function bestTime(day, from = FIRST) {
   return best
 }
 
+/** The day from `from` on in few parts, each good, doubtful or bad for spraying: { level, from, to, why, wind, rainChance } */
+export function dayParts(day, from = FIRST) {
+  const runs = []
+  for (const h of day.filter((h) => h.at >= from)) {
+    const run = runs.at(-1)
+    if (run?.[0].level === h.level) run.push(h)
+    else runs.push([h])
+  }
+  const most = (run, key) => Math.max(...run.map((h) => h[key]))
+  return runs.map((run) => ({ level: run[0].level, from: run[0].at, to: run.at(-1).at + 1, why: mainReason(run), wind: most(run, 'wind'), rainChance: most(run, 'rainChance') }))
+}
+
 /** Why most of the other hours are not good */
 export function mainReason(day) {
   const count = {}

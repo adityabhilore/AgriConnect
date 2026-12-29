@@ -1,34 +1,30 @@
 import { today } from './format'
 import { useLang } from './lang'
 import { useWeather } from './queries'
-import { bestTime, FIRST, mainReason, sprayHours } from './weather'
+import { bestTime, dayParts, FIRST, mainReason, sprayHours } from './weather'
 
 /** The hour in India now, 0 to 23 */
 const hourNow = () => new Date(Date.now() + 5.5 * 36e5).getUTCHours()
 
 /**
- * Which hours of a day are good for spraying, in words and by the hour.
- * Null when there is no weather for it, because the rest of the app does not need it.
+ * When to spray on a day, as one answer: `title` says what to do, `detail` until when or why not, `level` gives its colour.
+ * `parts` is the whole day. Null when there is no weather for it, because the rest of the app does not need it.
  */
 export function useSprayTime(date) {
   const { w } = useLang()
   const weather = useWeather()
   const hours = weather.data ? sprayHours(weather.data.hours, date) : []
-  const from = date === today() ? Math.max(hourNow(), FIRST) : FIRST
-  const left = hours.filter((h) => h.at >= from)
-  if (!left.length) return null
-  const best = bestTime(hours, from)
-  const why = mainReason(left)
-  const most = (key) => Math.max(...left.map((h) => h[key]))
-  return {
-    hours,
-    from,
-    good: Boolean(best),
-    place: weather.data.place,
-    text: best ? w.goodFrom(w.clock(best.from), w.clock(best.to)) : hours.some((h) => h.level === 'good') ? w.noGoodLeft : w.noGoodHour,
-    why: why && (best ? w.otherHours : w.reason)(w.weatherWhy[why]),
-    temperature: most('temperature'),
-    wind: most('wind'),
-    rainChance: most('rainChance'),
+  const now = date === today() && hourNow() >= FIRST ? hourNow() : undefined
+  const parts = dayParts(hours, now)
+  if (!parts.length) return null
+  const best = bestTime(hours, now)
+  const range = best && w.goodFrom(w.clock(best.from), w.clock(best.to))
+  const answer = () => {
+    if (now !== undefined && parts[0].level === 'good') return { level: 'good', title: w.goodNow, detail: w.goodUntil(w.clock(parts[0].to)) }
+    if (best && now !== undefined) return { level: 'care', title: w.waitUntil(w.clock(best.from)), detail: w.goodTime(range) }
+    if (best) return { level: 'good', title: range }
+    const why = mainReason(hours.filter((h) => h.at >= (now ?? FIRST)))
+    return { level: 'bad', title: hours.some((h) => h.level === 'good') ? w.noGoodLeft : w.noGoodHour, detail: w.reason(w.weatherWhy[why]) }
   }
+  return { hours, now, parts, place: weather.data.place, ...answer() }
 }

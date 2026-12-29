@@ -64,7 +64,7 @@ export default function SprayPage() {
         </Card>
       ))}
       <List>
-        {time && !drip && <Item first icon={Clock} color={colors.mint} title={w.sprayHours} detail={time.text} onPress={() => router.push(`/time/${opened.date}`)} />}
+        {time && !drip && <Item first icon={Clock} color={colors.mint} title={w.sprayHours} detail={[time.title, time.detail].filter(Boolean).join(', ')} onPress={() => router.push(`/time/${opened.date}`)} />}
         <Item first={!time || drip} icon={CalendarDays} color={colors.mint} title={w.seeVisit} onPress={() => router.push(`/visit/${opened.visitId}`)} />
         <Item icon={Share2} color={colors.mint} title={w.share} onPress={() => Share.share({ message: spraysToShare(list, title, lang) }).catch(() => {})} />
       </List>

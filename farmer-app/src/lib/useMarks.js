@@ -9,6 +9,7 @@ const FILE = 'marks' // stays after a logout, so nothing the farmer marked gets 
 const listeners = new Set()
 let marks = []
 let sending = false
+let last = null // the one just marked in a list, as long as it can be taken back there
 
 const show = (next) => {
   marks = next
@@ -24,6 +25,12 @@ const subscribe = (tell) => {
 }
 
 export const useMarks = () => useSyncExternalStore(subscribe, () => marks, () => marks)
+const showLast = (spray) => {
+  last = spray
+  listeners.forEach((tell) => tell())
+}
+export const useLast = () => useSyncExternalStore(subscribe, () => last, () => last)
+export const forgetLast = () => last && showLast(null)
 export const anyWaiting = () => marks.length > 0
 export const loadMarks = async () => show((await files.read(FILE).catch(() => null)) ?? [])
 
@@ -55,11 +62,12 @@ export async function sendMarks(client) {
   if (sent) for (const key of ['sprays', 'visit', 'visits']) client.invalidateQueries({ queryKey: [key] })
 }
 
-/** Marks a spray as given or not. It shows at once, with or without internet. */
+/** Marks a spray as given or not. It shows at once, with or without internet. `quick` is for lists: it can be undone for a moment. */
 export function useMark() {
   const client = useQueryClient()
-  return (spray, done) => {
+  return (spray, done, quick) => {
     change(withMark(marks, { id: spray.id, done, on: today(), who: client.getQueryData(['profile'])?.id }))
+    if (quick) showLast(spray)
     sendMarks(client)
   }
 }
