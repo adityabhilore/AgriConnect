@@ -3,9 +3,10 @@ import { useState } from 'react'
 import { useNavigate, useParams } from 'react-router'
 import PaymentFields, { newPayment, paymentBody } from '../components/PaymentFields'
 import PlotFields, { newPlot, plotBody } from '../components/PlotFields'
+import TimeFields from '../components/TimeFields'
 import { Button, Empty, ErrorNote, FormDialog, IconButton, Input, LinkButton, Loaded, PageHeader, Select, Sheet } from '../components/ui'
 import { api } from '../lib/api'
-import { cleanMobile, money, today } from '../lib/format'
+import { cleanMobile, money, today, visitTime } from '../lib/format'
 import { plotNumbers } from '../lib/plots'
 import { useApi, useCrops, useSaved, useVillages, villageOptions } from '../lib/queries'
 import { useForm } from '../lib/useForm'
@@ -192,6 +193,7 @@ function EditFarmerForm({ farmer, villages }) {
   const navigate = useNavigate()
   const saved = useSaved()
   const [resetting, setResetting] = useState(false)
+  const [time, setTime] = useState(visitTime(farmer))
   const { fullName, mobile, villageId, address, visitIntervalDays, nextVisitDate, active } = farmer
   const form = useForm({ fullName, mobile, villageId, address, visitIntervalDays, nextVisitDate, active }, async (v) => {
     await api.put(`/farmers/${farmer.id}`, {
@@ -199,6 +201,8 @@ function EditFarmerForm({ farmer, villages }) {
       mobile: cleanMobile(v.mobile),
       villageId: Number(v.villageId),
       visitIntervalDays: Number(v.visitIntervalDays),
+      nextVisitFrom: time.from || null,
+      nextVisitTo: time.to || null,
     })
     saved('Farmer saved')
     navigate(`/farmers/${farmer.id}`, { replace: true })
@@ -211,6 +215,7 @@ function EditFarmerForm({ farmer, villages }) {
           <div className="grid gap-4 sm:grid-cols-2">
             <Input label="Visit every how many days" {...intervalProps} {...form.bind('visitIntervalDays')} />
             <Input label="Next visit on" type="date" {...form.bind('nextVisitDate')} />
+            <TimeFields value={time} onChange={setTime} />
             <Select
               label="Status"
               options={[['true', 'Active'], ['false', 'Inactive']]}

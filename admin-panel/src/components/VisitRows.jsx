@@ -1,19 +1,29 @@
-import { Phone } from 'lucide-react'
+import { Clock, Phone } from 'lucide-react'
 import { Link } from 'react-router'
-import { agoText, dueText } from '../lib/format'
+import { agoText, dueText, timeText } from '../lib/format'
 import { Button, LinkButton, Tag } from './ui'
 
-/** Farmers who are waiting for a visit. `onMove` adds a button to change the date. */
+/** Farmers who are waiting for a visit. `onMove` adds buttons to change the day and the time. */
 export default function VisitRows({ visits, onMove }) {
   return (
     <ul className="divide-line divide-y">
       {visits.map((v) => (
         <li key={v.farmerId} className="flex flex-wrap items-center gap-x-4 gap-y-2 px-4 py-3 sm:px-5">
           <div className="min-w-48 flex-1">
-            <p className="flex flex-wrap items-center gap-x-2.5">
+            <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
               <Link to={`/farmers/${v.farmerId}`} className="text-lg font-semibold underline-offset-4 hover:underline">
                 {v.fullName}
               </Link>
+              {onMove && !v.nextVisitFrom && (
+                <button type="button" aria-label={`Add a time for ${v.fullName}`} onClick={() => onMove([v])} className="text-vine inline-flex min-h-8 items-center gap-1.5 underline underline-offset-4">
+                  <Clock size={16} aria-hidden /> Add time
+                </button>
+              )}
+              {v.nextVisitFrom && (
+                <span className="bg-lime/45 leafy-sm inline-flex items-center gap-1.5 px-2.5 py-0.5 font-semibold whitespace-nowrap">
+                  <Clock size={16} aria-hidden /> {timeText(v.nextVisitFrom, v.nextVisitTo)}
+                </span>
+              )}
               {v.status === 'OVERDUE' && <Tag tone="pomegranate">{dueText(v.nextVisitDate)}</Tag>}
             </p>
             <p className="text-soft">
@@ -30,8 +40,8 @@ export default function VisitRows({ visits, onMove }) {
               <Phone size={19} aria-hidden />
             </a>
             {onMove && (
-              <Button look="quiet" aria-label={`Move the visit to ${v.fullName}`} onClick={() => onMove([v])}>
-                Move
+              <Button look="quiet" aria-label={`Change the day or time for ${v.fullName}`} title="Change the day or time" onClick={() => onMove([v])}>
+                Change
               </Button>
             )}
             <LinkButton look="quiet" to={`/visits/new?farmer=${v.farmerId}`} aria-label={`Record visit to ${v.fullName}`}>

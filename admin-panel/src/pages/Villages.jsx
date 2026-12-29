@@ -1,4 +1,4 @@
-import { Pencil, Plus, Trash2 } from 'lucide-react'
+import { MapPin, Pencil, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import { Button, Empty, FormDialog, IconButton, Input, Loaded, PageHeader, Sheet } from '../components/ui'
@@ -39,9 +39,43 @@ function DeleteDialog({ village, onClose }) {
   )
 }
 
+const MANY = 8 // from here on a search field helps
+
+function VillageCard({ village: v, onEdit, onDelete }) {
+  return (
+    <li className="border-line leafy raised flex items-start gap-3 border bg-white p-4 pr-2">
+      <span className="bg-sky leafy-sm flex size-12 shrink-0 items-center justify-center" aria-hidden>
+        <MapPin size={23} className="text-[#1d5876]" />
+      </span>
+      <div className="min-w-0 flex-1">
+        <h3 className="text-lg break-words">{v.name}</h3>
+        {v.farmerCount > 0 ? (
+          <Link to={`/farmers?village=${v.id}`} className="text-vine inline-flex min-h-9 items-center underline underline-offset-4">
+            {plural(v.farmerCount, 'farmer')}
+          </Link>
+        ) : (
+          <p className="text-soft inline-flex min-h-9 items-center">No farmers yet</p>
+        )}
+      </div>
+      <div className="-mt-1 flex">
+        <IconButton label={`Edit ${v.name}`} onClick={onEdit}>
+          <Pencil size={19} aria-hidden />
+        </IconButton>
+        <IconButton label={`Delete ${v.name}`} onClick={onDelete}>
+          <Trash2 size={19} aria-hidden />
+        </IconButton>
+      </div>
+    </li>
+  )
+}
+
+/** "Niphad taluka, Nashik district" */
+const areaOf = (v) => [v.taluka && `${v.taluka} taluka`, v.district && `${v.district} district`].filter(Boolean).join(', ') || 'Taluka not written'
+
 export default function Villages() {
   const villages = useVillages()
   const [dialog, setDialog] = useState(null)
+  const [search, setSearch] = useState('')
   const close = () => setDialog(null)
   return (
     <>
@@ -51,34 +85,47 @@ export default function Villages() {
         </Button>
       </PageHeader>
       <Loaded queries={villages}>
-        {(list) => (
-          <Sheet>
-            {list.length === 0 && (
-              <Empty title="No villages yet">
-                <p>Add the villages you visit. Farmers and visits are then grouped by village.</p>
-              </Empty>
-            )}
-            <ul className="divide-line divide-y">
-              {list.map((v) => (
-                <li key={v.id} className="flex items-center gap-2 py-2.5 pr-2 pl-4 sm:pl-5">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-lg font-semibold">{v.name}</p>
-                    <p className="text-soft">{[v.taluka, v.district].filter(Boolean).join(', ')}</p>
-                  </div>
-                  <Link to={`/farmers?village=${v.id}`} className="text-vine px-2 underline-offset-4 hover:underline">
-                    {plural(v.farmerCount, 'farmer')}
-                  </Link>
-                  <IconButton label={`Edit ${v.name}`} onClick={() => setDialog({ type: 'edit', village: v })}>
-                    <Pencil size={19} aria-hidden />
-                  </IconButton>
-                  <IconButton label={`Delete ${v.name}`} onClick={() => setDialog({ type: 'delete', village: v })}>
-                    <Trash2 size={19} aria-hidden />
-                  </IconButton>
-                </li>
-              ))}
-            </ul>
-          </Sheet>
-        )}
+        {(list) => {
+          const wanted = search.trim().toLowerCase()
+          const shown = list.filter((v) => `${v.name} ${v.taluka} ${v.district}`.toLowerCase().includes(wanted))
+          const areas = [...Map.groupBy(shown, areaOf)].sort(([a], [b]) => a.localeCompare(b))
+          return (
+            <>
+              {list.length === 0 && (
+                <Sheet>
+                  <Empty title="No villages yet">
+                    <p>Add the villages you visit. Farmers and visits are then grouped by village.</p>
+                  </Empty>
+                </Sheet>
+              )}
+              {list.length > MANY && (
+                <div className="mb-5 max-w-sm">
+                  <Input label="Find a village or taluka" type="search" required={false} value={search} onChange={(e) => setSearch(e.target.value)} />
+                </div>
+              )}
+              {list.length > 0 && shown.length === 0 && (
+                <Sheet>
+                  <Empty title="No village found" />
+                </Sheet>
+              )}
+              <div className="grid gap-7">
+                {areas.map(([area, inArea]) => (
+                  <section key={area}>
+                    <h2>{area}</h2>
+                    <p className="text-soft mb-3">
+                      {plural(inArea.length, 'village')}, {plural(inArea.reduce((sum, v) => sum + v.farmerCount, 0), 'farmer')}
+                    </p>
+                    <ul className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3">
+                      {inArea.map((v) => (
+                        <VillageCard key={v.id} village={v} onEdit={() => setDialog({ type: 'edit', village: v })} onDelete={() => setDialog({ type: 'delete', village: v })} />
+                      ))}
+                    </ul>
+                  </section>
+                ))}
+              </div>
+            </>
+          )
+        }}
       </Loaded>
       {dialog?.type === 'edit' && <VillageDialog village={dialog.village} onClose={close} />}
       {dialog?.type === 'delete' && <DeleteDialog village={dialog.village} onClose={close} />}

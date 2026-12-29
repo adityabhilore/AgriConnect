@@ -2,9 +2,10 @@ import { useEffect, useState } from 'react'
 import { useNavigate, useParams, useSearchParams } from 'react-router'
 import SprayEditor, { editSpray, sprayBody } from '../components/SprayEditor'
 import { sprayDay } from '../components/SprayList'
+import TimeFields from '../components/TimeFields'
 import { Button, Choices, Empty, ErrorNote, FormDialog, Input, LinkButton, Loaded, PageHeader, Select, Sheet, Textarea } from '../components/ui'
 import { api } from '../lib/api'
-import { acres, addDays, day, today } from '../lib/format'
+import { acres, addDays, day, timeText, today, visitTime } from '../lib/format'
 import { farmConditions } from '../lib/labels'
 import { useApi, usePage, useProducts, useSaved, useVillages, villageOptions } from '../lib/queries'
 import { dayNumber, kindName, startLabel, stillPlanned, titleOf } from '../lib/spray'
@@ -137,6 +138,7 @@ function VisitForm({ farmer, products, allSprays, visit }) {
   const [deleting, setDeleting] = useState(false)
   // Until the consultant picks a date, the next visit follows the visit date
   const [nextChosen, setNextChosen] = useState(Boolean(visit))
+  const [time, setTime] = useState(visitTime(visit))
   const [sprays, setSprays] = useState(() => (visit?.sprays ?? []).map(editSpray))
   const [stopped, setStopped] = useState(() => (visit ? allSprays.filter((s) => s.stoppedByVisitId === visit.id).map((s) => s.id) : []))
   const firstPlot = farmer.plots.length === 1 ? farmer.plots[0] : null
@@ -160,6 +162,8 @@ function VisitForm({ farmer, products, allSprays, visit }) {
         farmerId: farmer.id,
         plotId: v.plotId === '' ? null : Number(v.plotId),
         cycleStart: v.cycleStart || null,
+        nextVisitFrom: time.from || null,
+        nextVisitTo: time.to || null,
         sprays: sprays.map(sprayBody),
         stopSprayIds: stopped.filter((id) => earlier.some((s) => s.id === id)),
       }
@@ -214,7 +218,7 @@ function VisitForm({ farmer, products, allSprays, visit }) {
 
         <Sheet className="space-y-4 p-4 sm:p-6">
           <h2>Next visit</h2>
-          <div className="max-w-72">
+          <div className="max-w-80 space-y-4">
             <Input
               label="Date"
               type="date"
@@ -226,6 +230,7 @@ function VisitForm({ farmer, products, allSprays, visit }) {
                 form.set('nextVisitDate', e.target.value)
               }}
             />
+            <TimeFields value={time} onChange={setTime} />
           </div>
         </Sheet>
 
@@ -234,7 +239,7 @@ function VisitForm({ farmer, products, allSprays, visit }) {
             <h2>Spray and drip schedule until the next visit</h2>
             <p className="text-soft mt-1">
               Add one spray or drip fertilizer for each day.
-              {nextVisitDate && ` The next visit is on ${nextDay === null ? '' : `day ${nextDay}, `}${day(nextVisitDate)}.`} The farmer sees both, day by day, in the app.
+              {nextVisitDate && ` The next visit is on ${nextDay === null ? '' : `day ${nextDay}, `}${day(nextVisitDate)}${time.from ? `, ${timeText(time.from, time.to)}` : ''}.`} The farmer sees both, day by day, in the app.
             </p>
           </div>
           <EarlierSprays

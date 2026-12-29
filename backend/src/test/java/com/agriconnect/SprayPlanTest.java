@@ -200,6 +200,64 @@ class SprayPlanTest extends ApiTestBase {
         assertThat(nextVisits()).containsExactly(day.toString(), day.plusDays(2).toString());
     }
 
+    @Test
+    void aVisitCanHaveATime() {
+        String mobile = newMobile();
+        long aditya = ok(post("/api/farmers", consultant, farmerJson("Aditya", mobile, village, plot(grapes, 1)))).id();
+        long balu = ok(post("/api/farmers", consultant, farmerJson("Balu", newMobile(), village, plot(grapes, 1)))).id();
+        long chetan = ok(post("/api/farmers", consultant, farmerJson("Chetan", newMobile(), village, plot(grapes, 1)))).id();
+        LocalDate day = TODAY.plusDays(2);
+        ok(planAt(day, List.of(aditya, balu, chetan),
+                time(chetan, "09:30", null), time(aditya, "11:00", "11:30")));
+
+        // The day is listed by time; a farmer without a time comes last
+        Response list = ok(get("/api/schedule?days=300", consultant));
+        assertThat(list.<List<String>>get("$[*].fullName")).containsExactly("Chetan", "Aditya", "Balu");
+        assertThat(list.<List<String>>get("$[*].nextVisitFrom")).containsExactly("09:30:00", "11:00:00", null);
+        assertThat(list.<List<String>>get("$[*].nextVisitTo")).containsExactly(null, "11:30:00", null);
+        String token = loginToken(mobile, PASSWORD);
+        assertThat(get("/api/me/profile", token).<String>get("$.nextVisitFrom")).isEqualTo("11:00:00");
+
+        assertThat(planAt(day, List.of(aditya), time(aditya, "11:30", "11:00")).status()).isEqualTo(400);
+        assertThat(planAt(day, List.of(aditya), time(balu, "10:00", null)).status()).isEqualTo(400);
+
+        // Moved without a time: the old time does not stay
+        ok(plan(day.plusDays(1), aditya));
+        assertThat(get("/api/farmers/" + aditya, consultant).<String>get("$.nextVisitFrom")).isNull();
+
+        // Chosen while recording a visit, and kept when only a note is corrected
+        String next = "\"nextVisitDate\":\"" + TODAY.plusDays(9) + "\",\"nextVisitFrom\":\"16:00\",";
+        String body = visitJson(aditya, TODAY, "").replace("\"sprays\"", next + "\"sprays\"");
+        Response visit = ok(post("/api/visits", consultant, body));
+        assertThat(visit.<String>get("$.nextVisitFrom")).isEqualTo("16:00:00");
+        assertThat(get("/api/farmers/" + aditya, consultant).<String>get("$.nextVisitFrom")).isEqualTo("16:00:00");
+        ok(planAt(day, List.of(aditya), time(aditya, "08:00", null)));
+        ok(put("/api/visits/" + visit.id(), consultant, body.replace("Healthy", "Very healthy")));
+        assertThat(get("/api/farmers/" + aditya, consultant).<String>get("$.nextVisitFrom")).isEqualTo("08:00:00");
+        assertThat(post("/api/visits", consultant, body.replace("nextVisitFrom", "nextVisitTo")).status()).isEqualTo(400);
+    }
+
+    static String time(long farmer, String from, String to) {
+        return "{\"farmerId\":" + farmer + ",\"from\":\"" + from + "\""
+                + (to == null ? "" : ",\"to\":\"" + to + "\"") + "}";
+    }
+
+    Response planAt(LocalDate date, List<Long> farmers, String... times) {
+        return post("/api/schedule", consultant, "{\"date\":\"" + date + "\",\"farmerIds\":" + farmers
+                + ",\"times\":[" + String.join(",", times) + "]}");
+    }
+
+    @Test
+    void ppmIsAStrengthAndDoesNotGrowWithTheWater() {
+        ok(post("/api/products", consultant,
+                "{\"name\":\"GA3\",\"type\":\"GROWTH_REGULATOR\",\"defaultUnit\":\"PPM\"}"));
+        long farmer = ok(post("/api/farmers", consultant, farmerJson("A", newMobile(), village, plot(grapes, 1)))).id();
+        Response visit = ok(post("/api/visits", consultant, visitJson(farmer, TODAY,
+                sprayJson(TODAY, "\"waterLitres\":600,", dose(product, 40, "PPM"), dose(product, 500, "GRAM")))));
+        assertThat(visit.number("$.sprays[0].products[0].total")).isEqualTo(40);
+        assertThat(visit.number("$.sprays[0].products[1].total")).isEqualTo(1500);
+    }
+
     Response plan(LocalDate date, long... farmers) {
         String ids = java.util.Arrays.toString(farmers);
         return post("/api/schedule", consultant, "{\"date\":\"" + date + "\",\"farmerIds\":" + ids + "}");

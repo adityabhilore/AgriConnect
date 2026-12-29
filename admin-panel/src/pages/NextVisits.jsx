@@ -1,10 +1,11 @@
 import { CalendarPlus } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate } from 'react-router'
+import TimeFields from '../components/TimeFields'
 import VisitRows from '../components/VisitRows'
 import { Button, Empty, ErrorNote, FormDialog, Input, LinkButton, Loaded, PageHeader, Select, Sheet } from '../components/ui'
 import { api } from '../lib/api'
-import { addDays, day, dueText, plural, today, weekday } from '../lib/format'
+import { addDays, day, dueText, plural, timeText, today, visitTime, weekday } from '../lib/format'
 import { useApi, useSaved, useVillages, villageOptions } from '../lib/queries'
 import { useForm } from '../lib/useForm'
 
@@ -12,18 +13,32 @@ const FAR = 1000 // days, to list every planned visit
 
 const names = (visits) => [...new Set(visits.map((v) => v.villageName))].join(', ')
 
+/** The times of the farmers who have one, as the server takes them. `times` is { farmerId: { from, to } }. */
+const timesBody = (times) =>
+  Object.entries(times)
+    .filter(([, time]) => time.from)
+    .map(([farmerId, { from, to }]) => ({ farmerId: Number(farmerId), from, to: to || null }))
+
+/** Changes the day, and for one farmer also the time. Several farmers who are moved together keep their own times. */
 function MoveDialog({ visits, onClose }) {
   const saved = useSaved()
-  const form = useForm({ date: addDays(today(), 1) }, async ({ date }) => {
-    await api.post('/schedule', { date, farmerIds: visits.map((v) => v.farmerId) })
-    saved(`${plural(visits.length, 'visit')} moved to ${day(date)}`)
+  const one = visits.length === 1 ? visits[0] : null
+  const [time, setTime] = useState(visitTime(one))
+  // A visit still to come opens on its own day, so that a time can be added without moving it
+  const start = one?.status === 'UPCOMING' ? one.nextVisitDate : addDays(today(), 1)
+  const form = useForm({ date: start }, async ({ date }) => {
+    const times = one ? { [one.farmerId]: time } : Object.fromEntries(visits.map((v) => [v.farmerId, visitTime(v)]))
+    await api.post('/schedule', { date, farmerIds: visits.map((v) => v.farmerId), times: timesBody(times) })
+    const when = [day(date), one && timeText(time.from, time.to)].filter(Boolean).join(', ')
+    saved(date === one?.nextVisitDate ? `Visit to ${one.fullName}: ${when}` : `${plural(visits.length, 'visit')} moved to ${when}`)
     onClose()
   })
-  const title = visits.length === 1 ? `Move the visit to ${visits[0].fullName}` : `Move ${visits.length} visits`
+  const title = one ? `Visit to ${one.fullName}` : `Move ${visits.length} visits`
   return (
-    <FormDialog title={title} form={form} action="Move" onClose={onClose}>
-      {visits.length > 1 && <p>{visits.map((v) => v.fullName).join(', ')}</p>}
+    <FormDialog title={title} form={form} action={form.values.date === one?.nextVisitDate ? 'Save' : 'Move'} onClose={onClose}>
+      {!one && <p>{visits.map((v) => v.fullName).join(', ')}</p>}
       <Input label="New date" type="date" min={today()} max={addDays(today(), 365)} {...form.bind('date')} />
+      {one ? <TimeFields value={time} onChange={setTime} /> : visits.some((v) => v.nextVisitFrom) && <p className="text-soft">Every farmer keeps the time you gave.</p>}
     </FormDialog>
   )
 }
@@ -31,13 +46,13 @@ function MoveDialog({ visits, onClose }) {
 function DaySheet({ title, note, visits, onMove, children }) {
   return (
     <Sheet>
-      <div className="border-line flex flex-wrap items-center justify-between gap-x-4 gap-y-1 border-b py-2.5 pr-2 pl-4 sm:pl-5">
+      <div className="border-line leafy bg-mint flex flex-wrap items-center justify-between gap-x-4 gap-y-1 rounded-b-none border-b py-2.5 pr-2 pl-4 sm:pl-5">
         <div>
           <h2>{title}</h2>
           <p className="text-soft">{note}</p>
         </div>
         {visits.length > 1 && (
-          <Button look="text" className="px-3" onClick={() => onMove(visits)}>
+          <Button look="text" className="px-3 max-sm:-ml-3" onClick={() => onMove(visits)}>
             Move all {visits.length}
           </Button>
         )}
@@ -122,9 +137,11 @@ function PlanForm({ farmers }) {
   const [village, setVillage] = useState('')
   const [search, setSearch] = useState('')
   const [chosen, setChosen] = useState([])
+  const [times, setTimes] = useState({}) // only those that were changed here
+  const timeOf = (f) => times[f.farmerId] ?? visitTime(f)
   const form = useForm({ date: addDays(today(), 1) }, async ({ date }) => {
     if (chosen.length === 0) throw new Error('Choose at least one farmer')
-    await api.post('/schedule', { date, farmerIds: chosen })
+    await api.post('/schedule', { date, farmerIds: chosen, times: timesBody(Object.fromEntries(farmers.filter((f) => chosen.includes(f.farmerId)).map((f) => [f.farmerId, timeOf(f)]))) })
     saved(`${plural(chosen.length, 'visit')} planned for ${day(date)}`)
     navigate('/next-visits')
   })
@@ -168,8 +185,14 @@ function PlanForm({ farmers }) {
                     <span className={`text-right ${f.status === 'OVERDUE' ? 'text-pomegranate font-medium' : 'text-soft'}`}>
                       now {day(f.nextVisitDate)}
                       <span className="block text-[0.95rem]">{dueText(f.nextVisitDate)}</span>
+                      {f.nextVisitFrom && <span className="block text-[0.95rem]">{timeText(f.nextVisitFrom, f.nextVisitTo)}</span>}
                     </span>
                   </label>
+                  {chosen.includes(f.farmerId) && (
+                    <div className="max-w-sm px-4 pt-2 pb-3.5 pl-12 sm:pl-13">
+                      <TimeFields name={f.fullName} value={timeOf(f)} onChange={(time) => setTimes((old) => ({ ...old, [f.farmerId]: time }))} />
+                    </div>
+                  )}
                 </li>
               ))}
             </ul>

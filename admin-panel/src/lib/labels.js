@@ -20,6 +20,7 @@ export const units = {
   BOTTLE: 'bottle',
   BAG: 'bag',
   PIECE: 'piece',
+  PPM: 'ppm',
 }
 
 export const applicationMethods = {

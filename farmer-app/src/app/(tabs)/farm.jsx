@@ -8,7 +8,7 @@ import LanguagePicker from '../../components/LanguagePicker'
 import { plotDay, plotFacts, plotName } from '../../components/Plots'
 import { Button, Card, Dot, Item, List, Loaded, Note, Page, Part, Row, Shade, T } from '../../components/ui'
 import { useAuth } from '../../lib/auth'
-import { day, daysBetween, number, today } from '../../lib/format'
+import { day, daysBetween, hoursText, number, today } from '../../lib/format'
 import { useLang } from '../../lib/lang'
 import { cropPhoto } from '../../lib/photos'
 import { useOnline } from '../../lib/net'
@@ -68,7 +68,7 @@ function Land({ farmer: f }) {
             <T size={22} weight="big" style={{ lineHeight: 32 }}>
               {`${w.nextVisit}: ${days < 0 ? w.visitLate(-days) : w.visitIn(days)}`}
             </T>
-            <T size={17}>{`${day(f.nextVisitDate, lang)}. ${w.visitEvery(f.visitIntervalDays)}`}</T>
+            <T size={17}>{`${[day(f.nextVisitDate, lang), hoursText(f.nextVisitFrom, f.nextVisitTo, lang)].filter(Boolean).join(', ')}. ${w.visitEvery(f.visitIntervalDays)}`}</T>
           </View>
         </Row>
       </Card>

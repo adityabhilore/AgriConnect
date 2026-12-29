@@ -33,11 +33,13 @@ public interface VisitRepository extends JpaRepository<Visit, Long> {
 
     boolean existsByPlotIdAndVisitDateGreaterThan(Long plotId, LocalDate date);
 
-    /** The earliest date planned during the farmer's latest day of visits. */
+    /** The visit that plans the earliest date and time, among those of the farmer's latest day of visits. */
     @Query("""
-            select min(v.nextVisitDate) from Visit v
+            select v from Visit v
             where v.farmer.id = :farmerId
               and v.visitDate = (select max(l.visitDate) from Visit l where l.farmer.id = :farmerId)
+            order by v.nextVisitDate, v.nextVisitFrom nulls last, v.id desc
+            limit 1
             """)
-    Optional<LocalDate> plannedNextVisit(Long farmerId);
+    Optional<Visit> latestPlan(Long farmerId);
 }

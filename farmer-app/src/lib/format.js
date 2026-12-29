@@ -35,6 +35,31 @@ export const monthAndDay = (date, lang) => {
   return lang === 'en' ? `${month} ${number}` : `${number} ${month}`
 }
 
+const parts = {
+  en: (h) => (h < 12 ? 'am' : 'pm'),
+  mr: (h) => (h < 12 ? 'सकाळी' : h < 16 ? 'दुपारी' : h < 20 ? 'संध्याकाळी' : 'रात्री'),
+  hi: (h) => (h < 12 ? 'सुबह' : h < 16 ? 'दोपहर' : h < 20 ? 'शाम' : 'रात'),
+}
+
+/**
+ * The time of a visit: "11 to 11:30 am", "सकाळी 11 ते 11:30", "सुबह 11 से 11:30 बजे". Empty when no time was given.
+ * The part of the day is said once when it is the same for both.
+ */
+export function hoursText(from, to, lang = 'en') {
+  if (!from) return ''
+  const [start, end] = [from, to].map((time) => {
+    if (!time) return null
+    const [h, m] = time.split(':').map(Number)
+    return { part: parts[lang](h), clock: `${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}` }
+  })
+  const same = start.part === end?.part
+  if (lang === 'en') {
+    return end ? `${start.clock}${same ? '' : ` ${start.part}`} to ${end.clock} ${end.part}` : `${start.clock} ${start.part}`
+  }
+  const until = end ? ` ${lang === 'mr' ? 'ते' : 'से'} ${same ? '' : `${end.part} `}${end.clock}` : ''
+  return `${start.part} ${start.clock}${until}${lang === 'hi' ? ' बजे' : ''}`
+}
+
 /** 1234567.5 -> 12,34,567.50 (phones do not all group digits the Indian way) */
 export function number(value, decimals) {
   const [whole, fraction = ''] = Math.abs(value).toFixed(decimals ?? 3).split('.')

@@ -1,4 +1,5 @@
 import { addDays } from './format'
+import { isStrength } from './sprays'
 
 const smaller = { KG: 'GRAM', LITRE: 'ML' }
 const inSmall = ({ total, unit }) => (smaller[unit] ? { total: total * 1000, unit: smaller[unit] } : { total, unit })
@@ -21,9 +22,11 @@ export function shopping(sprays, bought, today, days) {
       const key = boughtKey(spray, p)
       const { total, unit } = inSmall(p)
       const list = lists[ticked.has(key) ? 'have' : 'buy']
-      const id = `${p.productId} ${unit}`
+      // Strengths are not added up: 40 ppm twice is not 80 ppm
+      const strength = isStrength(unit)
+      const id = `${p.productId} ${strength ? total : ''}${unit}`
       const item = list.get(id) ?? { id, name: p.productName, unit, total: 0, dates: [], keys: [] }
-      list.set(id, { ...item, total: item.total + total, dates: item.dates.includes(spray.date) ? item.dates : [...item.dates, spray.date], keys: [...item.keys, key] })
+      list.set(id, { ...item, total: strength ? total : item.total + total, dates: item.dates.includes(spray.date) ? item.dates : [...item.dates, spray.date], keys: [...item.keys, key] })
     }
   }
   return { buy: [...lists.buy.values()], have: [...lists.have.values()] }

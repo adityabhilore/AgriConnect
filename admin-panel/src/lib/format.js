@@ -37,6 +37,22 @@ export function day(date) {
 export const weekday = (date) =>
   `${new Intl.DateTimeFormat('en-IN', { weekday: 'short', timeZone: 'UTC' }).format(new Date(`${date}T00:00:00Z`))}, ${day(date)}`
 
+/** "11 to 11:30 am", "11:30 am to 12:15 pm", or "11 am" without an end. Times travel as "11:00:00"; empty when there is none. */
+export function timeText(from, to) {
+  if (!from) return ''
+  const parts = (time) => {
+    const [h, m] = time.split(':').map(Number)
+    return [`${h % 12 || 12}${m ? `:${String(m).padStart(2, '0')}` : ''}`, h < 12 ? 'am' : 'pm']
+  }
+  const [start, half] = parts(from)
+  if (!to) return `${start} ${half}`
+  const [end, endHalf] = parts(to)
+  return `${start}${half === endHalf ? '' : ` ${half}`} to ${end} ${endHalf}`
+}
+
+/** The planned time in the shape of the time fields */
+export const visitTime = (from) => ({ from: from?.nextVisitFrom?.slice(0, 5) ?? '', to: from?.nextVisitTo?.slice(0, 5) ?? '' })
+
 /** "3 days late", "today", "in 5 days" */
 export function dueText(date) {
   const days = daysBetween(today(), date)

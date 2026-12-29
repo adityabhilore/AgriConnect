@@ -1,8 +1,10 @@
-import { Pencil, Plus } from 'lucide-react'
+import { Pencil, Plus, UsersRound } from 'lucide-react'
 import { useState } from 'react'
+import { Link } from 'react-router'
 import { Button, Empty, FormDialog, IconButton, Input, Loaded, PageHeader, Select, Sheet, Tag, Textarea } from '../components/ui'
 import { api } from '../lib/api'
-import { money } from '../lib/format'
+import { cropPhoto } from '../lib/crops'
+import { acres, money, plural } from '../lib/format'
 import { useCrops, useSaved } from '../lib/queries'
 import { isGrape } from '../lib/spray'
 import { useForm } from '../lib/useForm'
@@ -51,6 +53,53 @@ function CropDialog({ crop, onClose }) {
   )
 }
 
+/** One crop: its photo, what a year of advice costs, and who grows it */
+function CropCard({ crop: c, onEdit }) {
+  return (
+    <li className="border-line leafy raised flex flex-col overflow-hidden border bg-white">
+      <div className={`${c.active ? 'bg-mint' : 'bg-field'} flex gap-3 p-4 pr-2`}>
+        <img src={cropPhoto(c.name)} alt="" width="68" height="68" className="leafy-sm size-17 shrink-0 object-cover" />
+        <div className="min-w-0 flex-1">
+          <h2 className="break-words">{c.name}</h2>
+          <p className="mt-0.5">
+            <span className="block text-2xl leading-tight font-semibold [font-stretch:112%]">{money(c.feePerAcre)}</span> per acre
+          </p>
+          {!c.active && <Tag tone="turmeric">Not in use</Tag>}
+        </div>
+        <IconButton label={`Edit ${c.name}`} className="-mt-2 bg-white hover:bg-white" onClick={onEdit}>
+          <Pencil size={19} aria-hidden />
+        </IconButton>
+      </div>
+      <div className="flex-1 space-y-3 p-4">
+        {c.farmerCount > 0 ? (
+          <Link to={`/farmers?crop=${c.id}`} className="text-vine inline-flex min-h-11 items-center gap-2 underline-offset-4 hover:underline">
+            <UsersRound size={19} aria-hidden />
+            <span>
+              <strong>{plural(c.farmerCount, 'farmer')}</strong>, {acres(c.acres)}
+            </span>
+          </Link>
+        ) : (
+          <p className="text-soft flex min-h-11 items-center">No farmer grows it yet</p>
+        )}
+        <div>
+          <h3 className="text-soft font-normal">Varieties</h3>
+          {c.varieties.length > 0 ? (
+            <ul className="mt-1.5 flex flex-wrap gap-1.5">
+              {c.varieties.map((v) => (
+                <li key={v} className="bg-fresh leafy-sm px-2.5 py-0.5 font-medium">
+                  {v}
+                </li>
+              ))}
+            </ul>
+          ) : (
+            <p>None added</p>
+          )}
+        </div>
+      </div>
+    </li>
+  )
+}
+
 export default function Crops() {
   const crops = useCrops()
   const [dialog, setDialog] = useState(null)
@@ -62,33 +111,25 @@ export default function Crops() {
         </Button>
       </PageHeader>
       <Loaded queries={crops}>
-        {(list) => (
-          <Sheet>
-            {list.length === 0 && (
+        {(list) =>
+          list.length === 0 ? (
+            <Sheet>
               <Empty title="No crops yet">
                 <p>Add each crop you advise on with your fee per acre for one year, for example Grapes at ₹10,000.</p>
               </Empty>
-            )}
-            <ul className="divide-line divide-y">
-              {list.map((c) => (
-                <li key={c.id} className="flex items-center gap-3 py-2.5 pr-2 pl-4 sm:pl-5">
-                  <div className="min-w-0 flex-1">
-                    <p className="text-lg font-semibold">
-                      {c.name} {!c.active && <Tag>Not in use</Tag>}
-                    </p>
-                    {c.varieties.length > 0 && <p className="text-soft">{c.varieties.join(', ')}</p>}
-                  </div>
-                  <p>
-                    <span className="font-semibold">{money(c.feePerAcre)}</span> <span className="text-soft">per acre</span>
-                  </p>
-                  <IconButton label={`Edit ${c.name}`} onClick={() => setDialog({ crop: c })}>
-                    <Pencil size={19} aria-hidden />
-                  </IconButton>
-                </li>
-              ))}
-            </ul>
-          </Sheet>
-        )}
+            </Sheet>
+          ) : (
+            <>
+              <p className="text-soft -mt-2 mb-4 max-w-prose">The fee is for one acre for one year. The yearly fee of every plot is worked out from it.</p>
+              <ul className="grid gap-4 sm:grid-cols-2 xl:grid-cols-3">
+                {/* Crops that are no longer used come last */}
+                {[...list.filter((c) => c.active), ...list.filter((c) => !c.active)].map((c) => (
+                  <CropCard key={c.id} crop={c} onEdit={() => setDialog({ crop: c })} />
+                ))}
+              </ul>
+            </>
+          )
+        }
       </Loaded>
       {dialog && <CropDialog crop={dialog.crop} onClose={() => setDialog(null)} />}
     </>

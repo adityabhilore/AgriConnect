@@ -3,6 +3,9 @@ import { words } from './words'
 
 const larger = { GRAM: 'KG', ML: 'LITRE' }
 
+/** ppm is how strong the water is, so it is the same for any amount of water. All other units are amounts. */
+export const isStrength = (unit) => unit === 'PPM'
+
 /** 1500 grams becomes 1.5 kg; `names` are the unit words to use */
 export function amount(value, unit, names) {
   if (value >= 1000 && larger[unit]) return `${number(value / 1000)} ${names[larger[unit]]}`

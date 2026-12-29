@@ -20,6 +20,8 @@ it('works out the amount for all the water', () => {
   expect(totalFor(0.1, 700)).toBe(0.35)
   expect(totalFor(2, 100, 100)).toBe(2)
   expect(totalFor(5, null)).toBe(5)
+  expect(totalFor(40, 600, 200, 'PPM')).toBe(40)
+  expect(amount(1500, 'PPM')).toBe('1,500 ppm')
   expect(amount(1500, 'GRAM')).toBe('1.5 kg')
   expect(amount(999, 'ML')).toBe('999 ml')
   expect(amount(2, 'KG')).toBe('2 kg')

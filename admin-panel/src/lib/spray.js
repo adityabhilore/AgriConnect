@@ -19,9 +19,12 @@ export const isGrape = (cropName) => /grape|द्राक्ष|अंगू�
 /** The day grape growers count from is the pruning; other crops count from planting. */
 export const startLabel = (cropName) => (isGrape(cropName) ? 'Pruning (cutting) date' : 'Planting date')
 
+/** ppm is how strong the water is. It stays the same for any amount of water; all other units are amounts. */
+export const isStrength = (unit) => unit === 'PPM'
+
 /** 500 per 200 litres is 1500 for 600 litres. Without water the dose is the whole amount. */
-export const totalFor = (dose, water, doseLitres = DOSE_LITRES) =>
-  water ? Math.round(((dose * water) / doseLitres) * 1000) / 1000 : Number(dose)
+export const totalFor = (dose, water, doseLitres = DOSE_LITRES, unit) =>
+  water && !isStrength(unit) ? Math.round(((dose * water) / doseLitres) * 1000) / 1000 : Number(dose)
 
 const larger = { GRAM: 'KG', ML: 'LITRE' }
 

@@ -7,7 +7,7 @@ import { AddPlotDialog, EditPlotDialog, RemovePlotDialog, RenewPlotDialog } from
 import SprayDiary from '../components/SprayDiary'
 import VisitEntry from '../components/VisitEntry'
 import { Button, Choices, Empty, LinkButton, Loaded, PageHeader, Pager, Sheet, Tag } from '../components/ui'
-import { acres, day, daysBetween, dueText, money, plural, today } from '../lib/format'
+import { acres, day, daysBetween, dueText, money, plural, timeText, today } from '../lib/format'
 import { balanceStatuses, paymentMethods } from '../lib/labels'
 import { useApi, useCrops, usePage } from '../lib/queries'
 import { dayNumber, startLabel } from '../lib/spray'
@@ -29,7 +29,7 @@ function VisitHistory({ farmer }) {
                 <>
                   {page === 0 && <DayBeads last={result.items[0]?.visitDate} next={farmer.nextVisitDate} />}
                   <p>
-                    Next visit {day(farmer.nextVisitDate)},{' '}
+                    Next visit {day(farmer.nextVisitDate)}, {farmer.nextVisitFrom && <strong>{timeText(farmer.nextVisitFrom, farmer.nextVisitTo)}, </strong>}
                     <span className={daysBetween(farmer.nextVisitDate, today()) > 0 ? 'text-pomegranate font-semibold' : 'text-soft'}>
                       {dueText(farmer.nextVisitDate)}
                     </span>

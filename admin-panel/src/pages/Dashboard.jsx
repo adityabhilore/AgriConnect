@@ -14,11 +14,13 @@ const LARGEST = 8
 const periods = [['MONTH', 'This month'], ['SEASON', 'This season'], ['YEAR', 'This year'], ['ALL', 'Total'], ['DATES', 'Choose dates']]
 
 /** One number with what it means. The whole box is a link. */
-function Figure({ to, icon: Icon, label, value, children }) {
+function Figure({ to, icon: Icon, label, value, ground, children }) {
   return (
-    <Link to={to} className="group hover:bg-vine-tint block bg-white px-4 py-4 -outline-offset-2 sm:px-5">
-      <span className="flex items-start gap-2 font-medium">
-        <Icon size={19} className="text-leaf mt-0.5 shrink-0" aria-hidden />
+    <Link to={to} className={`${ground} leafy border-ink/8 raised hover:border-vine block border px-4 py-4 sm:px-5`}>
+      <span className="flex items-center gap-2.5 font-medium">
+        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-white" aria-hidden>
+          <Icon size={19} className="text-vine" />
+        </span>
         {label}
       </span>
       <span className="mt-1 block text-[2rem] leading-tight font-semibold [font-stretch:112%]">{value}</span>
@@ -95,8 +97,9 @@ function Money({ d, period, setPeriod, dates, setDates }) {
   const range = period === 'DATES' ? null : from && `since ${day(from)}`
   const bind = (key) => ({ value: dates[key], onChange: (e) => setDates((old) => ({ ...old, [key]: e.target.value })) })
   return (
-    <Sheet className="px-4 py-4 sm:px-5">
-      <h2 className="mb-3">Payments received</h2>
+    <Sheet>
+      <h2 className="border-line bg-sun leafy rounded-b-none border-b px-4 py-3 sm:px-5">Payments received</h2>
+      <div className="px-4 py-4 sm:px-5">
       <Choices hideLabel label="Payments of" options={periods} value={period} onChange={setPeriod} />
       {period === 'DATES' && (
         <div className="mt-3 grid max-w-md grid-cols-2 gap-3">
@@ -112,40 +115,42 @@ function Money({ d, period, setPeriod, dates, setDates }) {
         <p className="mb-1.5">
           <strong>{share}%</strong> of all fees are received
         </p>
-        <div className="bg-vine-tint h-3 overflow-hidden rounded-full" aria-hidden>
+        <div className="bg-mint h-3 overflow-hidden rounded-full" aria-hidden>
           <div className="bg-leaf h-full rounded-full" style={{ width: `${share}%` }} />
         </div>
       </div>
-      <dl className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-3">
-        <div>
+      <dl className="mt-4 grid gap-3 sm:grid-cols-3 *:rounded-xl *:px-3.5 *:py-3">
+        <div className="bg-sky">
           <dt className="text-soft">All fees agreed</dt>
           <dd className="text-xl font-semibold">{money(d.totalFee)}</dd>
         </div>
-        <div>
+        <div className="bg-mint">
           <dt className="text-soft">All fees received</dt>
           <dd className="text-xl font-semibold">{money(d.totalPaid)}</dd>
         </div>
-        <div>
+        <div className="bg-peach">
           <dt className="text-soft">Still to collect</dt>
           <dd className="text-xl font-semibold">
-            <Link to="/payments" className="text-pomegranate underline-offset-4 hover:underline">
+            <Link to="/payments?show=DUE" className="text-pomegranate underline-offset-4 hover:underline">
               {money(d.totalOutstanding)}
             </Link>
           </dd>
           <dd className="text-soft">{d.farmersWithDues ? `from ${plural(d.farmersWithDues, 'farmer')}` : 'nothing left'}</dd>
         </div>
       </dl>
+      </div>
     </Sheet>
   )
 }
 
 /** Acres as bars of one colour, with every value written next to it */
-function Shares({ title, list, to, empty }) {
+function Shares({ title, list, to, empty, ground, bar }) {
   const most = Math.max(...list.map((s) => s.acres), 0)
   const [all, setAll] = useState(false)
   return (
-    <Sheet className="px-4 py-4 sm:px-5">
-      <h2 className="mb-3">{title}</h2>
+    <Sheet>
+      <h2 className={`border-line leafy rounded-b-none border-b px-4 py-3 sm:px-5 ${ground}`}>{title}</h2>
+      <div className="px-4 py-4 sm:px-5">
       {list.length === 0 && <p className="text-soft">{empty}</p>}
       <ul className="space-y-3">
         {(all ? list : list.slice(0, LARGEST)).map((s) => (
@@ -158,7 +163,7 @@ function Shares({ title, list, to, empty }) {
                 </span>
               </span>
               <span aria-hidden className="mt-1 block h-2">
-                <span className="bg-leaf block h-full rounded-r-[4px]" style={{ width: `${Math.max(1, (s.acres / most) * 100)}%` }} />
+                <span className={`${bar} block h-full rounded-r-[4px]`} style={{ width: `${Math.max(1, (s.acres / most) * 100)}%` }} />
               </span>
             </Link>
           </li>
@@ -169,12 +174,13 @@ function Shares({ title, list, to, empty }) {
           Show all {list.length}
         </Button>
       )}
+      </div>
     </Sheet>
   )
 }
 
 const Rating = ({ average }) => (
-  <Link to="/feedback" className="border-line leafy raised hover:border-vine flex items-center gap-3 border bg-white px-4 py-4 sm:px-5">
+  <Link to="/feedback" className="border-ink/8 leafy raised hover:border-vine bg-lilac flex items-center gap-3 border px-4 py-4 sm:px-5">
     <Star size={26} className="fill-turmeric text-turmeric shrink-0" aria-hidden />
     <span className="text-lg">
       Rating from farmers: <strong>{average === null ? 'none yet' : `${average} of 5`}</strong>
@@ -211,7 +217,7 @@ function ToVisit() {
     <Loaded queries={due}>
       {(visits) => (
         <Sheet>
-          <div className="border-line flex items-baseline justify-between gap-4 border-b px-4 py-3 sm:px-5">
+          <div className="border-line bg-mint leafy flex items-baseline justify-between gap-4 rounded-b-none border-b px-4 py-3 sm:px-5">
             <h2>To visit today</h2>
             <Link to="/next-visits" className="text-vine underline-offset-4 hover:underline">
               {visits.length > SHOWN ? `See all ${visits.length}` : 'Next visits'}
@@ -238,24 +244,23 @@ export default function Dashboard() {
             <GettingStarted d={d} />
           ) : (
             <div className="grid gap-5">
-              {/* The gaps of the grid are the lines between the boxes */}
-              <div className="border-line bg-line leafy raised grid grid-cols-2 gap-px overflow-hidden border sm:grid-cols-3">
-                <Figure to="/farmers" icon={UsersRound} label="Farmers" value={num(d.totalFarmers)}>
+              <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 sm:gap-4">
+                <Figure to="/farmers" icon={UsersRound} label="Farmers" ground="bg-mint" value={num(d.totalFarmers)}>
                   registered in all
                 </Figure>
-                <Figure to="/farmers" icon={UserRoundCheck} label="Active farmers" value={num(d.activeFarmers)}>
+                <Figure to="/farmers" icon={UserRoundCheck} label="Active farmers" ground="bg-fresh" value={num(d.activeFarmers)}>
                   taking your advice
                 </Figure>
-                <Figure to="/farmers?active=false" icon={UserRoundMinus} label="Inactive farmers" value={num(d.inactiveFarmers)}>
+                <Figure to="/farmers?active=false" icon={UserRoundMinus} label="Inactive farmers" ground="bg-peach" value={num(d.inactiveFarmers)}>
                   stopped for now
                 </Figure>
-                <Figure to="/farmers" icon={LandPlot} label="Land" value={num(d.totalAcres)}>
+                <Figure to="/farmers" icon={LandPlot} label="Land" ground="bg-sun" value={num(d.totalAcres)}>
                   {d.totalAcres === 1 ? 'acre' : 'acres'} under your advice
                 </Figure>
-                <Figure to="/villages" icon={MapPin} label="Villages" value={num(d.villages)}>
+                <Figure to="/villages" icon={MapPin} label="Villages" ground="bg-sky" value={num(d.villages)}>
                   {d.villageShares.length} with farmers
                 </Figure>
-                <Figure to="/crops" icon={Sprout} label="Crops" value={num(d.crops)}>
+                <Figure to="/crops" icon={Sprout} label="Crops" ground="bg-lilac" value={num(d.crops)}>
                   {d.cropShares.length} growing now
                 </Figure>
               </div>
@@ -267,8 +272,8 @@ export default function Dashboard() {
                 </div>
               </div>
               <div className="grid items-start gap-5 lg:grid-cols-2">
-                <Shares title="Land by crop" list={d.cropShares} to={(s) => `/farmers?crop=${s.id}`} empty="Add plots to your farmers to see their crops here." />
-                <Shares title="Land by village" list={d.villageShares} to={(s) => `/farmers?village=${s.id}`} empty="Add plots to your farmers to see their villages here." />
+                <Shares title="Land by crop" ground="bg-fresh" bar="bg-leaf" list={d.cropShares} to={(s) => `/farmers?crop=${s.id}`} empty="Add plots to your farmers to see their crops here." />
+                <Shares title="Land by village" ground="bg-sky" bar="bg-[#2f7fa6]" list={d.villageShares} to={(s) => `/farmers?village=${s.id}`} empty="Add plots to your farmers to see their villages here." />
               </div>
             </div>
           )

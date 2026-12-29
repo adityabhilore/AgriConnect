@@ -21,6 +21,14 @@
   --color-turmeric-tint: #fcefc9;
   --color-pomegranate: #ab1c36; /* overdue, unpaid, delete */
   --color-pomegranate-tint: #f9e0e3;
+
+  /* Light grounds for boxes that stand next to each other. They only tell the boxes apart. */
+  --color-mint: #e2f2dc;
+  --color-fresh: #eff6cb;
+  --color-sun: #fdf0c9;
+  --color-sky: #dfeef6;
+  --color-peach: #fde8d8;
+  --color-lilac: #ece8f6;
 }
 
 @layer base {

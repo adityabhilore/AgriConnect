@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { pickVoice, shoppingToShare, spraysToShare, spraysToSpeak } from './advice'
 import { cropKind } from './crops'
-import { addDays, cleanMobile, day, daysBetween, indiaTime, money, monthAndDay, number, today, weekday } from './format'
+import { addDays, cleanMobile, day, daysBetween, hoursText, indiaTime, money, monthAndDay, number, today, weekday } from './format'
 import { amount, canMix, dueToday, forPlot, groupsOf, nextToGive, nowAndNext, ofKind, sprayDay, typeName } from './sprays'
 import { marked, tryLater, withMark } from './marks'
 import { fills, share, usualTank } from './mix'
@@ -68,6 +68,7 @@ describe('sprays', () => {
     expect(amount(1500, 'GRAM', words.en.units)).toBe('1.5 kg')
     expect(amount(300, 'ML', words.mr.units)).toBe('300 मिली')
     expect(amount(1500, 'KG', words.en.units)).toBe('1,500 kg')
+    expect(amount(1500, 'PPM', words.mr.units)).toBe('1,500 पीपीएम')
   })
   it('shows a category the consultant typed as it is', () => {
     expect(typeName('FUNGICIDE', words.mr)).toBe('बुरशीनाशक')
@@ -167,6 +168,7 @@ describe('mixing', () => {
       expect(fills(600, size).reduce((sum, l) => sum + share(nitrate, spray, l), 0)).toBeCloseTo(nitrate.total, 5)
     }
   })
+  it('keeps ppm the same in every tank', () => expect(share({ total: 40, unit: 'PPM' }, { waterLitres: 600 }, 15)).toBe(40))
   it('keeps small amounts of kilograms', () => expect(share({ total: 1, unit: 'KG' }, { waterLitres: 600 }, 15)).toBe(0.025))
   it('starts with a drum, or the largest tank that gets full', () => expect([100, 200, 450, 600, 5000].map(usualTank)).toEqual([200, 200, 400, 600, 1000]))
 })
@@ -252,6 +254,10 @@ describe('shopping list', () => {
     { id: 6, date: '2027-01-06', products: [p(3, 1, 'LITRE')] },
   ]
   const lines = (items) => items.map((i) => [i.name, i.total, i.unit, i.dates.length])
+  it('does not add up strengths', () => {
+    const sprays = [all[2], all[3]].map((s) => ({ ...s, products: [p(1, 40, 'PPM')] }))
+    expect(lines(shopping(sprays, [], today).buy)).toEqual([['P1', 40, 'PPM', 1]])
+  })
   it('adds up what is still to be given, and keeps other units apart', () => {
     expect(lines(shopping(all, [], today, 7).buy)).toEqual([['P1', 2500, 'GRAM', 2], ['P2', 100, 'ML', 1], ['P1', 2, 'BAG', 1]])
     expect(lines(shopping(all, [], today).buy).at(-1)).toEqual(['P3', 1000, 'ML', 1])
@@ -311,6 +317,15 @@ describe('reminders', () => {
     expect(of(many)).toHaveLength(40)
     expect(when(of(many)[0])).toBe('2026-12-30T19:00')
   })
+})
+
+describe('the time of a visit', () => {
+  it('says it in each language', () => {
+    expect(['en', 'mr', 'hi'].map((lang) => hoursText('11:00:00', '11:30:00', lang))).toEqual(['11 to 11:30 am', 'सकाळी 11 ते 11:30', 'सुबह 11 से 11:30 बजे'])
+    expect(['en', 'mr', 'hi'].map((lang) => hoursText('11:30:00', '12:15:00', lang))).toEqual(['11:30 am to 12:15 pm', 'सकाळी 11:30 ते दुपारी 12:15', 'सुबह 11:30 से दोपहर 12:15 बजे'])
+    expect(['en', 'mr', 'hi'].map((lang) => hoursText('16:00:00', null, lang))).toEqual(['4 pm', 'संध्याकाळी 4', 'शाम 4 बजे'])
+  })
+  it('is empty without a time', () => expect([hoursText(null, null), hoursText(undefined, undefined, 'mr')]).toEqual(['', '']))
 })
 
 describe('the weather now', () => {

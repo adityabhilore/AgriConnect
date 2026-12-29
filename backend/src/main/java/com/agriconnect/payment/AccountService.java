@@ -56,7 +56,11 @@ public class AccountService {
     @Transactional(readOnly = true)
     public List<AccountSummary> list(Long consultantId, Balance.Status status, Long villageId) {
         return jdbc.sql("""
-                select b.*, u.full_name, u.mobile, v.name as village_name
+                select b.*, u.full_name, u.mobile, v.name as village_name,
+                       array(select distinct c.name from plots p join crops c on c.id = p.crop_id
+                             where p.farmer_id = f.id and p.active order by c.name) as crops,
+                       (select coalesce(sum(area_acres), 0) from plots
+                        where farmer_id = f.id and active) as acres
                 from farmer_balances b
                 join farmers f on f.id = b.farmer_id
                 join users u on u.id = f.user_id
@@ -71,7 +75,9 @@ public class AccountService {
                 .param("status", status == null ? null : status.name())
                 .param("villageId", villageId)
                 .query((rs, row) -> new AccountSummary(rs.getLong("farmer_id"), rs.getString("full_name"),
-                        rs.getString("mobile"), rs.getString("village_name"), BalanceReader.map(rs)))
+                        rs.getString("mobile"), rs.getString("village_name"),
+                        List.of((String[]) rs.getArray("crops").getArray()), rs.getBigDecimal("acres"),
+                        BalanceReader.map(rs)))
                 .list();
     }
 
