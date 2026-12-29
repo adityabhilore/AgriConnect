@@ -36,8 +36,13 @@ public class SprayService {
         return mapper.sprays(sprays.ofFarmer(farmerId).stream().filter(s -> s.getStoppedByVisitId() == null).toList());
     }
 
-    /** The farmer says whether a spray was given. */
-    public SprayDto mark(Long userId, Long sprayId, boolean done) {
+    /**
+     * The farmer says whether a spray was given.
+     *
+     * @param on the day it was marked, empty for today. The clock of a phone can be wrong, so the day is never
+     *           before that of the spray and never in the future.
+     */
+    public SprayDto mark(Long userId, Long sprayId, boolean done, LocalDate on) {
         Spray spray = sprays.findShownTo(userId, sprayId).orElseThrow(() -> ApiException.notFound("Spray"));
         LocalDate today = LocalDate.now(clock);
         if (done && spray.getSprayDate().isAfter(today)) {
@@ -46,7 +51,8 @@ public class SprayService {
         if (!done) {
             spray.setDoneOn(null);
         } else if (spray.getDoneOn() == null) {
-            spray.setDoneOn(today);
+            LocalDate day = on == null || on.isAfter(today) ? today : on;
+            spray.setDoneOn(day.isBefore(spray.getSprayDate()) ? spray.getSprayDate() : day);
         }
         return mapper.sprays(List.of(spray)).getFirst();
     }

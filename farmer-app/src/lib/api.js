@@ -1,5 +1,6 @@
 import Constants from 'expo-constants'
 import { Platform } from 'react-native'
+import { net } from './net'
 
 /**
  * During development the backend runs on the same computer as Expo, so its address is
@@ -45,7 +46,11 @@ async function call(method, path, body) {
       body: body && JSON.stringify(body),
     })
     data = await response.json().catch(() => null)
+    // The login page of a public Wi-Fi also answers, but not with data
+    if (response.ok && method === 'GET' && data === null) throw new Error('Not our server')
+    net.set(true)
   } catch {
+    net.set(false)
     throw new ApiError(0, 'No connection')
   } finally {
     clearTimeout(timer)

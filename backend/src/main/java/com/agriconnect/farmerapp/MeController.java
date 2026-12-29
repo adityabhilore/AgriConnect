@@ -1,5 +1,6 @@
 package com.agriconnect.farmerapp;
 
+import java.time.LocalDate;
 import java.util.List;
 
 import org.springframework.http.HttpStatus;
@@ -74,7 +75,8 @@ class MeController {
         return visits.getByUser(me.id(), id);
     }
 
-    record DoneRequest(@NotNull Boolean done) {
+    /** @param on the day the farmer marked it, when the phone had no internet then and sends it later */
+    record DoneRequest(@NotNull Boolean done, LocalDate on) {
     }
 
     @GetMapping("/sprays")
@@ -85,7 +87,7 @@ class MeController {
     @PutMapping("/sprays/{id}/done")
     SprayDto markSpray(@AuthenticationPrincipal CurrentUser me, @PathVariable Long id,
             @Valid @RequestBody DoneRequest body) {
-        return sprays.mark(me.id(), id, body.done());
+        return sprays.mark(me.id(), id, body.done(), body.on());
     }
 
     @GetMapping("/weather")

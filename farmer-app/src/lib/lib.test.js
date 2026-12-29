@@ -3,6 +3,7 @@ import { pickVoice, shoppingToShare, spraysToShare, spraysToSpeak } from './advi
 import { cropKind } from './crops'
 import { addDays, cleanMobile, day, daysBetween, indiaTime, money, monthAndDay, number, today, weekday } from './format'
 import { amount, canMix, dueToday, forPlot, groupsOf, nextToGive, nowAndNext, ofKind, sprayDay, typeName } from './sprays'
+import { marked, tryLater, withMark } from './marks'
 import { fills, share, usualTank } from './mix'
 import { season } from './season'
 import { shopping, tick } from './shopping'
@@ -264,6 +265,17 @@ describe('shopping list', () => {
   it('makes a list for the shop', () => {
     expect(shoppingToShare(shopping(all, [], today, 1).buy, 'Shopping list, Ramesh', 'en')).toBe('Shopping list, Ramesh\n1. P1: 2.2 kg\n2. P2: 100 ml\n3. P1: 2 bag')
   })
+})
+
+describe('marks without internet', () => {
+  const given = { id: 1, done: true, on: '2026-12-29', waiting: true }
+  it('shows the last tap at once', () => {
+    const all = [{ id: 1, doneOn: null }, { id: 2, doneOn: '2026-12-28' }, { id: 3, doneOn: null }]
+    const marks = withMark(withMark([given], { id: 2, done: false, on: '2026-12-29' }), given)
+    expect(marks).toHaveLength(2)
+    expect(marked(all, marks).map((s) => [s.doneOn, s.waiting])).toEqual([['2026-12-29', true], [null, false], [null, undefined]])
+  })
+  it('sends again only when that can help', () => expect([0, 401, 429, 500, 503, 400, 404].filter((status) => tryLater({ status }))).toEqual([0, 401, 429, 500, 503]))
 })
 
 describe('the weather now', () => {

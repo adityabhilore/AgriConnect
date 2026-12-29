@@ -1,6 +1,7 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
 import { api, session } from './api'
+import { forget, keep, restore } from './kept'
 import { storage } from './storage'
 
 const KEY = 'agriconnect.token'
@@ -19,6 +20,7 @@ export function AuthProvider({ children }) {
     session.setToken(null)
     givenPassword.current = null
     storage.remove(KEY).catch(() => {})
+    forget()
     queryClient.clear()
     setState('out')
   }, [queryClient])
@@ -26,13 +28,15 @@ export function AuthProvider({ children }) {
   useEffect(() => {
     session.onLoggedOut(logout)
     storage.get(KEY).then(
-      (token) => {
+      async (token) => {
         session.setToken(token)
+        if (token) await restore(queryClient)
+        else forget()
         setState(token ? 'in' : 'out')
       },
       () => setState('out'),
     )
-  }, [logout])
+  }, [logout, queryClient])
 
   const value = useMemo(() => {
     const start = async ({ token }) => {
@@ -46,6 +50,7 @@ export function AuthProvider({ children }) {
         const result = await api.post('/auth/login', { mobile, password })
         if (result.user.role !== 'FARMER') throw new NotAFarmer()
         await start(result)
+        keep(queryClient)
         givenPassword.current = password
         setState(result.user.mustChangePassword ? 'newPassword' : 'in')
       },
@@ -58,7 +63,7 @@ export function AuthProvider({ children }) {
       changePassword: async (currentPassword, newPassword) =>
         start(await api.post('/auth/change-password', { currentPassword, newPassword })),
     }
-  }, [state, logout])
+  }, [state, logout, queryClient])
 
   return <AuthContext value={value}>{children}</AuthContext>
 }
