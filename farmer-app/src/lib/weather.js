@@ -1,0 +1,57 @@
+export const FIRST = 6
+export const LAST = 18 // the hour from 6 to 7 in the evening
+
+/** Temperature of a wet leaf (Stull 2011), from the air temperature and humidity */
+const wetBulb = (t, rh) =>
+  t * Math.atan(0.151977 * Math.sqrt(rh + 8.313659)) + Math.atan(t + rh) - Math.atan(rh - 1.676331) + 0.00391838 * rh ** 1.5 * Math.atan(0.023101 * rh) - 4.686035
+
+/** How fast drops dry up: under 2 is very slow, over 10 too fast (Delta T, as used by GRDC in Australia) */
+export const drying = ({ temperature, humidity }) => temperature - wetBulb(temperature, humidity)
+
+/**
+ * Is this a good hour to spray? `later` are the hours after it, because rain soon after washes the spray off.
+ * Gives { level: good | care | bad, why: rain | wind | dry | wet }.
+ */
+export function rate(hour, later = []) {
+  const wet = [hour, ...later.slice(0, 3)]
+  const dry = drying(hour)
+  if (wet.some((h) => h.rainChance >= 60 || h.rain >= 0.3)) return { level: 'bad', why: 'rain' }
+  if (hour.wind > 15) return { level: 'bad', why: 'wind' }
+  if (dry > 10) return { level: 'bad', why: 'dry' }
+  if (wet.some((h) => h.rainChance >= 30)) return { level: 'care', why: 'rain' }
+  if (hour.wind > 12) return { level: 'care', why: 'wind' }
+  if (dry > 8) return { level: 'care', why: 'dry' }
+  if (dry < 2) return { level: 'care', why: 'wet' }
+  return { level: 'good' }
+}
+
+/** The working hours of one day, each with its rating */
+export function sprayHours(hours, date) {
+  const start = hours.findIndex((h) => h.time.startsWith(date))
+  if (start < 0) return []
+  return hours
+    .map((h, i) => ({ ...h, at: Number(h.time.slice(11, 13)), ...rate(h, hours.slice(i + 1, i + 4)) }))
+    .filter((h) => h.time.startsWith(date) && h.at >= FIRST && h.at <= LAST)
+}
+
+/** The longest run of good hours from `from` on: { from, to } where `to` is when it ends, or null */
+export function bestTime(day, from = FIRST) {
+  let best = null
+  let run = null
+  for (const h of day) {
+    if (h.level !== 'good' || h.at < from) {
+      run = null
+      continue
+    }
+    run = run ? { from: run.from, to: h.at + 1 } : { from: h.at, to: h.at + 1 }
+    if (!best || run.to - run.from > best.to - best.from) best = run
+  }
+  return best
+}
+
+/** Why most of the other hours are not good */
+export function mainReason(day) {
+  const count = {}
+  for (const { why } of day) if (why) count[why] = (count[why] ?? 0) + 1
+  return Object.keys(count).sort((a, b) => count[b] - count[a])[0]
+}

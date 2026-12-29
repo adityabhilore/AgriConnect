@@ -1,0 +1,43 @@
+import { addDays, daysBetween, num } from './format'
+import { units } from './labels'
+
+/** Doses are given for this much water. */
+export const DOSE_LITRES = 200
+export const waterChoices = [200, 400, 600, 800, 1000]
+
+/** The pruning or planting day is day 0. Null when days are not counted, or before day 0. */
+export function dayNumber(start, date) {
+  if (!start || !date) return null
+  const days = daysBetween(start, date)
+  return days < 0 ? null : days
+}
+
+export const dateOfDay = (start, day) => addDays(start, Number(day))
+
+export const isGrape = (cropName) => /grape|द्राक्ष|अंगूर/i.test(cropName ?? '')
+
+/** The day grape growers count from is the pruning; other crops count from planting. */
+export const startLabel = (cropName) => (isGrape(cropName) ? 'Pruning (cutting) date' : 'Planting date')
+
+/** 500 per 200 litres is 1500 for 600 litres. Without water the dose is the whole amount. */
+export const totalFor = (dose, water, doseLitres = DOSE_LITRES) =>
+  water ? Math.round(((dose * water) / doseLitres) * 1000) / 1000 : Number(dose)
+
+const larger = { GRAM: 'KG', ML: 'LITRE' }
+
+/** "1.5 kg" for 1500 grams */
+export function amount(value, unit) {
+  if (value >= 1000 && larger[unit]) return `${num(value / 1000)} ${units[larger[unit]]}`
+  return `${num(value)} ${units[unit]}`
+}
+
+/** What a farmer still has to give from earlier visits, from this visit's day on. */
+export const stillPlanned = (sprays, { plotId, visitId, from }) =>
+  sprays.filter(
+    (s) =>
+      s.visitId !== visitId &&
+      (s.plotId ?? null) === (plotId || null) &&
+      s.date >= from &&
+      !s.doneOn &&
+      (!s.stoppedByVisitId || s.stoppedByVisitId === visitId),
+  )

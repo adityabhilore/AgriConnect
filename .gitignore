@@ -1,0 +1,19 @@
+# secrets
+.env
+.env.*
+!.env.example
+
+# build output
+target/
+node_modules/
+dist/
+build/
+.expo/
+
+# editors / OS
+.idea/
+.vscode/
+*.iml
+.DS_Store
+Thumbs.db
+*.log

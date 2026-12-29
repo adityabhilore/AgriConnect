@@ -1,0 +1,206 @@
+package com.agriconnect;
+
+import static org.assertj.core.api.Assertions.assertThat;
+
+import java.time.LocalDate;
+import java.util.List;
+
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+/** Plots with days, day-wise sprays and planning visits. */
+class SprayPlanTest extends ApiTestBase {
+
+    String consultant;
+    long village;
+    long grapes;
+    long product;
+
+    @BeforeEach
+    void setUp() {
+        consultant = newConsultant();
+        village = newVillage(consultant, "Kotamgaon");
+        grapes = newCrop(consultant, "Grapes", 10000);
+        product = newProduct(consultant, "Mancozeb", "FUNGICIDE");
+    }
+
+    String grapePlot(String variety, LocalDate cut) {
+        return """
+                {"cropId":%d,"areaAcres":1,"variety":"%s","cycleStart":"%s"}""".formatted(grapes, variety, cut);
+    }
+
+    String visit(long farmerId, long plotId, LocalDate date, LocalDate cut, String more, String... sprays) {
+        return """
+                {"farmerId":%d,"plotId":%d,"visitDate":"%s","cycleStart":"%s","farmCondition":"GOOD",%s"sprays":[%s]}"""
+                .formatted(farmerId, plotId, date, cut, more, String.join(",", sprays));
+    }
+
+    String spray(LocalDate date) {
+        return sprayJson(date, "\"waterLitres\":400,", dose(product, 250, "GRAM"));
+    }
+
+    @Test
+    void plotsOfTheSameCropAreNumbered() {
+        Response farmer = ok(post("/api/farmers", consultant, farmerJson("Ramesh", newMobile(), village,
+                grapePlot("Sonaka", TODAY), grapePlot(" sonaka ", TODAY))));
+        String plots = "/api/farmers/" + farmer.id() + "/plots";
+        assertThat(farmer.<List<String>>get("$.plots[*].label")).containsExactly("Grapes 1", "Grapes 2");
+        assertThat(farmer.<List<String>>get("$.plots[*].variety")).containsExactly("Sonaka", "Sonaka");
+        assertThat(get("/api/crops", consultant).<List<String>>get("$[0].varieties")).containsExactly("Sonaka");
+
+        assertThat(post(plots, consultant, "{\"cropId\":%d,\"areaAcres\":1,\"plotNumber\":2}".formatted(grapes)).status())
+                .isEqualTo(409);
+        Response left = ok(delete(plots + "/" + farmer.<Integer>get("$.plots[0].id"), consultant));
+        assertThat(left.<List<String>>get("$.plots[*].label")).containsExactly("Grapes 2");
+        Response again = ok(post(plots, consultant, plot(grapes, 1)));
+        assertThat(again.<List<String>>get("$.plots[*].label")).containsExactly("Grapes 2", "Grapes 1");
+    }
+
+    @Test
+    void farmerSeesEachDaysSprayAndMarksIt() {
+        LocalDate cut = TODAY.minusDays(25);
+        String mobile = newMobile();
+        Response farmer = ok(post("/api/farmers", consultant,
+                farmerJson("Suresh", mobile, village, grapePlot("Sonaka", cut))));
+        long plotId = farmer.<Integer>get("$.plots[0].id");
+        Response visit = ok(post("/api/visits", consultant,
+                visit(farmer.id(), plotId, TODAY, cut, "", spray(TODAY), spray(TODAY.plusDays(3)))));
+        assertThat(visit.<Integer>get("$.day")).isEqualTo(25);
+        assertThat(visit.<List<Integer>>get("$.sprays[*].day")).containsExactly(25, 28);
+        assertThat(get("/api/dashboard", consultant).number("$.spraysToday")).isEqualTo(1);
+
+        String token = loginToken(mobile, PASSWORD);
+        Response list = ok(get("/api/me/sprays", token));
+        assertThat(list.<String>get("$[0].variety")).isEqualTo("Sonaka");
+        assertThat(list.number("$[0].products[0].total")).isEqualTo(500);
+        int today = list.get("$[0].id");
+        int later = list.get("$[1].id");
+        assertThat(put("/api/me/sprays/" + later + "/done", token, "{\"done\":true}").status()).isEqualTo(400);
+        ok(put("/api/me/sprays/" + today + "/done", token, "{\"done\":true}"));
+        assertThat(get("/api/farmers/" + farmer.id() + "/sprays", consultant).<String>get("$[0].doneOn"))
+                .isEqualTo(TODAY.toString());
+
+        // Changing the visit keeps the farmer's mark
+        String kept = spray(TODAY).replaceFirst("\\{", "{\"id\":" + today + ",");
+        Response edited = ok(put("/api/visits/" + visit.id(), consultant,
+                visit(farmer.id(), plotId, TODAY, cut, "\"problems\":\"Mildew\",", kept, spray(TODAY.plusDays(5)))));
+        assertThat(edited.<Integer>get("$.sprays[0].id")).isEqualTo(today);
+        assertThat(edited.<String>get("$.sprays[0].doneOn")).isEqualTo(TODAY.toString());
+        assertThat(edited.<List<Integer>>get("$.sprays[*].day")).containsExactly(25, 30);
+    }
+
+    @Test
+    void nextVisitCanCallOffEarlierSprays() {
+        LocalDate cut = TODAY.minusDays(40);
+        String mobile = newMobile();
+        Response farmer = ok(post("/api/farmers", consultant,
+                farmerJson("Mahesh", mobile, village, grapePlot("RK", cut))));
+        long plotId = farmer.<Integer>get("$.plots[0].id");
+        Response first = ok(post("/api/visits", consultant,
+                visit(farmer.id(), plotId, TODAY.minusDays(5), cut, "", spray(TODAY.plusDays(1)), spray(TODAY.plusDays(2)))));
+        int stopped = first.get("$.sprays[0].id");
+        String stop = "\"stopSprayIds\":[" + stopped + "],";
+        Response second = ok(post("/api/visits", consultant,
+                visit(farmer.id(), plotId, TODAY, cut, stop, spray(TODAY.plusDays(3)))));
+
+        String token = loginToken(mobile, PASSWORD);
+        assertThat(get("/api/me/sprays", token).<List<Integer>>get("$[*].day")).containsExactly(42, 43);
+        assertThat(get("/api/me/visits/" + first.id(), token).<List<?>>get("$.sprays")).hasSize(1);
+        assertThat(get("/api/farmers/" + farmer.id() + "/sprays", consultant).<List<?>>get("$")).hasSize(3);
+
+        assertThat(delete("/api/visits/" + second.id(), consultant).status()).isEqualTo(204);
+        assertThat(get("/api/me/sprays", token).<List<Integer>>get("$[*].day")).containsExactly(41, 42);
+    }
+
+    @Test
+    void aNewPruningDateKeepsTheOldSeasonsDays() {
+        LocalDate oldCut = TODAY.minusDays(200);
+        Response farmer = ok(post("/api/farmers", consultant,
+                farmerJson("Ganesh", newMobile(), village, grapePlot("SSN", oldCut))));
+        long plotId = farmer.<Integer>get("$.plots[0].id");
+        long old = ok(post("/api/visits", consultant,
+                visit(farmer.id(), plotId, TODAY.minusDays(100), oldCut, "", spray(TODAY.minusDays(99))))).id();
+        long recent = ok(post("/api/visits", consultant,
+                visit(farmer.id(), plotId, TODAY.minusDays(3), oldCut, ""))).id();
+
+        LocalDate newCut = TODAY.minusDays(10);
+        ok(post("/api/visits", consultant, visit(farmer.id(), plotId, TODAY, newCut, "")));
+
+        assertThat(get("/api/farmers/" + farmer.id(), consultant).<String>get("$.plots[0].cycleStart"))
+                .isEqualTo(newCut.toString());
+        assertThat(get("/api/visits/" + old, consultant).<Integer>get("$.sprays[0].day")).isEqualTo(101);
+        assertThat(get("/api/visits/" + recent, consultant).<Integer>get("$.day")).isEqualTo(7);
+
+        // Correcting an old visit does not turn the plot back to the old season
+        ok(put("/api/visits/" + old, consultant,
+                visit(farmer.id(), plotId, TODAY.minusDays(100), oldCut.plusDays(1), "")));
+        assertThat(get("/api/farmers/" + farmer.id(), consultant).<String>get("$.plots[0].cycleStart"))
+                .isEqualTo(newCut.toString());
+    }
+
+    @Test
+    void visitsArePlannedForChosenFarmers() {
+        long first = ok(post("/api/farmers", consultant, farmerJson("A", newMobile(), village, plot(grapes, 1)))).id();
+        long second = ok(post("/api/farmers", consultant, farmerJson("B", newMobile(), village, plot(grapes, 1)))).id();
+        LocalDate day = TODAY.plusDays(4);
+        assertThat(plan(day, first, second).status()).isEqualTo(204);
+        assertThat(nextVisits()).containsExactly(day.toString(), day.toString());
+
+        assertThat(plan(day.plusDays(2), second).status()).isEqualTo(204);
+        assertThat(nextVisits()).containsExactly(day.toString(), day.plusDays(2).toString());
+
+        assertThat(plan(TODAY.minusDays(1), first).status()).isEqualTo(400);
+        assertThat(plan(day.plusDays(9), first, 999999999).status()).isEqualTo(404);
+        assertThat(nextVisits()).containsExactly(day.toString(), day.plusDays(2).toString());
+
+        // A later correction of the visit keeps the date chosen while planning
+        long visit = ok(post("/api/visits", consultant, visitJson(first, TODAY, ""))).id();
+        ok(plan(day, first));
+        ok(put("/api/visits/" + visit, consultant, visitJson(first, TODAY, "").replace("Healthy", "Very healthy")));
+        assertThat(nextVisits()).containsExactly(day.toString(), day.plusDays(2).toString());
+    }
+
+    Response plan(LocalDate date, long... farmers) {
+        String ids = java.util.Arrays.toString(farmers);
+        return post("/api/schedule", consultant, "{\"date\":\"" + date + "\",\"farmerIds\":" + ids + "}");
+    }
+
+    List<String> nextVisits() {
+        return ok(get("/api/schedule?days=300", consultant)).get("$[*].nextVisitDate");
+    }
+
+    @Test
+    void productCategoriesCanBeTyped() {
+        newProduct(consultant, "Silicon", "Plant Booster");
+        newProduct(consultant, "Humic", " plant  booster ");
+        newProduct(consultant, "GA3", "growth regulator");
+        assertThat(get("/api/products", consultant).<List<String>>get("$[*].type"))
+                .containsExactly("GROWTH_REGULATOR", "Plant Booster", "FUNGICIDE", "Plant Booster");
+    }
+
+    @Test
+    void firstPaymentAndItsPhotoAreSavedWithTheFarmer() {
+        String png = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
+        String body = farmerJson("Paid", newMobile(), village, plot(grapes, 1));
+        String payment = paymentJson(4000).replace("}", ",\"photo\":\"" + png + "\"}");
+        Response farmer = ok(post("/api/farmers", consultant,
+                body.substring(0, body.length() - 1) + ",\"firstPayment\":" + payment + "}"));
+        assertThat(farmer.number("$.balance.outstanding")).isEqualTo(6000);
+
+        String farmerUrl = "/api/farmers/" + farmer.id();
+        Response account = ok(get(farmerUrl + "/account", consultant));
+        assertThat(account.<Boolean>get("$.payments[0].hasPhoto")).isTrue();
+        assertThat(get(farmerUrl + "/payments/" + account.<Integer>get("$.payments[0].id") + "/photo", consultant).status())
+                .isEqualTo(200);
+
+        String fake = paymentJson(1).replace("}", ",\"photo\":\"PGh0bWw+\"}");
+        assertThat(post(farmerUrl + "/payments", consultant, fake).status()).isEqualTo(400);
+
+        // Too much money: nothing is saved, so the same mobile number can be used again
+        String mobile = newMobile();
+        String tooMuch = farmerJson("Rich", mobile, village, plot(grapes, 1));
+        assertThat(post("/api/farmers", consultant, tooMuch.substring(0, tooMuch.length() - 1)
+                + ",\"firstPayment\":" + paymentJson(10001) + "}").status()).isEqualTo(400);
+        ok(post("/api/farmers", consultant, tooMuch));
+    }
+}

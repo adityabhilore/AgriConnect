@@ -1,0 +1,38 @@
+spring:
+  application:
+    name: agriconnect
+  config:
+    # read when started from the backend/ folder; real environment variables win over it
+    import: optional:file:.env[.properties]
+  datasource:
+    url: ${DB_URL}
+    username: ${DB_USERNAME}
+    password: ${DB_PASSWORD}
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: validate   # Flyway owns the schema (db/migration)
+    properties:
+      hibernate.default_batch_fetch_size: 100
+
+server:
+  port: ${SERVER_PORT:8080}
+
+app:
+  time-zone: Asia/Kolkata
+  jwt:
+    secret: ${JWT_SECRET}
+    ttl: ${JWT_TTL:7d}
+  cors:
+    allowed-origins: ${CORS_ALLOWED_ORIGINS:http://localhost:5173,http://localhost:8081}
+  # Creates the consultant login on first start, when no consultant exists yet
+  consultant:
+    name: ${CONSULTANT_NAME:}
+    mobile: ${CONSULTANT_MOBILE:}
+    password: ${CONSULTANT_PASSWORD:}
+  # Hourly weather for the farmer app. The free service is for trying out; a business needs its paid plan:
+  # set the three values from https://open-meteo.com/en/pricing
+  weather:
+    places-url: ${WEATHER_PLACES_URL:https://geocoding-api.open-meteo.com/v1/search}
+    forecast-url: ${WEATHER_FORECAST_URL:https://api.open-meteo.com/v1/forecast}
+    key: ${WEATHER_KEY:}

@@ -1,0 +1,62 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/anek-latin/standard.css';
+@import '@fontsource-variable/anek-devanagari/wght.css';
+
+@theme {
+  --font-sans: 'Anek Latin Variable', 'Anek Devanagari Variable', system-ui, sans-serif;
+
+  --color-ink: #1f1823;
+  --color-soft: #5d5663; /* secondary text */
+  --color-line: #d5dbd1;
+  --color-field: #f0f3ee; /* page ground */
+
+  --color-grape: #4a1f4f; /* the app itself: navigation, main buttons */
+  --color-grape-deep: #351538;
+  --color-grape-tint: #efe6f0;
+  --color-leaf: #23682f; /* done, paid */
+  --color-leaf-tint: #deefdc;
+  --color-turmeric: #f0b323; /* due today, part paid */
+  --color-turmeric-tint: #fcefc9;
+  --color-pomegranate: #ab1c36; /* overdue, unpaid, delete */
+  --color-pomegranate-tint: #f9e0e3;
+}
+
+@layer base {
+  body {
+    @apply bg-field text-ink font-sans text-[1.0625rem] leading-snug antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    font-stretch: 112%;
+    @apply font-semibold text-balance;
+  }
+  h1 {
+    @apply text-[1.75rem] leading-tight;
+  }
+  h2 {
+    @apply text-xl leading-tight;
+  }
+  button,
+  [role='button'],
+  summary,
+  select {
+    @apply cursor-pointer;
+  }
+  button:disabled {
+    @apply cursor-not-allowed;
+  }
+  :focus-visible {
+    @apply outline-grape outline-3 outline-offset-2;
+  }
+  dialog::backdrop {
+    background: rgb(31 24 35 / 0.55);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  * {
+    animation: none !important;
+    transition: none !important;
+  }
+}

@@ -1,0 +1,23 @@
+{
+  "expo": {
+    "name": "AgriConnect",
+    "slug": "agriconnect-farmer",
+    "version": "0.1.0",
+    "scheme": "agriconnect",
+    "orientation": "portrait",
+    "userInterfaceStyle": "light",
+    "icon": "./assets/icon.png",
+    "android": {
+      "package": "com.agriconnect.farmer",
+      "adaptiveIcon": { "foregroundImage": "./assets/icon-foreground.png", "backgroundColor": "#ffffff" }
+    },
+    "ios": { "bundleIdentifier": "com.agriconnect.farmer" },
+    "web": { "bundler": "metro", "output": "single", "favicon": "./assets/icon.png" },
+    "plugins": [
+      "expo-router",
+      "expo-secure-store",
+      "expo-localization",
+      ["expo-splash-screen", { "image": "./assets/icon-foreground.png", "imageWidth": 180, "backgroundColor": "#ffffff" }]
+    ]
+  }
+}
