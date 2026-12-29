@@ -1,18 +1,14 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useLocalSearchParams } from 'expo-router'
-import { Angry, Frown, Laugh, Meh, Smile } from 'lucide-react-native'
 import { useState } from 'react'
 import { View } from 'react-native'
 import { Tap } from '../components/motion'
 import { Button, Card, Heading, Input, Item, List, Note, Page, Part, Row, T } from '../components/ui'
+import { faces, moods } from '../components/Visits'
 import { api } from '../lib/api'
 import { errorText, useLang } from '../lib/lang'
 import { useFeedback } from '../lib/queries'
 import { colors } from '../lib/theme'
-
-/** From bad to very good */
-const faces = [Angry, Frown, Meh, Smile, Laugh]
-const moods = ['#f3b3aa', '#f8cf9b', '#f6e39c', '#c8ea5a', '#8fcf7d']
 
 export default function Feedback() {
   const { visit } = useLocalSearchParams()
