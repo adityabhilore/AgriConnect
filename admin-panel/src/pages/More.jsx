@@ -12,7 +12,7 @@ export default function More() {
           {morePages.map(({ to, label, icon: Icon }) => (
             <li key={to}>
               <Link to={to} className="flex min-h-14 items-center gap-4 px-4 text-lg">
-                <Icon className="text-grape" size={22} aria-hidden />
+                <Icon className="text-vine" size={22} aria-hidden />
                 <span className="flex-1">{label}</span>
                 <ChevronRight className="text-soft" size={20} aria-hidden />
               </Link>

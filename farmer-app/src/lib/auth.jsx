@@ -3,6 +3,7 @@ import { createContext, useCallback, useContext, useEffect, useMemo, useRef, use
 import { api, session } from './api'
 import { forget, keep, restore } from './kept'
 import { storage } from './storage'
+import { stopReminders } from './useReminders'
 
 const KEY = 'agriconnect.token'
 const AuthContext = createContext(null)
@@ -21,6 +22,7 @@ export function AuthProvider({ children }) {
     givenPassword.current = null
     storage.remove(KEY).catch(() => {})
     forget()
+    stopReminders()
     queryClient.clear()
     setState('out')
   }, [queryClient])

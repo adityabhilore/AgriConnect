@@ -7,8 +7,7 @@ import { Fields, SunDial } from '../../components/Geometry'
 import Greeting from '../../components/Greeting'
 import { Pop, Rise } from '../../components/motion'
 import { PlotCard } from '../../components/Plots'
-import ShoppingItem from '../../components/ShoppingItem'
-import { Card, Heading, List, Loaded, Page, Row, T } from '../../components/ui'
+import { Card, Heading, Loaded, Page, Row, T } from '../../components/ui'
 import { plotTitle } from '../../lib/advice'
 import { day, daysBetween, number, today } from '../../lib/format'
 import { useDoctor } from '../../lib/doctor'
@@ -251,9 +250,6 @@ function Cards({ farmer, sprays }) {
         ))}
       </Rise>
       <Rise after={3} style={{ gap: 18 }}>
-        <List>
-          <ShoppingItem first color={colors.lime} />
-        </List>
         <Doctor />
         <Farmer farmer={farmer} />
       </Rise>

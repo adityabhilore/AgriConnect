@@ -5,6 +5,7 @@ import { addDays, cleanMobile, day, daysBetween, indiaTime, money, monthAndDay, 
 import { amount, canMix, dueToday, forPlot, groupsOf, nextToGive, nowAndNext, ofKind, sprayDay, typeName } from './sprays'
 import { marked, tryLater, withMark } from './marks'
 import { fills, share, usualTank } from './mix'
+import { remindersFor } from './reminders'
 import { season } from './season'
 import { shopping, tick } from './shopping'
 import { colors, contrast, pales, textOn, tones } from './theme'
@@ -276,6 +277,34 @@ describe('marks without internet', () => {
     expect(marked(all, marks).map((s) => [s.doneOn, s.waiting])).toEqual([['2026-12-29', true], [null, false], [null, undefined]])
   })
   it('sends again only when that can help', () => expect([0, 401, 429, 500, 503, 400, 404].filter((status) => tryLater({ status }))).toEqual([0, 401, 429, 500, 503]))
+})
+
+describe('reminders', () => {
+  const s = (id, date, more) => ({ id, date, plotId: 7, plotName: 'River field', applicationMethod: 'SPRAY', products: [1, 2], ...more })
+  const now = Date.parse('2026-12-29T14:00:00+05:30')
+  const when = (r) => new Date(r.at + 5.5 * 36e5).toISOString().slice(0, 16)
+  const of = (sprays, lang = 'en') => remindersFor(sprays, now, lang)
+  it('comes the evening before and in the morning', () => {
+    expect(of([s(1, '2026-12-31')]).map((r) => [when(r), r.title, r.body, r.open])).toEqual([
+      ['2026-12-30T19:00', 'Tomorrow: Spray', 'River field, 2 products', '/spray/1?plot=7'],
+      ['2026-12-31T06:00', 'Today: Spray', 'River field, 2 products', '/spray/1?plot=7'],
+    ])
+  })
+  it('does not come for what is over or given', () => {
+    expect(of([s(1, '2026-12-29'), s(2, '2026-12-28'), s(3, '2026-12-31', { doneOn: '2026-12-29' })])).toEqual([])
+    expect(of([s(1, '2026-12-30')]).map(when)).toEqual(['2026-12-29T19:00', '2026-12-30T06:00'])
+  })
+  it('is one for all plots of a day', () => {
+    const [first, ...rest] = of([s(1, '2026-12-31', { applicationMethod: 'DRIP', products: [1] }), s(2, '2026-12-31', { plotId: 8, plotName: 'Near the well' })], 'mr')
+    expect(rest).toHaveLength(1)
+    expect(first).toMatchObject({ title: 'उद्या: फवारणी, ड्रिप खत', open: '/advice' })
+    expect(first.body.split('\n')).toEqual(['Near the well, फवारणी, 2 औषधे व खते', 'River field, ड्रिप खत, 1 औषध किंवा खत'])
+  })
+  it('keeps to what a phone can hold, the soonest first', () => {
+    const many = Array.from({ length: 30 }, (_, i) => s(i, addDays('2026-12-31', 29 - i)))
+    expect(of(many)).toHaveLength(40)
+    expect(when(of(many)[0])).toBe('2026-12-30T19:00')
+  })
 })
 
 describe('the weather now', () => {

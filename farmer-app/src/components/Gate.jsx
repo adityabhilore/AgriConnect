@@ -18,12 +18,12 @@ const DEEP = 470 // how far down the rows can be seen
 const ROWS = 15
 
 /** The planted rows run from a point behind the hill towards the farmer, and bend a little on the way. */
-const planted = (width, side) =>
+export const planted = (width, side, from = 0.7, deep = DEEP) =>
   Array.from({ length: ROWS * 2 + 1 }, (_, i) => i - ROWS)
     .filter((i) => Math.abs(i) % 2 === side)
     .map((i) => {
-      const [x, far] = [width * 0.7, i * width * 0.2]
-      return `M${x + i * 5} ${12 + Math.abs(i) * 1.5}Q${x + far * 0.36} ${DEEP * 0.3} ${x + far} ${DEEP}`
+      const [x, far] = [width * from, i * width * 0.2]
+      return `M${x + i * 5} ${12 + Math.abs(i) * 1.5}Q${x + far * 0.36} ${deep * 0.3} ${x + far} ${deep}`
     })
     .join('')
 

@@ -6,16 +6,18 @@ import { Link } from 'react-router'
 const cx = (...classes) => classes.filter(Boolean).join(' ')
 
 const buttonStyles = {
-  main: 'bg-grape text-white hover:bg-grape-deep',
-  quiet: 'border border-line bg-white text-ink hover:border-grape',
+  main: 'bg-vine text-white hover:bg-vine-deep',
+  quiet: 'border border-line bg-white text-ink hover:border-vine',
+  bright: 'bg-lime text-vine font-semibold hover:brightness-95 focus-visible:outline-white',
+  outline: 'border-2 border-white/60 text-white hover:border-white focus-visible:outline-white',
   danger: 'bg-pomegranate text-white hover:brightness-90',
-  text: 'text-grape underline decoration-grape/40 underline-offset-4 hover:decoration-grape',
+  text: 'text-vine underline decoration-vine/40 underline-offset-4 hover:decoration-vine',
 }
 
 function buttonClass(look, className) {
   return cx(
-    'inline-flex min-h-11 items-center justify-center gap-2 rounded-lg font-medium disabled:opacity-50',
-    look !== 'text' && 'px-4',
+    'inline-flex min-h-11 items-center justify-center gap-2 font-medium disabled:opacity-50',
+    look === 'text' ? 'rounded-lg' : 'leafy-sm px-4',
     buttonStyles[look],
     className,
   )
@@ -49,7 +51,7 @@ export function IconButton({ label, className, children, ...props }) {
 
 export const inputClass = (error) =>
   cx(
-    'block min-h-11 w-full rounded-lg border bg-white px-3 py-2 placeholder:text-soft/70',
+    'block min-h-11 w-full leafy-sm border bg-white px-3 py-2 placeholder:text-soft/70',
     error ? 'border-pomegranate' : 'border-[#8d9489]',
   )
 
@@ -135,8 +137,8 @@ export function Choices({ label, options, value, onChange, hideLabel, slide }) {
           <label
             key={key}
             className={cx(
-              'has-focus-visible:outline-grape flex min-h-11 cursor-pointer items-center rounded-lg border px-4 has-focus-visible:outline-3 has-focus-visible:outline-offset-2',
-              value === key ? 'border-grape bg-grape font-medium text-white' : 'border-line bg-white hover:border-grape',
+              'has-focus-visible:outline-vine flex min-h-11 cursor-pointer items-center leafy-sm border px-4 has-focus-visible:outline-3 has-focus-visible:outline-offset-2',
+              value === key ? 'border-vine bg-vine font-medium text-white' : 'border-line bg-white hover:border-vine',
             )}
           >
             <input
@@ -172,7 +174,7 @@ export function Tag({ tone = 'plain', children }) {
 /** A white sheet on the page. Lists inside go edge to edge. */
 export function Sheet({ className, children, ...props }) {
   return (
-    <section className={cx('border-line rounded-xl border bg-white', className)} {...props}>
+    <section className={cx('border-line leafy raised border bg-white', className)} {...props}>
       {children}
     </section>
   )
@@ -184,7 +186,7 @@ export function PageHeader({ title, children, back }) {
       <title>{`${title} | AgriConnect`}</title>
       <div>
         {back && (
-          <Link to={back.to} className="text-grape mb-1 inline-block underline-offset-4 hover:underline">
+          <Link to={back.to} className="text-vine mb-1 inline-block underline-offset-4 hover:underline">
             Back to {back.label}
           </Link>
         )}
@@ -270,7 +272,7 @@ export function Dialog({ title, onClose, children }) {
         event.preventDefault()
         onClose()
       }}
-      className="text-ink m-auto max-h-[92dvh] w-[min(34rem,calc(100vw-1.5rem))] overflow-y-auto rounded-xl bg-white p-5 sm:p-6"
+      className="text-ink m-auto max-h-[92dvh] w-[min(34rem,calc(100vw-1.5rem))] overflow-y-auto leafy bg-white p-5 sm:p-6"
     >
       <div className="mb-4 flex items-start justify-between gap-4">
         <h2 id={id} className="pt-2">
@@ -322,7 +324,7 @@ export function ToastProvider({ children }) {
     <ToastContext value={show}>
       {children}
       <div role="status" className="pointer-events-none fixed inset-x-0 top-4 z-50 flex justify-center px-4 lg:top-auto lg:bottom-8">
-        {message && <p className="bg-ink rounded-lg px-5 py-3 font-medium text-white">{message.text}</p>}
+        {message && <p className="bg-ink leafy-sm px-5 py-3 font-medium text-white">{message.text}</p>}
       </div>
     </ToastContext>
   )

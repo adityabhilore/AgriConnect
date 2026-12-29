@@ -4,7 +4,6 @@ import { useState } from 'react'
 import { View } from 'react-native'
 import Month from '../../components/Calendar'
 import PlotPicker, { usePlot } from '../../components/Plots'
-import ShoppingItem from '../../components/ShoppingItem'
 import { KindSwitch, Ticket } from '../../components/Sprays'
 import { Card, Item, List, Loaded, Page, Part, T } from '../../components/ui'
 import { day, today } from '../../lib/format'
@@ -82,8 +81,7 @@ export default function SprayDiary() {
         )}
       </Loaded>
       <List>
-        <ShoppingItem first />
-        <Item icon={CalendarDays} color={colors.mint} title={w.allVisits} onPress={() => router.push('/visits')} />
+        <Item first icon={CalendarDays} color={colors.mint} title={w.allVisits} onPress={() => router.push('/visits')} />
       </List>
     </Page>
   )

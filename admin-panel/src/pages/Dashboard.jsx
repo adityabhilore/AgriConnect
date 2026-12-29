@@ -1,8 +1,11 @@
+import { LandPlot, MapPin, Sprout, Star, UserRoundCheck, UserRoundMinus, UsersRound } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router'
 import VisitRows from '../components/VisitRows'
-import { Button, Choices, Input, LinkButton, Loaded, PageHeader, Sheet } from '../components/ui'
-import { acres, day, money, num, plural, today, weekday } from '../lib/format'
+import { Rows, Sunrise } from '../components/Vineyard'
+import { Button, Choices, Input, LinkButton, Loaded, Sheet } from '../components/ui'
+import { useAuth } from '../lib/auth'
+import { acres, day, hourInIndia, money, num, plural, today, weekday } from '../lib/format'
 import { periodStart } from '../lib/period'
 import { usePage, useApi } from '../lib/queries'
 
@@ -11,18 +14,84 @@ const LARGEST = 8
 const periods = [['MONTH', 'This month'], ['SEASON', 'This season'], ['YEAR', 'This year'], ['ALL', 'Total'], ['DATES', 'Choose dates']]
 
 /** One number with what it means. The whole box is a link. */
-function Figure({ to, label, value, children }) {
+function Figure({ to, icon: Icon, label, value, children }) {
   return (
-    <Link to={to} className="hover:bg-grape-tint block bg-white px-4 py-3.5 -outline-offset-2 sm:px-5">
-      <span className="block font-medium">{label}</span>
-      <span className="block text-3xl leading-tight font-semibold [font-stretch:112%]">{value}</span>
+    <Link to={to} className="group hover:bg-vine-tint block bg-white px-4 py-4 -outline-offset-2 sm:px-5">
+      <span className="flex items-start gap-2 font-medium">
+        <Icon size={19} className="text-leaf mt-0.5 shrink-0" aria-hidden />
+        {label}
+      </span>
+      <span className="mt-1 block text-[2rem] leading-tight font-semibold [font-stretch:112%]">{value}</span>
       <span className="text-soft block">{children}</span>
     </Link>
   )
 }
 
+/** A number of today, large on the green ground */
+function Today({ to, label, value, children }) {
+  return (
+    <Link to={to} className="group block rounded-lg focus-visible:outline-white">
+      <span className="block text-5xl leading-none font-bold [font-stretch:112%] sm:text-6xl">{value}</span>
+      <span className="mt-1.5 block text-lg font-semibold underline-offset-4 group-hover:underline">{label}</span>
+      <span className="block text-white/90">{children}</span>
+    </Link>
+  )
+}
+
+const greeting = (hour) => (hour < 12 ? 'Good morning' : hour < 17 ? 'Good afternoon' : 'Good evening')
+
+const Sprays = ({ count }) => (
+  <div>
+    <p className="text-5xl leading-none font-bold [font-stretch:112%] sm:text-6xl">{num(count)}</p>
+    <p className="mt-1.5 text-lg font-semibold">Sprays today</p>
+    <p className="text-white/90">planned on farms</p>
+  </div>
+)
+
+/** The day of the consultant, in front of the sunrise over the vineyard */
+function Head({ d }) {
+  const { user } = useAuth()
+  return (
+    <header className="bg-vine leafy @container relative isolate mb-5 overflow-hidden px-5 pt-6 pb-6 text-white sm:px-8 sm:pt-8 sm:pb-8">
+      <title>Dashboard | AgriConnect</title>
+      <div className="absolute right-0 bottom-0 -z-10 hidden h-14 w-[26rem] @[54rem]:block" aria-hidden>
+        <div className="from-lime h-[3px] bg-linear-to-l from-75%" />
+        <Rows className="absolute top-0 -left-[17rem] h-40 w-[60rem]" />
+        <Sunrise className="absolute bottom-full left-[5.5rem] h-52 w-60" />
+      </div>
+      <h1 className="text-3xl font-bold sm:text-4xl">
+        {greeting(hourInIndia())}
+        {user.fullName && `, ${user.fullName}`}
+      </h1>
+      <p className="mt-1 text-lg text-white/90">{weekday(today())}</p>
+      {d && (
+        <div className="mt-6 grid grid-cols-2 gap-x-8 gap-y-5 @[54rem]:flex @[54rem]:gap-x-12">
+          <Today to="/next-visits" label="Visits today" value={num(d.visitsDueToday)}>
+            {d.overdueVisits > 0 ? <strong className="text-turmeric">{num(d.overdueVisits)} late</strong> : 'none late'}, {num(d.visitsDueThisWeek)} in 7 days
+          </Today>
+          <Today to="/visits" label="Visits this month" value={num(d.visitsDoneThisMonth)}>
+            done since {day(periodStart('MONTH', today()).from)}
+          </Today>
+          <Sprays count={d.spraysToday} />
+          {/* On a phone the bunch hangs in the free corner */}
+          <Sunrise className="relative h-28 w-32 self-end justify-self-center @[54rem]:hidden" />
+        </div>
+      )}
+      <div className="mt-6 flex flex-wrap gap-2">
+        <LinkButton look="bright" to="/visits/new">
+          Record visit
+        </LinkButton>
+        <LinkButton look="outline" to="/farmers/new">
+          Register farmer
+        </LinkButton>
+      </div>
+    </header>
+  )
+}
+
 function Money({ d, period, setPeriod, dates, setDates }) {
   const { name, from } = periodStart(period, today())
+  const share = d.totalFee > 0 ? Math.min(100, Math.floor((d.totalPaid / d.totalFee) * 100)) : 0
   const range = period === 'DATES' ? null : from && `since ${day(from)}`
   const bind = (key) => ({ value: dates[key], onChange: (e) => setDates((old) => ({ ...old, [key]: e.target.value })) })
   return (
@@ -39,7 +108,15 @@ function Money({ d, period, setPeriod, dates, setDates }) {
       <p className="text-soft">
         {[period === 'DATES' ? 'Between the chosen dates' : name, range, plural(d.paymentsReceived, 'payment')].filter(Boolean).join(', ')}
       </p>
-      <dl className="border-line mt-4 grid gap-x-8 gap-y-3 border-t pt-3 sm:grid-cols-3">
+      <div className="border-line mt-4 border-t pt-4">
+        <p className="mb-1.5">
+          <strong>{share}%</strong> of all fees are received
+        </p>
+        <div className="bg-vine-tint h-3 overflow-hidden rounded-full" aria-hidden>
+          <div className="bg-leaf h-full rounded-full" style={{ width: `${share}%` }} />
+        </div>
+      </div>
+      <dl className="mt-4 grid gap-x-8 gap-y-3 sm:grid-cols-3">
         <div>
           <dt className="text-soft">All fees agreed</dt>
           <dd className="text-xl font-semibold">{money(d.totalFee)}</dd>
@@ -96,6 +173,15 @@ function Shares({ title, list, to, empty }) {
   )
 }
 
+const Rating = ({ average }) => (
+  <Link to="/feedback" className="border-line leafy raised hover:border-vine flex items-center gap-3 border bg-white px-4 py-4 sm:px-5">
+    <Star size={26} className="fill-turmeric text-turmeric shrink-0" aria-hidden />
+    <span className="text-lg">
+      Rating from farmers: <strong>{average === null ? 'none yet' : `${average} of 5`}</strong>
+    </span>
+  </Link>
+)
+
 function GettingStarted({ d }) {
   const steps = [
     { done: d.villages > 0, to: '/villages', text: 'Add the villages you visit' },
@@ -127,7 +213,7 @@ function ToVisit() {
         <Sheet>
           <div className="border-line flex items-baseline justify-between gap-4 border-b px-4 py-3 sm:px-5">
             <h2>To visit today</h2>
-            <Link to="/next-visits" className="text-grape underline-offset-4 hover:underline">
+            <Link to="/next-visits" className="text-vine underline-offset-4 hover:underline">
               {visits.length > SHOWN ? `See all ${visits.length}` : 'Next visits'}
             </Link>
           </div>
@@ -145,59 +231,45 @@ export default function Dashboard() {
   const dashboard = usePage('/dashboard', range) // keeps the old numbers while another period loads
   return (
     <>
-      <PageHeader title="Dashboard">
-        <LinkButton look="quiet" to="/farmers/new">
-          Register farmer
-        </LinkButton>
-        <LinkButton to="/visits/new">Record visit</LinkButton>
-      </PageHeader>
-      <p className="text-soft -mt-3 mb-5">
-        {weekday(today())}
-        {dashboard.data?.spraysToday > 0 && `, ${plural(dashboard.data.spraysToday, 'spray')} planned on farms today`}
-      </p>
+      <Head d={dashboard.data?.totalFarmers ? dashboard.data : null} />
       <Loaded queries={dashboard}>
         {(d) =>
           d.totalFarmers === 0 ? (
             <GettingStarted d={d} />
           ) : (
             <div className="grid gap-5">
-              <div className="border-line bg-line grid grid-cols-2 gap-px overflow-hidden rounded-xl border sm:grid-cols-4">
-                <Figure to="/farmers" label="Farmers" value={num(d.totalFarmers)}>
+              {/* The gaps of the grid are the lines between the boxes */}
+              <div className="border-line bg-line leafy raised grid grid-cols-2 gap-px overflow-hidden border sm:grid-cols-3">
+                <Figure to="/farmers" icon={UsersRound} label="Farmers" value={num(d.totalFarmers)}>
                   registered in all
                 </Figure>
-                <Figure to="/farmers" label="Active farmers" value={num(d.activeFarmers)}>
+                <Figure to="/farmers" icon={UserRoundCheck} label="Active farmers" value={num(d.activeFarmers)}>
                   taking your advice
                 </Figure>
-                <Figure to="/farmers?active=false" label="Inactive farmers" value={num(d.inactiveFarmers)}>
+                <Figure to="/farmers?active=false" icon={UserRoundMinus} label="Inactive farmers" value={num(d.inactiveFarmers)}>
                   stopped for now
                 </Figure>
-                <Figure to="/farmers" label="Land" value={num(d.totalAcres)}>
+                <Figure to="/farmers" icon={LandPlot} label="Land" value={num(d.totalAcres)}>
                   {d.totalAcres === 1 ? 'acre' : 'acres'} under your advice
                 </Figure>
-                <Figure to="/villages" label="Villages" value={num(d.villages)}>
+                <Figure to="/villages" icon={MapPin} label="Villages" value={num(d.villages)}>
                   {d.villageShares.length} with farmers
                 </Figure>
-                <Figure to="/crops" label="Crops" value={num(d.crops)}>
+                <Figure to="/crops" icon={Sprout} label="Crops" value={num(d.crops)}>
                   {d.cropShares.length} growing now
                 </Figure>
-                <Figure to="/next-visits" label="Visits today" value={num(d.visitsDueToday)}>
-                  {d.overdueVisits > 0 ? <span className="text-pomegranate font-medium">{num(d.overdueVisits)} late</span> : 'none late'}, {num(d.visitsDueThisWeek)} in 7 days
-                </Figure>
-                <Figure to="/visits" label="Visits this month" value={num(d.visitsDoneThisMonth)}>
-                  done since {day(periodStart('MONTH', today()).from)}
-                </Figure>
               </div>
-              <Money d={d} period={period} setPeriod={setPeriod} dates={dates} setDates={setDates} />
+              <div className="grid items-start gap-5 xl:grid-cols-2">
+                <ToVisit />
+                <div className="grid gap-5">
+                  <Money d={d} period={period} setPeriod={setPeriod} dates={dates} setDates={setDates} />
+                  <Rating average={d.averageRating} />
+                </div>
+              </div>
               <div className="grid items-start gap-5 lg:grid-cols-2">
                 <Shares title="Land by crop" list={d.cropShares} to={(s) => `/farmers?crop=${s.id}`} empty="Add plots to your farmers to see their crops here." />
                 <Shares title="Land by village" list={d.villageShares} to={(s) => `/farmers?village=${s.id}`} empty="Add plots to your farmers to see their villages here." />
               </div>
-              <ToVisit />
-              <p>
-                <Link to="/feedback" className="underline-offset-4 hover:underline">
-                  Rating from farmers: <strong>{d.averageRating === null ? 'none yet' : `${d.averageRating} of 5`}</strong>
-                </Link>
-              </p>
             </div>
           )
         }

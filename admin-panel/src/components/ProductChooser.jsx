@@ -54,7 +54,7 @@ export default function ProductChooser({ title, products, used, onAdd, onClose }
               onClick={speech.toggle}
               aria-label={speech.listening ? 'Stop listening' : 'Speak the product name'}
               title={speech.listening ? 'Stop listening' : 'Speak the product name'}
-              className={`inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-white ${speech.listening ? 'bg-pomegranate animate-pulse' : 'bg-grape hover:bg-grape-deep'}`}
+              className={`inline-flex size-11 shrink-0 items-center justify-center rounded-lg text-white ${speech.listening ? 'bg-pomegranate animate-pulse' : 'bg-vine hover:bg-vine-deep'}`}
             >
               {speech.listening ? <Square size={18} aria-hidden /> : <Mic size={21} aria-hidden />}
             </button>
@@ -75,10 +75,10 @@ export default function ProductChooser({ title, products, used, onAdd, onClose }
             const already = used.includes(p.id)
             return (
               <li key={p.id}>
-                <label className={`flex min-h-12 items-center gap-3 px-3 py-2 ${already ? 'text-soft' : 'hover:bg-grape-tint cursor-pointer'}`}>
+                <label className={`flex min-h-12 items-center gap-3 px-3 py-2 ${already ? 'text-soft' : 'hover:bg-vine-tint cursor-pointer'}`}>
                   <input
                     type="checkbox"
-                    className="accent-grape size-5 shrink-0"
+                    className="accent-vine size-5 shrink-0"
                     disabled={already}
                     checked={already || chosen.some((c) => c.id === p.id)}
                     onChange={() => toggle(p)}
@@ -100,7 +100,7 @@ export default function ProductChooser({ title, products, used, onAdd, onClose }
           )}
           {!(name && exists) && (
             <li>
-              <button type="button" onClick={() => setAdding(true)} className="text-grape hover:bg-grape-tint flex min-h-12 w-full items-center gap-2 px-3 py-2 text-left font-medium -outline-offset-2">
+              <button type="button" onClick={() => setAdding(true)} className="text-vine hover:bg-vine-tint flex min-h-12 w-full items-center gap-2 px-3 py-2 text-left font-medium -outline-offset-2">
                 <Plus size={19} aria-hidden /> {name ? `Add “${name}” as a new product` : 'Add a new product'}
               </button>
             </li>

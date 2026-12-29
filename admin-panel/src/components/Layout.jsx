@@ -15,6 +15,7 @@ import {
 import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
 import { LinkButton } from './ui'
+import { Rows } from './Vineyard'
 
 const daily = [
   { to: '/', label: 'Dashboard', icon: LayoutDashboard },
@@ -40,8 +41,8 @@ function SideLink({ to, label, icon: Icon }) {
       to={to}
       end={to === '/' || to === '/visits'}
       className={({ isActive }) =>
-        `flex min-h-11 items-center gap-3 rounded-lg px-3 focus-visible:outline-white ${
-          isActive ? 'text-grape bg-white font-semibold' : 'text-white hover:bg-white/12'
+        `flex min-h-11 items-center gap-3 leafy-sm px-3 focus-visible:outline-white ${
+          isActive ? 'text-vine bg-white font-semibold' : 'text-white hover:bg-white/12'
         }`
       }
     >
@@ -58,7 +59,7 @@ function BottomLink({ to, label, icon: Icon, active }) {
       end={to === '/'}
       className={({ isActive }) =>
         `flex min-h-16 flex-1 flex-col items-center justify-center gap-0.5 text-[0.9rem] ${
-          isActive || active ? 'text-grape font-semibold' : 'text-soft'
+          isActive || active ? 'text-vine font-semibold' : 'text-soft'
         }`
       }
     >
@@ -77,12 +78,13 @@ export default function Layout() {
 
   return (
     <div className="lg:grid lg:grid-cols-[15rem_1fr]">
-      <aside className="bg-grape sticky top-0 hidden h-dvh flex-col gap-6 overflow-y-auto p-4 lg:flex">
+      <aside className="bg-vine sticky top-0 isolate hidden h-dvh flex-col gap-6 overflow-y-auto p-4 lg:flex">
+        <Rows className="absolute inset-x-0 bottom-0 -z-10 h-64 w-full opacity-45 [mask-image:linear-gradient(transparent,black)]" />
         <Link to="/" className="flex items-center gap-3 px-1 pt-2 text-xl font-semibold text-white [font-stretch:112%] focus-visible:outline-white">
-          <img src="/icon.svg" alt="" className="size-9 rounded-lg ring-1 ring-white/30" />
+          <img src="/icon.png" alt="" className="leafy-sm border-lime size-11 border-2" />
           AgriConnect
         </Link>
-        <LinkButton look="quiet" to="/visits/new">
+        <LinkButton look="bright" to="/visits/new">
           <ClipboardPen size={20} aria-hidden /> Record visit
         </LinkButton>
         <nav aria-label="Main" className="flex flex-1 flex-col gap-1">
@@ -112,9 +114,9 @@ export default function Layout() {
         <Link
           to="/visits/new"
           aria-current={writingVisit ? 'page' : undefined}
-          className="text-grape flex flex-1 flex-col items-center gap-0.5 pb-1.5 text-[0.9rem] font-semibold"
+          className="text-vine flex flex-1 flex-col items-center gap-0.5 pb-1.5 text-[0.9rem] font-semibold"
         >
-          <span className="bg-grape -mt-5 flex size-14 items-center justify-center rounded-full border-4 border-white text-white">
+          <span className="bg-vine -mt-5 flex size-14 items-center justify-center rounded-full border-4 border-white text-lime">
             <ClipboardPen size={24} aria-hidden />
           </span>
           Visit

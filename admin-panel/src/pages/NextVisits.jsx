@@ -153,14 +153,14 @@ function PlanForm({ farmers }) {
         ) : (
           <>
             <label className="border-line flex min-h-12 cursor-pointer items-center gap-3 border-b px-4 font-medium sm:px-5">
-              <input type="checkbox" className="accent-grape size-5" checked={everyone} onChange={toggleAll} />
+              <input type="checkbox" className="accent-vine size-5" checked={everyone} onChange={toggleAll} />
               Choose all {plural(shown.length, 'farmer')}
             </label>
             <ul className="divide-line divide-y">
               {shown.map((f) => (
                 <li key={f.farmerId}>
                   <label className="hover:bg-field flex min-h-14 cursor-pointer items-center gap-3 px-4 py-2 sm:px-5">
-                    <input type="checkbox" className="accent-grape size-5 shrink-0" checked={chosen.includes(f.farmerId)} onChange={() => toggle(f.farmerId)} />
+                    <input type="checkbox" className="accent-vine size-5 shrink-0" checked={chosen.includes(f.farmerId)} onChange={() => toggle(f.farmerId)} />
                     <span className="min-w-0 flex-1">
                       <span className="block text-lg font-semibold">{f.fullName}</span>
                       <span className="text-soft">{[f.villageName, f.crops].filter(Boolean).join(', ')}</span>

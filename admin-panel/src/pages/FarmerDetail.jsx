@@ -150,7 +150,7 @@ function Money({ account, open }) {
       )}
       {past > 0 && (
         <details className="border-line border-t px-4 py-3 sm:px-5">
-          <summary className="text-grape font-medium">Fee agreements ({past})</summary>
+          <summary className="text-vine font-medium">Fee agreements ({past})</summary>
           <ul className="mt-2 space-y-2">
             {agreements.map((a) => (
               <li key={a.id} className={a.cancelled ? 'text-soft line-through' : ''}>
@@ -188,7 +188,7 @@ export default function FarmerDetail() {
             {farmer.active && <LinkButton to={`/visits/new?farmer=${id}`}>Record visit</LinkButton>}
           </PageHeader>
           <div className="-mt-3 mb-5 flex flex-wrap items-center gap-x-5 gap-y-1">
-            <a href={`tel:+91${farmer.mobile}`} className="text-grape inline-flex min-h-11 items-center gap-2 font-medium underline-offset-4 hover:underline">
+            <a href={`tel:+91${farmer.mobile}`} className="text-vine inline-flex min-h-11 items-center gap-2 font-medium underline-offset-4 hover:underline">
               <Phone size={18} aria-hidden /> {farmer.mobile}
             </a>
             <span>{[farmer.address, farmer.villageName, farmer.taluka, farmer.district].filter(Boolean).join(', ')}</span>

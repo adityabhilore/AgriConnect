@@ -14,6 +14,8 @@ export const plural = (count, one, many = `${one}s`) => `${num(count)} ${count =
 /** Dates travel as YYYY-MM-DD; "today" is today in India, same as on the server. */
 export const today = () => new Intl.DateTimeFormat('en-CA', { timeZone: 'Asia/Kolkata' }).format(new Date())
 
+export const hourInIndia = () => Number(new Intl.DateTimeFormat('en-GB', { timeZone: 'Asia/Kolkata', hour: '2-digit', hourCycle: 'h23' }).format(new Date()))
+
 export const addDays = (date, days) =>
   new Date(Date.parse(`${date}T00:00:00Z`) + days * DAY).toISOString().slice(0, 10)
 

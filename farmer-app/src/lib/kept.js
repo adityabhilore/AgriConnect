@@ -3,7 +3,7 @@ import { files } from './files'
 
 const FILE = 'farm'
 const VERSION = 1 // raise it when the answers of the server change shape
-const elsewhere = ['bought', 'lastDoctor'] // have their own place on the phone
+const elsewhere = ['bought', 'lastDoctor', 'reminders'] // have their own place on the phone
 let stop = () => {}
 
 const answers = (client) =>
