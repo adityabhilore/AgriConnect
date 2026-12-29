@@ -1,6 +1,6 @@
 import { useRouter } from 'expo-router'
 import { CalendarDays, ChevronRight, KeyRound, LogOut, Star } from 'lucide-react-native'
-import { Image, Linking, View } from 'react-native'
+import { Image, View } from 'react-native'
 import LanguagePicker from '../../components/LanguagePicker'
 import { plotDay } from '../../components/Plots'
 import { Card, Dot, Item, List, Loaded, Page, Part, Row, Shade, T } from '../../components/ui'
@@ -91,8 +91,9 @@ export default function MyFarm() {
   const router = useRouter()
   const profile = useProfile()
   const f = profile.data
+  const grapes = !f?.plots.length || f.plots.some((p) => cropKind(p.cropName, p.variety).endsWith('grape'))
   return (
-    <Page tab photo={tractor} sceneHeight={360} title={f?.fullName} detail={f && [f.mobile, [f.address, f.villageName, f.taluka, f.district].filter(Boolean).join(', ')].join('\n')} query={profile}>
+    <Page tab photo={grapes ? tractor : cropPhoto(f.plots[0].cropName, f.plots[0].variety)} sceneHeight={360} title={w.tabFarm} detail={f && [f.villageName, f.taluka, f.district].filter(Boolean).join(', ')} query={profile}>
       <Loaded query={profile}>{(farmer) => <Land farmer={farmer} />}</Loaded>
       <Part title={w.language}>
         <LanguagePicker />
@@ -103,11 +104,7 @@ export default function MyFarm() {
         <Item icon={LogOut} color={colors.redPale} title={w.logout} onPress={logout} />
       </List>
       <T size={14} color={colors.soft} center>
-        Photos: Ashlyak{' '}
-        <T size={14} color={colors.soft} accessibilityRole="link" style={{ textDecorationLine: 'underline' }} onPress={() => Linking.openURL('https://commons.wikimedia.org/wiki/File:Grape_Garden.JPG').catch(() => {})}>
-          (CC BY-SA 3.0)
-        </T>
-        , Sharath G., Loifotos, Pexels
+        Photo: Paige Thompson, Pexels
       </T>
     </Page>
   )
