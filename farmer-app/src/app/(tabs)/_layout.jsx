@@ -6,6 +6,7 @@ import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } fr
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import { PlotProvider } from '../../components/Plots'
 import { useLang } from '../../lib/lang'
+import { useTapped } from '../../lib/notify'
 import { colors, fonts } from '../../lib/theme'
 
 /** The open part stands on dark green with a lime icon. The others are green lines with a light green inside. */
@@ -31,6 +32,7 @@ const looks = { index: tab(House), advice: tab(Droplets), fees: tab(Wallet), far
 export default function TabsLayout() {
   const { w } = useLang()
   const insets = useSafeAreaInsets()
+  useTapped()
   return (
     <PlotProvider>
       <Tabs

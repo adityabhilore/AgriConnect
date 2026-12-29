@@ -25,7 +25,7 @@ export default function VisitRows({ visits, onMove }) {
               href={`tel:+91${v.mobile}`}
               aria-label={`Call ${v.fullName}`}
               title={`Call ${v.mobile}`}
-              className="border-line hover:border-grape inline-flex size-11 items-center justify-center rounded-lg border bg-white"
+              className="border-line hover:border-vine inline-flex size-11 items-center justify-center leafy-sm border bg-white"
             >
               <Phone size={19} aria-hidden />
             </a>

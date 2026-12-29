@@ -94,7 +94,7 @@ export function RemovePlotDialog({ farmerId, plot, onClose }) {
       <label className="flex min-h-11 cursor-pointer items-start gap-3">
         <input
           type="checkbox"
-          className="accent-grape mt-1 size-5"
+          className="accent-vine mt-1 size-5"
           checked={form.values.cancelFee}
           onChange={(e) => form.set('cancelFee', e.target.checked)}
         />

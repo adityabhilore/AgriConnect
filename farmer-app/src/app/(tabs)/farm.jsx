@@ -1,7 +1,7 @@
 import { useRouter } from 'expo-router'
-import { CalendarDays, ChevronRight, KeyRound, LogOut, Star } from 'lucide-react-native'
+import { Bell, CalendarDays, ChevronRight, KeyRound, LogOut, Star } from 'lucide-react-native'
 import { useState } from 'react'
-import { Image, View } from 'react-native'
+import { Image, Linking, View } from 'react-native'
 import Doctor from '../../components/Doctor'
 import FarmScene from '../../components/FarmScene'
 import LanguagePicker from '../../components/LanguagePicker'
@@ -14,6 +14,7 @@ import { cropPhoto } from '../../lib/photos'
 import { useOnline } from '../../lib/net'
 import { useProfile } from '../../lib/queries'
 import { colors } from '../../lib/theme'
+import { useReminders } from '../../lib/useReminders'
 
 /** A plot on a photo of its crop. Two next to each other; a single one gets the full width. */
 function Plot({ plot, wide }) {
@@ -45,6 +46,13 @@ function Plot({ plot, wide }) {
     </Card>
   )
 }
+
+/** Lime and to the right when it is on */
+const Toggle = ({ on }) => (
+  <View style={{ width: 62, height: 36, borderRadius: 13, borderTopRightRadius: 4, borderWidth: 2, borderColor: on ? colors.vine : colors.edge, backgroundColor: on ? colors.vine : colors.white, padding: 3, alignItems: on ? 'flex-end' : 'flex-start' }}>
+    <View style={{ width: 26, height: 26, borderRadius: 9, borderTopRightRadius: 3, backgroundColor: on ? colors.lime : colors.edge }} />
+  </View>
+)
 
 function Land({ farmer: f }) {
   const { w, lang } = useLang()
@@ -92,16 +100,19 @@ export default function MyFarm() {
   const router = useRouter()
   const profile = useProfile()
   const online = useOnline()
+  const reminders = useReminders()
   const [asking, setAsking] = useState(false)
+  const [blocked, setBlocked] = useState(false)
   const f = profile.data
-  const warning = asking && !online && (
+  const warn = (text, button, onPress) => (
     <>
-      <Note tone="care">{w.logoutOffline}</Note>
-      <Button quiet onPress={logout}>
-        {w.logoutAnyway}
+      <Note tone="care">{text}</Note>
+      <Button quiet onPress={onPress}>
+        {button}
       </Button>
     </>
   )
+  const warning = asking && !online ? warn(w.logoutOffline, w.logoutAnyway, logout) : blocked && !reminders.on && warn(w.remindersBlocked, w.openSettings, () => Linking.openSettings())
   return (
     <Page tab foot={warning} scene={<FarmScene height={360} />} sceneHeight={360} shade={0.25} title={w.tabFarm} detail={f && [f.villageName, f.taluka, f.district].filter(Boolean).join(', ')} query={profile}>
       <Loaded query={profile}>{(farmer) => <Land farmer={farmer} />}</Loaded>
@@ -110,7 +121,21 @@ export default function MyFarm() {
         <LanguagePicker />
       </Part>
       <List>
-        <Item first icon={Star} title={w.giveFeedback} onPress={() => router.push('/feedback')} />
+        <Item
+          first
+          icon={Bell}
+          title={w.reminders}
+          detail={w.remindersWhen}
+          accessibilityRole="switch"
+          role="switch"
+          accessibilityState={{ checked: reminders.on }}
+          aria-checked={reminders.on}
+          accessibilityLabel={w.reminders}
+          onPress={async () => setBlocked(!(await reminders.turn(!reminders.on)))}
+        >
+          <Toggle on={reminders.on} />
+        </Item>
+        <Item icon={Star} title={w.giveFeedback} onPress={() => router.push('/feedback')} />
         <Item icon={KeyRound} title={w.changePassword} onPress={() => router.push('/change-password')} />
         <Item icon={LogOut} color={colors.redPale} title={w.logout} onPress={() => (online ? logout() : setAsking(true))} />
       </List>

@@ -9,6 +9,7 @@ import * as SplashScreen from 'expo-splash-screen'
 import { useEffect } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { Keeper } from '../components/Offline'
+import Opening from '../components/Opening'
 import { AuthProvider, useAuth } from '../lib/auth'
 import { LangProvider } from '../lib/lang'
 import { colors } from '../lib/theme'
@@ -54,6 +55,7 @@ function Screens() {
         <Stack.Screen name="login" />
       </Stack.Protected>
     </Stack>
+    <Opening />
     </>
   )
 }

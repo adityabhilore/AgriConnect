@@ -65,7 +65,7 @@ export default function Villages() {
                     <p className="text-lg font-semibold">{v.name}</p>
                     <p className="text-soft">{[v.taluka, v.district].filter(Boolean).join(', ')}</p>
                   </div>
-                  <Link to={`/farmers?village=${v.id}`} className="text-grape px-2 underline-offset-4 hover:underline">
+                  <Link to={`/farmers?village=${v.id}`} className="text-vine px-2 underline-offset-4 hover:underline">
                     {plural(v.farmerCount, 'farmer')}
                   </Link>
                   <IconButton label={`Edit ${v.name}`} onClick={() => setDialog({ type: 'edit', village: v })}>

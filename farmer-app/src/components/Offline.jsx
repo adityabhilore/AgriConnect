@@ -8,15 +8,17 @@ import { net, useOnline } from '../lib/net'
 import { askAll, askSprays } from '../lib/queries'
 import { colors } from '../lib/theme'
 import { anyWaiting, loadMarks, sendMarks } from '../lib/useMarks'
+import { useKeepReminders } from '../lib/useReminders'
 import { T } from './Text'
 
 const AGAIN = 15_000
 
-/** Works in the background while a farmer is logged in: fetches what may be needed in the field, and sends what is waiting. */
+/** Works in the background while a farmer is logged in: fetches what may be needed in the field, sends what is waiting, and sets the reminders. */
 export function Keeper() {
   const client = useQueryClient()
   const online = useOnline()
   const was = useRef(true)
+  useKeepReminders()
   useEffect(() => {
     askSprays(client) // tells whether there is internet, also when what was kept is still new
     loadMarks().then(() => sendMarks(client))

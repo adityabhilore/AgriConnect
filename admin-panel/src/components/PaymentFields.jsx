@@ -34,10 +34,10 @@ function PhotoField({ value, onChange, error }) {
       ) : (
         <label
           htmlFor={id}
-          className="has-focus-visible:outline-grape hover:border-grape flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border border-dashed border-[#8d9489] bg-white px-4 py-2 has-focus-visible:outline-3"
+          className="has-focus-visible:outline-vine hover:border-vine flex min-h-14 cursor-pointer items-center gap-3 rounded-lg border border-dashed border-[#8d9489] bg-white px-4 py-2 has-focus-visible:outline-3"
         >
           <input id={id} type="file" accept="image/*" className="sr-only" onChange={choose} />
-          <ImagePlus size={22} className="text-grape shrink-0" aria-hidden />
+          <ImagePlus size={22} className="text-vine shrink-0" aria-hidden />
           <span>Add a photo of the UPI screen or receipt</span>
         </label>
       )}
