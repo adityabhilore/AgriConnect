@@ -1,10 +1,10 @@
 import { useRouter } from 'expo-router'
 import { Check, ChevronRight, SprayCan, Square, Volume2, Waves } from 'lucide-react-native'
-import { Pressable, View } from 'react-native'
+import { Pressable, useWindowDimensions, View } from 'react-native'
 import { day, number, today } from '../lib/format'
 import { useLang } from '../lib/lang'
 import { amount, canMix, isDrip, ofKind, sprayDay, typeName } from '../lib/sprays'
-import { colors, mixColor, pales, textOn, tones } from '../lib/theme'
+import { colors, mixColor, textOn, tones } from '../lib/theme'
 import { useMark } from '../lib/useMarks'
 import { useSpeaker } from '../lib/useSpeaker'
 import { Pop, Tap } from './motion'
@@ -138,10 +138,35 @@ export function KindSwitch({ sprays, drip, onChange }) {
   )
 }
 
+/** Marks a spray of today or before as given, without opening it. `wide` puts it under the ticket, for a narrow phone. */
+function GivenButton({ spray, wide }) {
+  const { w, lang } = useLang()
+  const mark = useMark()
+  const drip = isDrip(spray)
+  return (
+    <View style={wide ? { padding: 10, paddingTop: 0, marginTop: 10 } : { justifyContent: 'center', paddingRight: 10 }}>
+      <Tap
+        accessibilityLabel={`${drip ? w.markDrip : w.markDone}, ${sprayDay(spray, lang)}`}
+        onPress={() => mark(spray, true, true)}
+        style={[
+          { borderRadius: 16, borderTopRightRadius: 5, alignItems: 'center', justifyContent: 'center', backgroundColor: spray.date === today() ? colors.lime : colors.mint },
+          wide ? { minHeight: 52, flexDirection: 'row', gap: 10 } : { minWidth: 72, minHeight: 66, paddingHorizontal: 8 },
+        ]}
+      >
+        <Check size={25} color={colors.vine} strokeWidth={3.2} />
+        <T size={wide ? 19 : 17} weight="bold" color={colors.vine} style={{ lineHeight: wide ? 27 : 23, paddingTop: wide ? 3 : 0 }}>
+          {drip ? w.givenDrip : w.given}
+        </T>
+      </Tap>
+    </View>
+  )
+}
+
 /** A spray as a ticket: its date on the coloured stub, and what is given on it. `behind` is the colour the ticket lies on.
  * `sorted` is for lists of one kind, which need no "Drip fertilizer" on every ticket. */
 export function Ticket({ spray, behind = colors.page, sorted, onPress }) {
   const { w, lang } = useLang()
+  const narrow = useWindowDimensions().width < 380
   const drip = isDrip(spray)
   const state = spray.doneOn ? 'given' : spray.date === today() ? 'today' : spray.date > today() ? 'coming' : 'missed'
   const stub = drip && state === 'coming' ? colors.drip : stubs[state]
@@ -149,35 +174,42 @@ export function Ticket({ spray, behind = colors.page, sorted, onPress }) {
   const [date, month] = day(spray.date, lang).split(' ')
   const detail = [drip && !sorted && w.drip, state === 'missed' ? w.dayStates.missed : inShort(spray, w)].filter(Boolean).join(', ')
   return (
-    <Tap accessibilityLabel={`${sprayDay(spray, lang)}, ${detail}`} onPress={onPress} style={{ flexDirection: 'row', minHeight: 86, borderRadius: 18, overflow: 'hidden', backgroundColor: behind === colors.white ? colors.page : colors.white }}>
-      <View style={{ width: 78, alignItems: 'center', justifyContent: 'center', backgroundColor: stub }}>
-        <T size={30} weight="big" color={text} style={{ lineHeight: 36 }}>
-          {date}
-        </T>
-        <T size={16} weight="medium" color={text} style={{ lineHeight: 22 }}>
-          {month}
-        </T>
-        <Perforation />
-        <Notch edge="top" behind={behind} />
-        <Notch edge="bottom" behind={behind} />
-      </View>
-      <View style={{ flex: 1, justifyContent: 'center', paddingLeft: 20, paddingVertical: 10 }}>
-        <T size={21} weight="bold" style={{ lineHeight: 28 }}>
-          {spray.day === null ? day(spray.date, lang) : w.plotDay(spray.day)}
-        </T>
-        <T size={17} color={state === 'missed' ? tones.bad : colors.soft} style={{ lineHeight: 24 }}>
-          {detail}
-        </T>
-      </View>
-      <View style={{ justifyContent: 'center', paddingRight: 14 }}>
-        {state === 'given' ? (
-          <View style={{ width: 34, height: 34, borderRadius: 17, backgroundColor: pales.good, alignItems: 'center', justifyContent: 'center' }}>
-            <Check size={22} color={colors.leaf} strokeWidth={3.2} />
+    <View style={{ flexDirection: narrow ? 'column' : 'row', borderRadius: 18, overflow: 'hidden', backgroundColor: behind === colors.white ? colors.page : colors.white }}>
+      <Tap accessibilityLabel={`${sprayDay(spray, lang)}, ${detail}`} onPress={onPress} style={{ flexGrow: 1, flexShrink: 1, flexDirection: 'row', minHeight: 86 }}>
+        <View style={{ width: 78, alignItems: 'center', justifyContent: 'center', backgroundColor: stub }}>
+          <T size={30} weight="big" color={text} style={{ lineHeight: 36 }}>
+            {date}
+          </T>
+          <T size={16} weight="medium" color={text} style={{ lineHeight: 22 }}>
+            {month}
+          </T>
+          <Perforation />
+          <Notch edge="top" behind={behind} />
+          <Notch edge="bottom" behind={behind} />
+        </View>
+        <View style={{ flex: 1, justifyContent: 'center', paddingLeft: 20, paddingRight: 6, paddingVertical: 10 }}>
+          <T size={21} weight="bold" style={{ lineHeight: 28 }}>
+            {spray.day === null ? day(spray.date, lang) : w.plotDay(spray.day)}
+          </T>
+          <T size={17} color={state === 'missed' ? tones.bad : colors.soft} style={{ lineHeight: 24 }}>
+            {detail}
+          </T>
+        </View>
+        {(state === 'given' || state === 'coming') && (
+          <View style={{ justifyContent: 'center', paddingRight: 14 }}>
+            {state === 'given' ? (
+              <Pop>
+                <View style={{ width: 38, height: 38, borderRadius: 19, backgroundColor: colors.leaf, alignItems: 'center', justifyContent: 'center' }}>
+                  <Check size={24} color={colors.white} strokeWidth={3.4} />
+                </View>
+              </Pop>
+            ) : (
+              <ChevronRight size={25} color={colors.edge} strokeWidth={2.2} />
+            )}
           </View>
-        ) : (
-          <ChevronRight size={25} color={colors.edge} strokeWidth={2.2} />
         )}
-      </View>
-    </Tap>
+      </Tap>
+      {(state === 'today' || state === 'missed') && <GivenButton spray={spray} wide={narrow} />}
+    </View>
   )
 }

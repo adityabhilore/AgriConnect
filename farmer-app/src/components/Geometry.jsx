@@ -1,19 +1,17 @@
+import { Check, Clock, X } from 'lucide-react-native'
 import { useEffect, useId } from 'react'
 import { StyleSheet, View } from 'react-native'
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated'
-import Svg, { Defs, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg'
+import Svg, { Defs, LinearGradient, Path, Rect, Stop } from 'react-native-svg'
+import { useLang } from '../lib/lang'
 import { colors, levels } from '../lib/theme'
 import { FIRST, LAST } from '../lib/weather'
+import { T } from './Text'
 
-/* Everything here is drawn from numbers: fields with their crop rows, the arc of the sun. */
+/* Everything here is drawn from numbers: fields with their crop rows, the hours of a day. */
 
 const round = (n) => Math.round(n * 10) / 10
 const line = (a, b) => `M${round(a[0])} ${round(a[1])}L${round(b[0])} ${round(b[1])}`
-/** A point on a circle. 0 degrees is at the top, and it goes round like a clock. */
-const at = (middle, radius, degrees) => [middle[0] + radius * Math.sin((degrees * Math.PI) / 180), middle[1] - radius * Math.cos((degrees * Math.PI) / 180)]
-/** Short lines that point to the middle of a circle */
-const ticks = (middle, from, to, all) => all.map((degrees) => line(at(middle, from, degrees), at(middle, to, degrees))).join('')
-
 /** Parallel lines inside a field with straight sides */
 export function cropRows(field, degrees, gap) {
   const turn = (degrees * Math.PI) / 180
@@ -150,62 +148,52 @@ export function Fields({ color = colors.vine }) {
   )
 }
 
-/** Turns once from 0 to `to` degrees and stays there */
-function Hand({ to, children }) {
-  const turn = useSharedValue(0)
-  useEffect(() => {
-    turn.value = withDelay(250, withTiming(to, { duration: 1100, easing: Easing.out(Easing.cubic) }))
-  }, [turn, to])
-  const move = useAnimatedStyle(() => ({ transform: [{ rotate: `${turn.value}deg` }] }))
+const tall = { good: 34, care: 21, bad: 9 }
+const HOURS = LAST - FIRST + 1
+
+/**
+ * The day from morning to evening, hour by hour. Tall green is good for spraying, amber is doubtful, short grey is not.
+ * With `now` the sun stands over this hour, and the hours that are over are pale.
+ */
+export function DayBar({ hours, now }) {
+  const { w } = useLang()
   return (
-    <Animated.View style={[StyleSheet.absoluteFill, move]} pointerEvents="none">
-      {children}
-    </Animated.View>
+    <View aria-hidden>
+      <View style={{ flexDirection: 'row', alignItems: 'flex-end', gap: 3, height: 56 }}>
+        {hours.map((h) => (
+          <View key={h.at} style={{ flex: 1, alignItems: 'center', gap: 4 }}>
+            {h.at === now && <View style={{ width: 18, height: 18, borderRadius: 9, borderWidth: 3, borderColor: colors.sunDeep, backgroundColor: colors.sun }} />}
+            <View style={{ width: '100%', height: tall[h.level], borderRadius: 5, backgroundColor: levels[h.level], opacity: h.at < now ? 0.3 : 1 }} />
+          </View>
+        ))}
+      </View>
+      <View style={{ flexDirection: 'row', justifyContent: 'space-between', marginTop: 4, borderTopWidth: 1.5, borderColor: colors.edge }}>
+        {Array.from({ length: HOURS + 1 }, (_, i) => (
+          <View key={i} style={{ width: 1.5, height: [0, 12 - FIRST, HOURS].includes(i) ? 8 : 4, backgroundColor: colors.edge }} />
+        ))}
+      </View>
+      <View style={{ height: 23, flexDirection: 'row', justifyContent: 'space-between' }}>
+        <T size={16} color={colors.soft} style={{ lineHeight: 23 }}>
+          {w.clock(FIRST)}
+        </T>
+        <T size={16} color={colors.soft} center style={{ position: 'absolute', left: `${((12 - FIRST) / HOURS) * 100}%`, width: 100, marginLeft: -50, lineHeight: 23 }}>
+          {w.clock(12)}
+        </T>
+        <T size={16} color={colors.soft} style={{ lineHeight: 23 }}>
+          {w.clock(LAST + 1)}
+        </T>
+      </View>
+    </View>
   )
 }
 
-const reach = { good: 1, care: 0.64, bad: 0.34 }
-const COUNT = LAST - FIRST + 1
-
-/**
- * The day as the arc of the sun, from morning on the left to evening on the right. Long green rays are good hours for spraying,
- * short grey ones are not. Hours that are over are pale. With `now` the sun stands at this hour.
- */
-export function SunDial({ width, hours, from, now }) {
-  const height = width / 2 + 7
-  const middle = [width / 2, width / 2 + 2]
-  const out = width / 2 - 13
-  const inside = out * 0.42
-  const angle = (hour) => -90 + ((hour - FIRST + 0.5) / COUNT) * 180
+const signs = { good: [Check, colors.leaf, colors.white], care: [Clock, colors.sun, colors.ink], bad: [X, colors.redPale, colors.red] }
+/** Good, wait or not, as a sign that is understood without reading */
+export function Sign({ level, size = 54 }) {
+  const [Icon, ground, color] = signs[level]
   return (
-    <View style={{ width, height, overflow: 'hidden' }} aria-hidden>
-      <Svg width={width} height={height}>
-        <Path d={`M${middle[0] - out - 7} ${middle[1]}A${out + 7} ${out + 7} 0 0 1 ${middle[0] + out + 7} ${middle[1]}`} stroke={colors.vine} strokeOpacity={0.25} strokeWidth={1.2} fill="none" />
-        <Path
-          d={ticks(
-            middle,
-            out + 4,
-            out + 7,
-            Array.from({ length: COUNT * 2 + 1 }, (_, i) => -90 + (i * 90) / COUNT),
-          )}
-          stroke={colors.vine}
-          strokeOpacity={0.45}
-          strokeWidth={1.2}
-        />
-        {hours.map((h) => {
-          const [a, b] = [at(middle, inside, angle(h.at)), at(middle, inside + (out - inside) * reach[h.level], angle(h.at))]
-          return <Line key={h.at} x1={round(a[0])} y1={round(a[1])} x2={round(b[0])} y2={round(b[1])} stroke={levels[h.level]} strokeOpacity={h.at < from ? 0.35 : 1} strokeWidth={width * 0.05} strokeLinecap="round" />
-        })}
-        <Path d={`M${middle[0] - inside * 0.6} ${middle[1]}A${inside * 0.6} ${inside * 0.6} 0 0 1 ${middle[0] + inside * 0.6} ${middle[1]}Z`} fill={colors.mint} />
-        <Line x1={0} x2={width} y1={middle[1]} y2={middle[1]} stroke={colors.vine} strokeOpacity={0.25} strokeWidth={1.2} />
-      </Svg>
-      {now !== undefined && now >= FIRST && now <= LAST && (
-        <View style={{ position: 'absolute', left: 0, top: 2, width, height: width }}>
-          <Hand to={angle(now)}>
-            <View style={{ alignSelf: 'center', width: 14, height: 14, borderRadius: 7, borderWidth: 2.5, borderColor: colors.white, backgroundColor: colors.sun, boxShadow: '0 1px 4px rgba(16, 50, 32, 0.4)' }} />
-          </Hand>
-        </View>
-      )}
+    <View style={{ width: size, height: size, borderRadius: size / 2, alignItems: 'center', justifyContent: 'center', backgroundColor: ground }} aria-hidden>
+      <Icon size={size * 0.56} color={color} strokeWidth={level === 'care' ? 2.4 : 3.2} />
     </View>
   )
 }

@@ -3,9 +3,9 @@ import { ArrowRight, Check, ChevronRight, Droplet, MapPin, Phone, SprayCan, Stic
 import { useWindowDimensions, View } from 'react-native'
 import Doctor from '../../components/Doctor'
 import Farm from '../../components/Farm'
-import { Fields, SunDial } from '../../components/Geometry'
+import { DayBar, Fields, Sign } from '../../components/Geometry'
 import Greeting from '../../components/Greeting'
-import { Pop, Rise } from '../../components/motion'
+import { Pop, Rise, Tap } from '../../components/motion'
 import { PlotCard } from '../../components/Plots'
 import { Card, Heading, Loaded, Page, Row, T } from '../../components/ui'
 import { plotTitle } from '../../lib/advice'
@@ -15,6 +15,7 @@ import { useLang } from '../../lib/lang'
 import { useProfile, useSprays, useWeather } from '../../lib/queries'
 import { amount, forPlot, groupsOf, isDrip, nextToGive, ofKind, sprayDay } from '../../lib/sprays'
 import { colors } from '../../lib/theme'
+import { useMark } from '../../lib/useMarks'
 import { useSprayTime } from '../../lib/useSprayTime'
 
 const LINES = 5 // products on a card, the rest is on the next screen
@@ -30,7 +31,7 @@ const Detail = ({ icon: Icon, children }) => (
   </Row>
 )
 
-/** What to give today to one plot, product by product. All of the card opens it. */
+/** What to give today to one plot, product by product. The card opens it, and the button under it marks it as given. */
 function Job({ sprays }) {
   const { w, lang } = useLang()
   const router = useRouter()
@@ -39,13 +40,15 @@ function Job({ sprays }) {
   const given = sprays.every((s) => s.doneOn)
   const products = sprays.flatMap((s) => s.products)
   const see = drip ? w.seeDrip : w.seeSpray
-  const Sign = drip ? Waves : SprayCan
+  const Kind = drip ? Waves : SprayCan
+  const mark = useMark()
   return (
-    <Card color={drip ? colors.drip : colors.vine} accessibilityLabel={`${see}, ${plotTitle(first, lang)}`} onPress={() => router.push(`/spray/${first.id}?plot=${first.plotId ?? ''}`)} style={{ padding: 0, overflow: 'hidden' }}>
+    <Card color={drip ? colors.drip : colors.vine} style={{ padding: 0, overflow: 'hidden' }}>
+      <Tap accessibilityLabel={`${see}, ${plotTitle(first, lang)}`} onPress={() => router.push(`/spray/${first.id}?plot=${first.plotId ?? ''}`)}>
       <Row style={{ alignItems: 'flex-start', padding: 18, paddingBottom: 16, overflow: 'hidden' }}>
         <Fields color={drip ? colors.drip : colors.vine} />
         <View style={{ width: 50, height: 50, borderRadius: 16, borderTopRightRadius: 4, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}>
-          <Sign size={27} color={colors.ink} strokeWidth={2} />
+          <Kind size={27} color={colors.ink} strokeWidth={2} />
         </View>
         <View style={{ flex: 1 }}>
           <T size={25} weight="big" color={colors.white} accessibilityRole="header" style={{ lineHeight: 32 }}>
@@ -94,6 +97,16 @@ function Job({ sprays }) {
           <ArrowRight size={25} color={colors.vine} strokeWidth={2.4} />
         </Row>
       </View>
+      </Tap>
+      {/* Two sprays of one day are marked one by one, on their own page */}
+      {!given && sprays.length === 1 && (
+        <Tap onPress={() => mark(first, true, true)} style={{ minHeight: 56, marginHorizontal: 18, marginTop: -6, marginBottom: 18, borderRadius: 18, borderTopRightRadius: 6, borderWidth: 2, borderColor: colors.lime, paddingLeft: 18, paddingRight: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
+          <T size={19} weight="bold" color={colors.white} style={{ flexShrink: 1 }}>
+            {drip ? w.markDrip : w.markDone}
+          </T>
+          <Check size={26} color={colors.lime} strokeWidth={3} />
+        </Tap>
+      )}
     </Card>
   )
 }
@@ -125,25 +138,30 @@ function Free({ next }) {
   )
 }
 
-/** Best hours to spray on the day of the next spray */
+/** When to spray, on the day of the next spray: first what to do, then the hours of the day */
 function Time({ date, time }) {
-  const { width: phone } = useWindowDimensions()
   const { w, lang } = useLang()
   const router = useRouter()
   return (
-    <Card accessibilityLabel={`${w.sprayHours}: ${time.text}`} onPress={() => router.push(`/time/${date}`)} style={{ padding: 14 }}>
+    <Card accessibilityLabel={`${w.sprayHours}: ${[time.title, time.detail].filter(Boolean).join(', ')}`} onPress={() => router.push(`/time/${date}`)} style={{ padding: 16, gap: 12 }}>
       <Row>
-        <SunDial width={phone < 380 ? 108 : 132} hours={time.hours} from={time.from} now={date === today() ? time.from : undefined} />
+        <Sign level={time.level} />
         <View style={{ flex: 1 }}>
           <T size={16} color={colors.soft} style={{ lineHeight: 22 }}>
             {date === today() ? w.sprayHours : `${w.sprayHours}, ${day(date, lang)}`}
           </T>
-          <T size={20} weight="bold" style={{ lineHeight: 27, marginTop: 2 }}>
-            {time.text}
+          <T size={22} weight="bold" style={{ lineHeight: 29 }}>
+            {time.title}
           </T>
+          {time.detail && (
+            <T size={18} color={colors.soft} style={{ lineHeight: 25 }}>
+              {time.detail}
+            </T>
+          )}
         </View>
         <ChevronRight size={24} color={colors.vine} strokeWidth={2.2} />
       </Row>
+      <DayBar hours={time.hours} now={time.now} />
     </Card>
   )
 }

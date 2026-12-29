@@ -9,7 +9,7 @@ import { remindersFor } from './reminders'
 import { season } from './season'
 import { shopping, tick } from './shopping'
 import { colors, contrast, pales, textOn, tones } from './theme'
-import { bestTime, drying, mainReason, rate, skySign, sprayHours, weatherNow } from './weather'
+import { bestTime, dayParts, drying, mainReason, rate, skySign, sprayHours, weatherNow } from './weather'
 import { words } from './words'
 
 const shape = (value) => {
@@ -211,6 +211,12 @@ describe('weather', () => {
     expect([bestTime(day), bestTime(day, 9), bestTime(day, 12), bestTime(day.slice(5, 10))]).toEqual([{ from: 6, to: 11 }, { from: 16, to: 19 }, { from: 16, to: 19 }, null])
     expect(mainReason(day)).toBe('wind')
     expect(sprayHours([at(6)], '2026-12-30')).toEqual([])
+  })
+  it('puts the day together in few parts', () => {
+    const day = sprayHours(Array.from({ length: 24 }, (_, h) => at(h, { wind: h >= 11 && h < 16 ? 20 : 5, humidity: h < 8 ? 97 : 65 })), '2026-12-29')
+    expect(dayParts(day).map((p) => [p.level, p.from, p.to, p.why, p.wind])).toEqual([['care', 6, 8, 'wet', 5], ['good', 8, 11, undefined, 5], ['bad', 11, 16, 'wind', 20], ['good', 16, 19, undefined, 5]])
+    expect(dayParts(day, 12).map((p) => [p.level, p.from])).toEqual([['bad', 12], ['good', 16]])
+    expect(dayParts(day, 19)).toEqual([])
   })
 })
 
