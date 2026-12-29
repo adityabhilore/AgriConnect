@@ -14,6 +14,7 @@ import {
 } from 'lucide-react'
 import { useEffect } from 'react'
 import { Link, NavLink, Outlet, useLocation } from 'react-router'
+import PageError from './PageError'
 import { LinkButton } from './ui'
 import { Rows } from './Vineyard'
 
@@ -102,7 +103,9 @@ export default function Layout() {
       </aside>
 
       <main className="mx-auto w-full max-w-6xl px-4 pt-5 pb-28 sm:px-6 lg:px-10 lg:pt-9 lg:pb-12">
-        <Outlet />
+        <PageError key={pathname}>
+          <Outlet />
+        </PageError>
       </main>
 
       <nav
