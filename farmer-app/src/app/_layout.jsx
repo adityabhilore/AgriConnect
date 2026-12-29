@@ -8,6 +8,7 @@ import { Stack } from 'expo-router'
 import * as SplashScreen from 'expo-splash-screen'
 import { useEffect } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
+import { Keeper } from '../components/Offline'
 import { AuthProvider, useAuth } from '../lib/auth'
 import { LangProvider } from '../lib/lang'
 import { colors } from '../lib/theme'
@@ -16,7 +17,8 @@ SplashScreen.preventAutoHideAsync()
 
 const queryClient = new QueryClient({
   defaultOptions: {
-    queries: { staleTime: 30_000, retry: (count, error) => count < 1 && (error.status === 0 || error.status >= 500) },
+    // Answers stay for the time without internet, and asking never waits for the phone to say it is online
+    queries: { staleTime: 30_000, gcTime: Infinity, networkMode: 'always', retry: (count, error) => count < 1 && (error.status === 0 || error.status >= 500) },
   },
 })
 
@@ -29,6 +31,8 @@ function Screens() {
   }, [ready])
   if (!ready) return null
   return (
+    <>
+    {state === 'in' && <Keeper />}
     <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: colors.page } }}>
       <Stack.Protected guard={state === 'in'}>
         <Stack.Screen name="(tabs)" />
@@ -50,6 +54,7 @@ function Screens() {
         <Stack.Screen name="login" />
       </Stack.Protected>
     </Stack>
+    </>
   )
 }
 

@@ -2,7 +2,7 @@ import { useFocusEffect, useRouter } from 'expo-router'
 import { setStatusBarStyle } from 'expo-status-bar'
 import { ArrowLeft, ChevronRight, CircleCheck, Info, TriangleAlert } from 'lucide-react-native'
 import { useCallback, useId, useState } from 'react'
-import { ActivityIndicator, Image, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, Image, Pressable, RefreshControl, StyleSheet, TextInput, View } from 'react-native'
 import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
@@ -10,12 +10,10 @@ import { errorText, useLang } from '../lib/lang'
 import { colors, fonts, MAX_WIDTH, pales, raised, tones } from '../lib/theme'
 import { Fields } from './Geometry'
 import { Tap } from './motion'
+import { OfflineLine } from './Offline'
+import { T } from './Text'
 
-/** All text. Devanagari needs tall lines, and the letters stand a little high on them. Large phone text may grow it, but not break it. */
-export function T({ size = 18, weight = 'normal', color = colors.ink, center, style, ...props }) {
-  const heading = weight === 'bold' || weight === 'big'
-  return <Text maxFontSizeMultiplier={1.25} style={[{ fontFamily: fonts[weight], fontSize: size, lineHeight: Math.round(size * (heading ? 1.32 : 1.45)), color }, heading && { paddingTop: Math.round(size * 0.17) }, center && { textAlign: 'center' }, style]} {...props} />
-}
+export { T }
 
 export const Title = (props) => <T size={32} weight="big" accessibilityRole="header" {...props} />
 export const Heading = (props) => <T size={24} weight="bold" accessibilityRole="header" {...props} />
@@ -246,7 +244,9 @@ export function Page({ title, detail, back, right, photo, scene, sceneHeight = 3
             <Fields />
           )}
           <View style={[styles.width, { paddingTop: insets.top + 14, flexGrow: 1, paddingBottom: pictured ? 50 : 0, justifyContent: 'space-between', gap: 14 }]} pointerEvents="box-none">
-            {back || right ? (
+            <View style={{ gap: 12 }} pointerEvents="box-none">
+            <OfflineLine />
+            {(back || right) && (
               <Row style={{ justifyContent: 'space-between', minHeight: 50 }} pointerEvents="box-none">
                 {back && (
                   <Tap accessibilityLabel={w.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={styles.back}>
@@ -255,9 +255,8 @@ export function Page({ title, detail, back, right, photo, scene, sceneHeight = 3
                 )}
                 {right}
               </Row>
-            ) : (
-              pictured && <View />
             )}
+            </View>
             <View pointerEvents="box-none">
               {title && (
                 <Title size={titleSize} color={colors.white}>

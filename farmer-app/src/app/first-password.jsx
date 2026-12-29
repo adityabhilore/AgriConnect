@@ -1,7 +1,11 @@
+import { LockKeyhole } from 'lucide-react-native'
 import { useState } from 'react'
-import { Button, Card, Input, Note, Page, T } from '../components/ui'
+import { Pressable } from 'react-native'
+import Gate, { Enter, Field } from '../components/Gate'
+import { Note, T } from '../components/ui'
 import { useAuth } from '../lib/auth'
 import { errorText, useLang } from '../lib/lang'
+import { colors } from '../lib/theme'
 
 export default function FirstPassword() {
   const { chooseFirstPassword, skipFirstPassword } = useAuth()
@@ -20,18 +24,17 @@ export default function FirstPassword() {
     }
   }
   return (
-    <Page title={w.choosePassword}>
-      <Card leaf style={{ gap: 18 }}>
-        <T>{w.choosePasswordWhy}</T>
-        <Input label={w.newPassword} hint={w.passwordRule} value={password} onChangeText={setPassword} autoCapitalize="none" autoCorrect={false} autoComplete="new-password" />
+    <Gate title={w.choosePassword} detail={w.choosePasswordWhy}>
+        <Field icon={LockKeyhole} label={w.newPassword} hint={w.passwordRule} value={password} onChangeText={setPassword} autoCapitalize="none" autoCorrect={false} autoComplete="new-password" />
         <Note>{message}</Note>
-        <Button onPress={save} busy={busy}>
+        <Enter onPress={save} busy={busy}>
           {w.savePassword}
-        </Button>
-        <Button quiet onPress={skipFirstPassword}>
-          {w.later}
-        </Button>
-      </Card>
-    </Page>
+        </Enter>
+        <Pressable accessibilityRole="button" onPress={skipFirstPassword} style={{ minHeight: 52, alignItems: 'center', justifyContent: 'center' }}>
+          <T size={19} weight="bold" color={colors.white}>
+            {w.later}
+          </T>
+        </Pressable>
+    </Gate>
   )
 }

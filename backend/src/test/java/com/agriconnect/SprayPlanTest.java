@@ -90,6 +90,28 @@ class SprayPlanTest extends ApiTestBase {
     }
 
     @Test
+    void aMarkSentLaterKeepsTheDayItWasMade() {
+        LocalDate cut = TODAY.minusDays(25);
+        String mobile = newMobile();
+        Response farmer = ok(post("/api/farmers", consultant,
+                farmerJson("Suresh", mobile, village, grapePlot("Sonaka", cut))));
+        Response visit = ok(post("/api/visits", consultant, visit(farmer.id(), farmer.<Integer>get("$.plots[0].id"),
+                TODAY.minusDays(5), cut, "", spray(TODAY.minusDays(3)))));
+        String path = "/api/me/sprays/" + visit.<Integer>get("$.sprays[0].id") + "/done";
+        String token = loginToken(mobile, PASSWORD);
+
+        // the day of the tap; a phone clock that is ahead; one that is behind; an app that sends no day
+        LocalDate[][] tapAndSaved = { { TODAY.minusDays(2), TODAY.minusDays(2) }, { TODAY.plusDays(9), TODAY },
+                { TODAY.minusDays(30), TODAY.minusDays(3) }, { null, TODAY } };
+        for (LocalDate[] days : tapAndSaved) {
+            ok(put(path, token, "{\"done\":false}"));
+            String on = days[0] == null ? "null" : "\"" + days[0] + "\"";
+            assertThat(ok(put(path, token, "{\"done\":true,\"on\":" + on + "}")).<String>get("$.doneOn"))
+                    .isEqualTo(days[1].toString());
+        }
+    }
+
+    @Test
     void farmerSeesThePlotsOwnNameAndItsDripFertilizerWithTheNote() {
         String mobile = newMobile();
         Response farmer = ok(post("/api/farmers", consultant, farmerJson("Aditya", mobile, village,

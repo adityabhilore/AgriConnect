@@ -1,15 +1,17 @@
 import { useRouter } from 'expo-router'
 import { CalendarDays, ChevronRight, KeyRound, LogOut, Star } from 'lucide-react-native'
+import { useState } from 'react'
 import { Image, View } from 'react-native'
 import Doctor from '../../components/Doctor'
 import FarmScene from '../../components/FarmScene'
 import LanguagePicker from '../../components/LanguagePicker'
 import { plotDay, plotFacts, plotName } from '../../components/Plots'
-import { Card, Dot, Item, List, Loaded, Page, Part, Row, Shade, T } from '../../components/ui'
+import { Button, Card, Dot, Item, List, Loaded, Note, Page, Part, Row, Shade, T } from '../../components/ui'
 import { useAuth } from '../../lib/auth'
 import { day, daysBetween, number, today } from '../../lib/format'
 import { useLang } from '../../lib/lang'
 import { cropPhoto } from '../../lib/photos'
+import { useOnline } from '../../lib/net'
 import { useProfile } from '../../lib/queries'
 import { colors } from '../../lib/theme'
 
@@ -89,9 +91,19 @@ export default function MyFarm() {
   const { logout } = useAuth()
   const router = useRouter()
   const profile = useProfile()
+  const online = useOnline()
+  const [asking, setAsking] = useState(false)
   const f = profile.data
+  const warning = asking && !online && (
+    <>
+      <Note tone="care">{w.logoutOffline}</Note>
+      <Button quiet onPress={logout}>
+        {w.logoutAnyway}
+      </Button>
+    </>
+  )
   return (
-    <Page tab scene={<FarmScene height={360} />} sceneHeight={360} shade={0.25} title={w.tabFarm} detail={f && [f.villageName, f.taluka, f.district].filter(Boolean).join(', ')} query={profile}>
+    <Page tab foot={warning} scene={<FarmScene height={360} />} sceneHeight={360} shade={0.25} title={w.tabFarm} detail={f && [f.villageName, f.taluka, f.district].filter(Boolean).join(', ')} query={profile}>
       <Loaded query={profile}>{(farmer) => <Land farmer={farmer} />}</Loaded>
       <Doctor />
       <Part title={w.language}>
@@ -100,7 +112,7 @@ export default function MyFarm() {
       <List>
         <Item first icon={Star} title={w.giveFeedback} onPress={() => router.push('/feedback')} />
         <Item icon={KeyRound} title={w.changePassword} onPress={() => router.push('/change-password')} />
-        <Item icon={LogOut} color={colors.redPale} title={w.logout} onPress={logout} />
+        <Item icon={LogOut} color={colors.redPale} title={w.logout} onPress={() => (online ? logout() : setAsking(true))} />
       </List>
     </Page>
   )
