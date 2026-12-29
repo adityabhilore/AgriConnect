@@ -1,21 +1,79 @@
 import { useRouter } from 'expo-router'
-import { ArrowRight, Check, ChevronRight, Sun } from 'lucide-react-native'
+import { ArrowRight, Check, ChevronRight, MapPin, Phone, Sun } from 'lucide-react-native'
 import { useWindowDimensions, View } from 'react-native'
 import Bunch from '../../components/Bunch'
 import Farm from '../../components/Farm'
 import { Fields, SeasonDial, SunDial } from '../../components/Geometry'
-import { Pop, Rise } from '../../components/motion'
+import { Pop, Rise, Tap } from '../../components/motion'
 import PlotPicker, { plotDay, usePlot } from '../../components/Plots'
 import { inShort } from '../../components/Sprays'
 import { Card, Loaded, Page, Row, T } from '../../components/ui'
 import { cropKind } from '../../lib/crops'
-import { day, today } from '../../lib/format'
+import { day, daysBetween, firstName, number, partOfDay, today } from '../../lib/format'
 import { useLang } from '../../lib/lang'
 import { cropPhoto, farmPhoto, stageName, stagePhoto } from '../../lib/photos'
 import { season } from '../../lib/season'
 import { nowAndNext, sprayDay } from '../../lib/sprays'
 import { colors } from '../../lib/theme'
 import { useSprayTime } from '../../lib/useSprayTime'
+
+/** Who the farmer is, and the farm in three numbers. The full list is in My farm. */
+function Farmer({ farmer: f }) {
+  const { w } = useLang()
+  const router = useRouter()
+  const total = f.plots.reduce((sum, p) => sum + p.areaAcres, 0)
+  const days = daysBetween(today(), f.nextVisitDate)
+  const place = [f.address, f.villageName, f.taluka, f.district].filter(Boolean).join(', ')
+  const facts = [
+    [w.totalLand, w.acres(total, number(total))],
+    [w.plots, String(f.plots.length)],
+    [w.nextVisit, days < 0 ? w.visitLate(-days) : w.visitIn(days), days < 0],
+  ]
+  return (
+    <Card leaf onPress={() => router.navigate('/farm')} accessibilityLabel={[f.fullName, f.mobile, place, ...facts.map(([name, value]) => `${name}: ${value}`)].join(', ')} style={{ padding: 0, overflow: 'hidden' }}>
+      <Row style={{ padding: 16, paddingBottom: 14 }}>
+        <View style={{ width: 58, height: 58, borderRadius: 19, borderTopRightRadius: 4, overflow: 'hidden', backgroundColor: colors.vine, alignItems: 'center', justifyContent: 'center' }}>
+          <Fields />
+          <T size={28} weight="big" color={colors.white}>
+            {[...firstName(f.fullName)][0].toUpperCase()}
+          </T>
+        </View>
+        <View style={{ flex: 1 }}>
+          <T size={22} weight="bold" style={{ lineHeight: 28 }}>
+            {f.fullName}
+          </T>
+          {[
+            [Phone, f.mobile],
+            [MapPin, place],
+          ].map(
+            ([Icon, text]) =>
+              text !== '' && (
+                <Row key={text} style={{ gap: 7, alignItems: 'flex-start' }}>
+                  <Icon size={15} color={colors.leaf} strokeWidth={2.2} style={{ marginTop: 5 }} />
+                  <T size={16} color={colors.soft} style={{ flex: 1, lineHeight: 23 }}>
+                    {text}
+                  </T>
+                </Row>
+              ),
+          )}
+        </View>
+        <ChevronRight size={24} color={colors.vine} strokeWidth={2.2} />
+      </Row>
+      <View style={{ flexDirection: 'row', backgroundColor: colors.mint, paddingVertical: 9 }}>
+        {facts.map(([name, value, late], i) => (
+          <View key={name} style={{ flexGrow: i === 1 ? 0.7 : 1.1, flexBasis: 0, paddingHorizontal: 6, borderLeftWidth: i && 1, borderLeftColor: colors.edge }}>
+            <T size={18} weight="bold" center color={late ? colors.red : colors.vine} numberOfLines={1} adjustsFontSizeToFit style={{ lineHeight: 24 }}>
+              {value}
+            </T>
+            <T size={14} center color={colors.soft} style={{ lineHeight: 19 }}>
+              {name}
+            </T>
+          </View>
+        ))}
+      </View>
+    </Card>
+  )
+}
 
 /** The day of the plot, on the dial of its season. For a crop without a known season, the photo of the crop and the day. */
 function Vine({ plot, kind, course, count }) {
@@ -24,9 +82,11 @@ function Vine({ plot, kind, course, count }) {
   const small = useWindowDimensions().width < 350
   const stage = course?.stages[course.now].key
   const days = course ? course.stages.at(-1).to : 0
+  const Body = stage ? Tap : View
   return (
-    <Card leaf accessibilityLabel={stage && `${w.vineNow}: ${stageName(stage, kind, w)}`} onPress={stage && (() => router.push(`/season/${plot.id}`))} style={{ padding: 14 }}>
-      <Row style={{ gap: 16 }}>
+    <Card style={{ padding: 14, gap: 12 }}>
+      <PlotPicker pale />
+      <Body accessibilityLabel={stage && `${w.vineNow}: ${stageName(stage, kind, w)}`} onPress={stage && (() => router.push(`/season/${plot.id}`))} style={{ flexDirection: 'row', alignItems: 'center', gap: 16 }}>
         <SeasonDial size={small ? 88 : 112} day={count} days={days} starts={course?.stages.map((s) => s.from)} photo={stage ? stagePhoto(stage, kind) : plot ? cropPhoto(plot.cropName, plot.variety) : farmPhoto} />
         <View style={{ flex: 1 }}>
           <T size={small ? 26 : 38} weight="big" numberOfLines={1} adjustsFontSizeToFit accessibilityRole="header">
@@ -39,13 +99,13 @@ function Vine({ plot, kind, course, count }) {
           )}
         </View>
         {stage && <ChevronRight size={24} color={colors.vine} strokeWidth={2.2} />}
-      </Row>
+      </Body>
     </Card>
   )
 }
 
 /** The one thing to do today. When there is nothing, what comes next. All of the card opens it. */
-function Job({ now, next, plot }) {
+function Job({ now, next, plot, several }) {
   const { w, lang } = useLang()
   const router = useRouter()
   const [spray] = now.length ? now : next
@@ -55,6 +115,11 @@ function Job({ now, next, plot }) {
       <Fields />
       <Row>
         <View style={{ flex: 1 }}>
+          {several && (
+            <T size={17} weight="medium" color={colors.lime} style={{ lineHeight: 23 }}>
+              {plot.label}
+            </T>
+          )}
           <T size={28} weight="big" color={colors.white} accessibilityRole="header">
             {!now.length ? w.noSprayToday : given ? w.done : w.todaySpray}
           </T>
@@ -120,7 +185,7 @@ function Season({ sprays, kind }) {
   )
 }
 
-function Cards({ plot, own }) {
+function Cards({ farmer, plot, own }) {
   const { now, next } = nowAndNext(own, today())
   const date = (now[0] ?? next[0])?.date ?? today()
   const time = useSprayTime(date)
@@ -132,13 +197,16 @@ function Cards({ plot, own }) {
   return (
     <>
       <Rise>
-        <Vine plot={plot} kind={kind} course={course} count={count} />
+        <Farmer farmer={farmer} />
       </Rise>
       <Rise after={1}>
-        <Job now={now} next={next} plot={plot} />
+        <Job now={now} next={next} plot={plot} several={farmer.plots.length > 1} />
+      </Rise>
+      <Rise after={2}>
+        <Vine plot={plot} kind={kind} course={course} count={count} />
       </Rise>
       {(time || bunch) && (
-        <Rise after={2} style={{ flexDirection: 'row', gap: 14 }}>
+        <Rise after={3} style={{ flexDirection: 'row', gap: 14 }}>
           {time && (
             <View style={{ flex: 1 }}>
               <Time date={date} time={time} wide={!bunch} />
@@ -155,24 +223,24 @@ function Cards({ plot, own }) {
   )
 }
 
-/** A real farm on top, then how far the vine is, what to do today, and when */
+/** A real farm and a welcome on top, then who the farmer is, what to do today, how far the vine is, and when to spray */
 export default function Home() {
+  const { w } = useLang()
   const { height: phone } = useWindowDimensions()
   const { profile, sprays, plot, own, refresh } = usePlot()
   const ready = profile.data && sprays.data
-  const kind = plot && cropKind(plot.cropName, plot.variety)
-  const grapes = !plot || kind === 'grape' || kind === 'darkgrape'
-  const height = Math.round(Math.min(460, Math.max(290, phone * 0.47)))
+  const height = Math.round(Math.min(460, Math.max(290, phone * 0.42)))
   return (
     <Page
       tab
-      scene={grapes ? <Farm key={kind} height={height} black={kind === 'darkgrape'} /> : undefined}
-      photo={grapes ? undefined : cropPhoto(plot.cropName, plot.variety)}
+      scene={<Farm height={height} />}
       sceneHeight={height}
-      right={<View style={{ flex: 1 }}>{ready && <PlotPicker />}</View>}
+      title={profile.data && w.welcome(firstName(profile.data.fullName))}
+      titleSize={32}
+      detail={profile.data && w.greetings[partOfDay()]}
       query={refresh}
     >
-      {ready ? <Cards key={plot?.id} plot={plot} own={own} /> : <Loaded query={profile.isError ? profile : sprays}>{() => <Loaded query={profile}>{() => null}</Loaded>}</Loaded>}
+      {ready ? <Cards key={plot?.id} farmer={profile.data} plot={plot} own={own} /> : <Loaded query={profile.isError ? profile : sprays}>{() => <Loaded query={profile}>{() => null}</Loaded>}</Loaded>}
     </Page>
   )
 }

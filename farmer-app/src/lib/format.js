@@ -10,6 +10,18 @@ export const addDays = (date, n) => new Date(time(date) + n * DAY).toISOString()
 /** 0 is Sunday */
 export const weekday = (date) => new Date(time(date)).getUTCDay()
 
+/** 0 in the morning, 1 in the afternoon, 2 in the evening, by the clock in India */
+export const partOfDay = (now = Date.now()) => {
+  const hour = new Date(now + INDIA).getUTCHours()
+  return hour >= 4 && hour < 12 ? 0 : hour >= 12 && hour < 17 ? 1 : 2
+}
+
+/** "Shri Ramesh Patil" -> "Ramesh". Keeps the whole name when the first word is only an initial. */
+export const firstName = (fullName) => {
+  const words = fullName.trim().replace(/^(shri|smt|mr|mrs|ms|dr|श्री|श्रीमती|सौ|डॉ)\.?\s+/i, '').split(/\s+/)
+  return words[0].replace(/\.$/, '').length > 1 && !words[0].endsWith('.') ? words[0] : words.join(' ')
+}
+
 const months = {
   en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
   mr: ['जाने', 'फेब्रु', 'मार्च', 'एप्रिल', 'मे', 'जून', 'जुलै', 'ऑगस्ट', 'सप्टें', 'ऑक्टो', 'नोव्हें', 'डिसें'],

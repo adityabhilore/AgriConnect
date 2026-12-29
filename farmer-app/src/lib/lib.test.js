@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest'
 import { pickVoice, spraysToShare, spraysToSpeak } from './advice'
 import { cropKind } from './crops'
-import { addDays, cleanMobile, day, daysBetween, money, number, today, weekday } from './format'
+import { addDays, cleanMobile, day, daysBetween, firstName, money, number, partOfDay, today, weekday } from './format'
 import { amount, dueToday, forPlot, nowAndNext, sprayDay, typeName } from './sprays'
 import { fills, share, usualTank } from './mix'
 import { season } from './season'
@@ -41,6 +41,12 @@ describe('format', () => {
   it('names months in each language', () => {
     expect(day('2020-01-07', 'en')).toBe('7 Jan 2020')
     expect(day('2020-01-07', 'mr')).toBe('7 जाने 2020')
+  })
+  it('greets by the first name', () => {
+    expect(['Aditya Shete', 'aditya', 'Shri. Ramesh Patil', 'श्री रमेश पाटील', 'R. K. Patil', ' Shrikant  Jadhav '].map(firstName)).toEqual(['Aditya', 'aditya', 'Ramesh', 'रमेश', 'R. K. Patil', 'Shrikant'])
+  })
+  it('knows the part of the day in India', () => {
+    expect(['04:00', '11:59', '12:00', '16:59', '17:00', '23:30', '03:59'].map((t) => partOfDay(Date.parse(`2026-12-29T${t}:00+05:30`)))).toEqual([0, 0, 1, 1, 2, 2, 2])
   })
   it('cleans mobile numbers', () => expect(cleanMobile('+91 98765 43210')).toBe('9876543210'))
 })

@@ -34,15 +34,15 @@ export function usePlot() {
 
 const describe = (plot, w) => [plot.variety, w.acres(plot.areaAcres, number(plot.areaAcres))].filter(Boolean).join(', ')
 
-/** The name of the plot on a white label. With more than one it opens a list to choose from. */
-export default function PlotPicker() {
+/** The name of the plot on a white label, or a pale one inside a white card. With more than one it opens a list to choose from. */
+export default function PlotPicker({ pale }) {
   const { w } = useLang()
   const insets = useSafeAreaInsets()
   const { plots, plot, sprays, choose } = usePlot()
   const [open, setOpen] = useState(false)
   if (!plot) return null
   const several = plots.length > 1
-  const look = { alignSelf: 'flex-start', maxWidth: '100%', minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, borderTopRightRadius: 4, backgroundColor: colors.white, paddingLeft: 18, paddingRight: several ? 6 : 18 }
+  const look = { alignSelf: 'flex-start', maxWidth: '100%', minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, borderTopRightRadius: 4, backgroundColor: pale ? colors.mint : colors.white, paddingLeft: 18, paddingRight: several ? 6 : 18 }
   const inside = (
     <>
       <T size={20} weight="bold" numberOfLines={1} style={{ flexShrink: 1 }}>

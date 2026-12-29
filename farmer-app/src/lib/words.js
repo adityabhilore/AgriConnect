@@ -15,6 +15,9 @@ const en = {
   tryAgain: 'Try again',
   loading: 'Loading…',
 
+  welcome: (name) => `Welcome, ${name}`,
+  greetings: ['Good morning', 'Good afternoon', 'Good evening'],
+  plots: 'Plots',
   tabHome: 'Home',
   tabAdvice: 'Sprays',
   tabFees: 'Fees',
@@ -174,6 +177,9 @@ const mr = {
   tryAgain: 'पुन्हा प्रयत्न करा',
   loading: 'थांबा…',
 
+  welcome: (name) => `स्वागत आहे, ${name}`,
+  greetings: ['शुभ सकाळ', 'शुभ दुपार', 'शुभ संध्याकाळ'],
+  plots: 'प्लॉट',
   tabHome: 'मुख्य',
   tabAdvice: 'फवारणी',
   tabFees: 'फी',
@@ -333,6 +339,9 @@ const hi = {
   tryAgain: 'फिर कोशिश करें',
   loading: 'रुकिए…',
 
+  welcome: (name) => `स्वागत है, ${name}`,
+  greetings: ['शुभ प्रभात', 'शुभ दोपहर', 'शुभ संध्या'],
+  plots: 'प्लॉट',
   tabHome: 'मुख्य',
   tabAdvice: 'छिड़काव',
   tabFees: 'फीस',
