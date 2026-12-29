@@ -1,14 +1,17 @@
 import { useRouter } from 'expo-router'
 import { ArrowRight, Check, ChevronRight, Droplet, MapPin, Phone, SprayCan, StickyNote, Waves } from 'lucide-react-native'
 import { useWindowDimensions, View } from 'react-native'
+import Doctor from '../../components/Doctor'
 import Farm from '../../components/Farm'
 import { Fields, SunDial } from '../../components/Geometry'
 import Greeting from '../../components/Greeting'
 import { Pop, Rise } from '../../components/motion'
 import { PlotCard } from '../../components/Plots'
-import { Card, Heading, Loaded, Page, Row, T } from '../../components/ui'
+import ShoppingItem from '../../components/ShoppingItem'
+import { Card, Heading, List, Loaded, Page, Row, T } from '../../components/ui'
 import { plotTitle } from '../../lib/advice'
 import { day, daysBetween, number, today } from '../../lib/format'
+import { useDoctor } from '../../lib/doctor'
 import { useLang } from '../../lib/lang'
 import { useProfile, useSprays, useWeather } from '../../lib/queries'
 import { amount, forPlot, groupsOf, isDrip, nextToGive, ofKind, sprayDay } from '../../lib/sprays'
@@ -247,7 +250,11 @@ function Cards({ farmer, sprays }) {
           <PlotCard key={plot.id} plot={plot} sprays={forPlot(sprays, plot.id)} />
         ))}
       </Rise>
-      <Rise after={3}>
+      <Rise after={3} style={{ gap: 18 }}>
+        <List>
+          <ShoppingItem first color={colors.lime} />
+        </List>
+        <Doctor />
         <Farmer farmer={farmer} />
       </Rise>
     </>
@@ -260,6 +267,7 @@ export default function Home() {
   const profile = useProfile()
   const sprays = useSprays()
   const weather = useWeather()
+  const doctor = useDoctor()
   const height = Math.round(Math.min(480, Math.max(370, phone * 0.49)))
   return (
     <Page
@@ -268,7 +276,7 @@ export default function Home() {
       sceneHeight={height}
       shade={0.8}
       head={profile.data && <Greeting name={profile.data.fullName} />}
-      query={{ refetch: () => Promise.all([profile.refetch(), sprays.refetch(), weather.refetch()]) }}
+      query={{ refetch: () => Promise.all([profile.refetch(), sprays.refetch(), weather.refetch(), doctor.refetch()]) }}
     >
       <Loaded query={profile}>{(farmer) => <Loaded query={sprays}>{(list) => <Cards farmer={farmer} sprays={list} />}</Loaded>}</Loaded>
     </Page>

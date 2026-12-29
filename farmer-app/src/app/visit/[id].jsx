@@ -2,10 +2,11 @@ import { useLocalSearchParams, useRouter } from 'expo-router'
 import { Bug, CalendarDays, Eye, Sprout, Star } from 'lucide-react-native'
 import { useState } from 'react'
 import { View } from 'react-native'
+import Doctor from '../../components/Doctor'
 import { KindSwitch, Ticket } from '../../components/Sprays'
 import { Card, Heading, Item, List, Loaded, Page, Part, Row, T } from '../../components/ui'
 import { ConditionScale, faces, moods, nextVisitText } from '../../components/Visits'
-import { plotTitle } from '../../lib/advice'
+import { plotTitle, visitTitle } from '../../lib/advice'
 import { day } from '../../lib/format'
 import { useLang } from '../../lib/lang'
 import { cropPhoto } from '../../lib/photos'
@@ -113,6 +114,7 @@ export default function Visit() {
                 onPress={() => router.push(`/feedback?visit=${v.id}`)}
               />
             </List>
+            <Doctor about={visitTitle(v, lang)} />
           </>
         )}
       </Loaded>

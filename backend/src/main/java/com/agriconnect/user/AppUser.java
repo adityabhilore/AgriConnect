@@ -27,6 +27,8 @@ public class AppUser {
 
     private String fullName;
     private String mobile;
+    /** The number farmers may call; empty when this consultant shows none */
+    private String contactMobile;
     private String passwordHash;
     private boolean active = true;
     private boolean mustChangePassword;

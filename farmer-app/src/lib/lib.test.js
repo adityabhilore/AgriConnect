@@ -1,10 +1,11 @@
 import { describe, expect, it } from 'vitest'
-import { pickVoice, spraysToShare, spraysToSpeak } from './advice'
+import { pickVoice, shoppingToShare, spraysToShare, spraysToSpeak } from './advice'
 import { cropKind } from './crops'
 import { addDays, cleanMobile, day, daysBetween, indiaTime, money, monthAndDay, number, today, weekday } from './format'
 import { amount, canMix, dueToday, forPlot, groupsOf, nextToGive, nowAndNext, ofKind, sprayDay, typeName } from './sprays'
 import { fills, share, usualTank } from './mix'
 import { season } from './season'
+import { shopping, tick } from './shopping'
 import { colors, contrast, pales, textOn, tones } from './theme'
 import { bestTime, drying, mainReason, rate, skySign, sprayHours, weatherNow } from './weather'
 import { words } from './words'
@@ -228,6 +229,40 @@ describe('spray and drip fertilizer', () => {
   it('finds what is still to be given', () => {
     expect(nextToGive(ofKind(forPlot(all, 7), false), '2026-12-29').id).toBe(4)
     expect(nextToGive(ofKind(forPlot(all, 8), true), '2026-12-29')).toBeUndefined()
+  })
+})
+
+describe('shopping list', () => {
+  const today = '2026-12-29'
+  const p = (productId, total, unit) => ({ productId, productName: `P${productId}`, total, unit })
+  const all = [
+    { id: 1, date: '2026-12-28', products: [p(1, 900, 'GRAM')] },
+    { id: 2, date: today, doneOn: today, products: [p(1, 900, 'GRAM')] },
+    { id: 3, date: today, products: [p(1, 700, 'GRAM'), p(2, 100, 'ML')] },
+    { id: 4, date: today, products: [p(1, 1.5, 'KG'), p(1, 2, 'BAG')] },
+    { id: 5, date: '2027-01-05', products: [p(1, 300, 'GRAM')] },
+    { id: 6, date: '2027-01-06', products: [p(3, 1, 'LITRE')] },
+  ]
+  const lines = (items) => items.map((i) => [i.name, i.total, i.unit, i.dates.length])
+  it('adds up what is still to be given, and keeps other units apart', () => {
+    expect(lines(shopping(all, [], today, 7).buy)).toEqual([['P1', 2500, 'GRAM', 2], ['P2', 100, 'ML', 1], ['P1', 2, 'BAG', 1]])
+    expect(lines(shopping(all, [], today).buy).at(-1)).toEqual(['P3', 1000, 'ML', 1])
+  })
+  it('asks only for the rest when a part is bought', () => {
+    const [first] = shopping(all, [], today, 1).buy
+    const bought = tick([], first, true, all, today)
+    expect(lines(shopping(all, bought, today, 7).have)).toEqual([['P1', 2200, 'GRAM', 1]])
+    expect(lines(shopping(all, bought, today, 7).buy)[2]).toEqual(['P1', 300, 'GRAM', 1])
+    expect(tick(bought, first, false, all, today)).toEqual([])
+  })
+  it('asks again when the amount changes, and forgets sprays that are over', () => {
+    const bought = tick(['1:1:900GRAM', '99:1:5KG'], shopping(all, [], today).buy[1], true, all, today)
+    expect(bought).toEqual(['3:2:100ML'])
+    const changed = all.map((s) => (s.id === 3 ? { ...s, products: [p(2, 200, 'ML')] } : s))
+    expect(shopping(changed, bought, today).have).toEqual([])
+  })
+  it('makes a list for the shop', () => {
+    expect(shoppingToShare(shopping(all, [], today, 1).buy, 'Shopping list, Ramesh', 'en')).toBe('Shopping list, Ramesh\n1. P1: 2.2 kg\n2. P2: 100 ml\n3. P1: 2 bag')
   })
 })
 

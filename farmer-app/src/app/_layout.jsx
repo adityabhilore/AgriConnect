@@ -33,6 +33,7 @@ function Screens() {
       <Stack.Protected guard={state === 'in'}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="visits" />
+        <Stack.Screen name="shopping" />
         <Stack.Screen name="plot/[id]" />
         <Stack.Screen name="spray/[id]" />
         <Stack.Screen name="time/[date]" />

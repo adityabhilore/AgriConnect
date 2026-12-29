@@ -1,7 +1,8 @@
 import { useRouter } from 'expo-router'
-import { Clock, Cloud, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSun, Moon, Sun, Wind } from 'lucide-react-native'
+import { Clock, Cloud, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSun, Moon, Phone, Sun, Wind } from 'lucide-react-native'
 import { useEffect, useState } from 'react'
 import { useWindowDimensions, View } from 'react-native'
+import { call, useDoctor } from '../lib/doctor'
 import { indiaTime, monthAndDay, number } from '../lib/format'
 import { useLang } from '../lib/lang'
 import { useWeather } from '../lib/queries'
@@ -38,12 +39,13 @@ const Fact = ({ icon: Icon, value, unit, label, small }) => (
   </Row>
 )
 
-/** The name of the farmer, the time, and the weather at the farm now. A tap on the weather shows the hours of the day. */
+/** The name of the farmer with a button to call the consultant, the time, and the weather at the farm now. A tap on the weather shows the hours of the day. */
 export default function Greeting({ name }) {
   const { w, lang } = useLang()
   const router = useRouter()
   const clock = useClock()
   const weather = useWeather()
+  const doctor = useDoctor().data
   const [date, time] = clock.split('T')
   const [hour, minute] = time.split(':')
   const now = weather.data && weatherNow(weather.data, clock)
@@ -54,12 +56,21 @@ export default function Greeting({ name }) {
   const missing = weather.isError || (weather.data && !now)
   return (
     <View>
-      <T size={19} color={colors.white} style={{ lineHeight: 26 }}>
-        {w.welcome}
-      </T>
-      <Title size={31} color={colors.white} numberOfLines={2}>
-        {name}
-      </Title>
+      <Row style={{ alignItems: 'flex-end' }}>
+        <View style={{ flex: 1 }}>
+          <T size={19} color={colors.white} style={{ lineHeight: 26 }}>
+            {w.welcome}
+          </T>
+          <Title size={31} color={colors.white} numberOfLines={2}>
+            {name}
+          </Title>
+        </View>
+        {doctor?.mobile && (
+          <Tap onPress={() => call(doctor)} accessibilityLabel={`${w.call}: ${w.yourDoctor}, ${doctor.name}`} style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}>
+            <Phone size={26} color={colors.vine} strokeWidth={2.4} />
+          </Tap>
+        )}
+      </Row>
       <Row style={{ gap: 7 }}>
         <Clock size={18} color={colors.lime} strokeWidth={2.3} />
         <T size={18} weight="medium" color={colors.white}>

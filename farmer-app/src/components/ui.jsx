@@ -21,7 +21,7 @@ export const Title = (props) => <T size={32} weight="big" accessibilityRole="hea
 export const Heading = (props) => <T size={24} weight="bold" accessibilityRole="header" {...props} />
 
 /** The main button of a screen is filled. `quiet` ones next to it are pale. */
-export function Button({ quiet, busy, children, style, ...props }) {
+export function Button({ quiet, busy, icon: Icon, children, style, ...props }) {
   const fill = quiet ? colors.mint : colors.vine
   const color = quiet ? colors.vine : colors.white
   return (
@@ -29,9 +29,12 @@ export function Button({ quiet, busy, children, style, ...props }) {
       {busy ? (
         <ActivityIndicator color={color} />
       ) : (
-        <T size={19} weight="bold" color={color} center>
-          {children}
-        </T>
+        <Row style={{ gap: 10 }}>
+          {Icon && <Icon size={22} color={color} strokeWidth={2.2} />}
+          <T size={19} weight="bold" color={color} center style={{ flexShrink: 1 }}>
+            {children}
+          </T>
+        </Row>
       )}
     </Tap>
   )

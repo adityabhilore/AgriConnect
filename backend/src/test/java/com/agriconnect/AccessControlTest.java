@@ -73,6 +73,27 @@ class AccessControlTest extends ApiTestBase {
     }
 
     @Test
+    void farmersSeeTheNumberOnlyWhenTheirConsultantChoseOne() {
+        String consultant = newConsultant();
+        String mobile = newMobile();
+        ok(post("/api/farmers", consultant, farmerJson("Me", mobile, newVillage(consultant, "Ozar"))));
+        String farmer = loginToken(mobile, PASSWORD);
+
+        assertThat(ok(get("/api/me/contact", farmer)).<String>get("$.name")).isEqualTo("Test Consultant");
+        assertThat(get("/api/me/contact", farmer).<String>get("$.mobile")).isNull();
+        assertThat(put("/api/contact", consultant, "{\"mobile\":\"12345\"}").status()).isEqualTo(400);
+        assertThat(put("/api/contact", farmer, "{\"mobile\":\"9822000001\"}").status()).isEqualTo(403);
+
+        ok(put("/api/contact", newConsultant(), "{\"mobile\":\"9822000002\"}"));
+        ok(put("/api/contact", consultant, "{\"mobile\":\"9822000001\"}"));
+        assertThat(get("/api/contact", consultant).<String>get("$.mobile")).isEqualTo("9822000001");
+        assertThat(get("/api/me/contact", farmer).<String>get("$.mobile")).isEqualTo("9822000001");
+
+        ok(put("/api/contact", consultant, "{\"mobile\":\"\"}"));
+        assertThat(get("/api/me/contact", farmer).<String>get("$.mobile")).isNull();
+    }
+
+    @Test
     void changingOrResettingAPasswordCancelsOldLogins() {
         String consultant = newConsultant();
         long village = newVillage(consultant, "Ozar");

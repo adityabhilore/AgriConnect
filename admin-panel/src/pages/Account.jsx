@@ -1,11 +1,35 @@
 import { LogOut } from 'lucide-react'
-import { Button, ErrorNote, Input, PageHeader, Sheet, useToast } from '../components/ui'
+import { Button, ErrorNote, Input, Loaded, PageHeader, Sheet, useToast } from '../components/ui'
+import { api } from '../lib/api'
 import { useAuth } from '../lib/auth'
+import { cleanMobile } from '../lib/format'
+import { useApi, useSaved } from '../lib/queries'
 import { useForm } from '../lib/useForm'
 
 const blank = { current: '', next: '', repeat: '' }
 
+/** Farmers see no number until the consultant saves one. The login number is only suggested. */
+function ContactForm({ saved, suggested }) {
+  const done = useSaved()
+  const form = useForm({ mobile: saved ?? suggested }, async ({ mobile }) => {
+    const number = cleanMobile(mobile)
+    await api.put('/contact', { mobile: number })
+    done(number ? 'Farmers can call you now' : 'Your number is hidden from farmers')
+  })
+  return (
+    <form onSubmit={form.submit} className="space-y-4">
+      <p>{saved ? <>Farmers see <strong>{saved}</strong> in the app.</> : <strong>Farmers do not see a number yet.</strong>}</p>
+      <Input label="Your phone and WhatsApp number" optional type="tel" inputMode="tel" hint="To hide your number, empty this and save." {...form.bind('mobile')} />
+      <ErrorNote>{form.error}</ErrorNote>
+      <Button type="submit" busy={form.saving}>
+        Save number
+      </Button>
+    </form>
+  )
+}
+
 export default function Account() {
+  const contact = useApi('/contact')
   const { user, logout, changePassword } = useAuth()
   const toast = useToast()
   const form = useForm(blank, async ({ current, next, repeat }) => {
@@ -26,6 +50,11 @@ export default function Account() {
           <Button look="quiet" onClick={logout}>
             <LogOut size={19} aria-hidden /> Log out
           </Button>
+        </Sheet>
+        <Sheet className="p-5">
+          <h2 className="mb-1">Number for farmers</h2>
+          <p className="text-soft mb-4">Farmers can call you or write on WhatsApp from their app.</p>
+          <Loaded queries={contact}>{({ mobile }) => <ContactForm key={mobile} saved={mobile} suggested={user.mobile} />}</Loaded>
         </Sheet>
         <Sheet className="p-5">
           <h2 className="mb-1">Change password</h2>
