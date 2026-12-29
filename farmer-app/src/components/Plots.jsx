@@ -104,10 +104,10 @@ export default function PlotPicker() {
   const look = { alignSelf: 'flex-start', maxWidth: '100%', minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, borderTopRightRadius: 4, backgroundColor: colors.white, paddingLeft: 18, paddingRight: several ? 6 : 18 }
   const inside = (
     <>
-      <T size={20} weight="bold" numberOfLines={1} style={{ flexShrink: 1 }}>
+      <T size={20} weight="bold" numberOfLines={1} style={{ flexShrink: 0, maxWidth: '65%' }}>
         {plotName(plot)}
       </T>
-      <T size={17} color={colors.soft} numberOfLines={1} style={{ flexShrink: 1000 }}>
+      <T size={17} color={colors.soft} numberOfLines={1} style={{ flexShrink: 1 }}>
         {plotFacts(plot, w)}
       </T>
       {several && (

@@ -26,6 +26,7 @@ const en = {
   todayDrip: "Today's drip fertilizer",
   nextDrip: 'Next drip fertilizer',
   noDrips: 'No drip fertilizer is planned for this plot',
+  noDripDay: 'No drip fertilizer on this day',
   seeDrip: 'See the drip fertilizer',
   markDrip: 'I have given this fertilizer',
   doneDrip: 'Drip fertilizer given',
@@ -68,6 +69,7 @@ const en = {
   more: 'Show older visits',
 
   dayStates: { coming: 'Spray to give', given: 'Spray given', missed: 'Not marked as given' },
+  dripStates: { coming: 'Drip fertilizer to give', given: 'Drip fertilizer given', missed: 'Not marked as given' },
   sprayCount: (n, all) => `${n} of ${all} sprays given`,
   berries: 'Every spray you give colours one berry',
   previousMonth: 'Previous month',
@@ -205,6 +207,7 @@ const mr = {
   todayDrip: 'आजचे ड्रिप खत',
   nextDrip: 'पुढील ड्रिप खत',
   noDrips: 'या प्लॉटसाठी सध्या ड्रिप खत नाही',
+  noDripDay: 'या दिवशी ड्रिप खत नाही',
   seeDrip: 'ड्रिप खत पहा',
   markDrip: 'हे खत दिले',
   doneDrip: 'ड्रिप खत दिले',
@@ -247,6 +250,7 @@ const mr = {
   more: 'जुन्या भेटी पहा',
 
   dayStates: { coming: 'फवारणी करायची आहे', given: 'फवारणी झाली', missed: 'केल्याची नोंद नाही' },
+  dripStates: { coming: 'ड्रिप खत द्यायचे आहे', given: 'ड्रिप खत दिले', missed: 'केल्याची नोंद नाही' },
   sprayCount: (n, all) => `${all} पैकी ${n} फवारण्या झाल्या`,
   berries: 'प्रत्येक फवारणी झाली की एक मणी रंगतो',
   previousMonth: 'मागील महिना',
@@ -384,6 +388,7 @@ const hi = {
   todayDrip: 'आज की ड्रिप खाद',
   nextDrip: 'अगली ड्रिप खाद',
   noDrips: 'इस प्लॉट के लिए अभी ड्रिप खाद नहीं है',
+  noDripDay: 'इस दिन ड्रिप खाद नहीं है',
   seeDrip: 'ड्रिप खाद देखें',
   markDrip: 'यह खाद दे दी',
   doneDrip: 'ड्रिप खाद दे दी',
@@ -426,6 +431,7 @@ const hi = {
   more: 'पुरानी विज़िट देखें',
 
   dayStates: { coming: 'छिड़काव करना है', given: 'छिड़काव हो गया', missed: 'किया, ऐसा दर्ज नहीं' },
+  dripStates: { coming: 'ड्रिप खाद देनी है', given: 'ड्रिप खाद दे दी', missed: 'किया, ऐसा दर्ज नहीं' },
   sprayCount: (n, all) => `${all} में से ${n} छिड़काव हो गए`,
   berries: 'हर छिड़काव के बाद एक दाना रंग जाता है',
   previousMonth: 'पिछला महीना',

@@ -6,7 +6,7 @@ import { colors } from '../lib/theme'
 import { Pop, Tap } from './motion'
 import { Row, T } from './ui'
 
-/** What a day has: nothing, a spray to come, one that was given, or one that is not marked as given */
+/** What a day has: nothing, a spray (or drip fertilizer) to come, one that was given, or one that is not marked as given */
 export function dayState(sprays, date) {
   const own = sprays.filter((s) => s.date === date)
   if (!own.length) return null
@@ -14,35 +14,39 @@ export function dayState(sprays, date) {
   return date < today() ? 'missed' : 'coming'
 }
 
-const fills = { coming: colors.mint, given: colors.mint, missed: colors.redPale }
-const marks = { coming: colors.vine, given: colors.leaf, missed: colors.red }
+/** Green for sprays, blue for drip fertilizer. Red is missed in both. */
+const looks = {
+  spray: { main: colors.vine, fills: { coming: colors.mint, given: colors.mint, missed: colors.redPale }, marks: { coming: colors.vine, given: colors.leaf, missed: colors.red } },
+  drip: { main: colors.drip, fills: { coming: colors.dripPale, given: colors.dripPale, missed: colors.redPale }, marks: { coming: colors.drip, given: colors.drip, missed: colors.red } },
+}
 
 /** The sign is never told by its colour alone: a full dot, a tick, or an empty dot */
-function DaySign({ state, color = marks[state] }) {
+function DaySign({ state, color }) {
   if (state === 'given') return <Check size={15} color={color} strokeWidth={4} />
   if (!state) return null
   return <View style={{ width: 9, height: 9, borderRadius: 5, borderWidth: 2, borderColor: color, backgroundColor: state === 'coming' ? color : undefined }} />
 }
 
 /** One day as a berry: the date and the sign of its spray */
-function Square({ date, sprays, chosen, onChoose, start }) {
+function Square({ date, sprays, drip, chosen, onChoose, start }) {
   const { w, lang } = useLang()
   const selected = date === chosen
   const isToday = date === today()
   const state = dayState(sprays, date)
   const count = start ? daysBetween(start, date) : -1
+  const { main, fills, marks } = looks[drip ? 'drip' : 'spray']
   const color = selected ? colors.white : state ? marks[state] : colors.ink
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[isToday && w.visitIn(0), day(date, lang), count >= 0 && w.plotDay(count), state && w.dayStates[state]].filter(Boolean).join(', ')}
+      accessibilityLabel={[isToday && w.visitIn(0), day(date, lang), count >= 0 && w.plotDay(count), state && (drip ? w.dripStates : w.dayStates)[state]].filter(Boolean).join(', ')}
       accessibilityState={{ selected }}
       onPress={() => onChoose(date)}
       style={{ flex: 1, height: 58, alignItems: 'center', justifyContent: 'center' }}
     >
       {selected && (
         <Pop style={{ position: 'absolute' }}>
-          <View style={{ width: 50, height: 54, borderRadius: 25, backgroundColor: colors.vine }} />
+          <View style={{ width: 50, height: 54, borderRadius: 25, backgroundColor: main }} />
         </Pop>
       )}
       <View style={{ width: 46, height: 52, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? undefined : fills[state], borderWidth: isToday && !selected ? 2.5 : 0, borderColor: colors.sun }}>
@@ -67,8 +71,8 @@ function Turn({ icon: Icon, label, onPress }) {
   )
 }
 
-/** A month. `start` is the pruning or planting day of the plot. */
-export default function Month({ sprays, start, chosen, onChoose, month, onMonth }) {
+/** A month of sprays, or of `drip` fertilizer. `start` is the pruning or planting day of the plot. */
+export default function Month({ sprays, drip, start, chosen, onChoose, month, onMonth }) {
   const { w, lang } = useLang()
   const first = `${month}-01`
   const next = addDays(first, 32).slice(0, 7)
@@ -94,16 +98,16 @@ export default function Month({ sprays, start, chosen, onChoose, month, onMonth 
       </View>
       {Array.from({ length: cells.length / 7 }, (_, row) => (
         <View key={row} style={{ flexDirection: 'row' }}>
-          {cells.slice(row * 7, row * 7 + 7).map((date, i) => (date ? <Square key={date} date={date} sprays={sprays} chosen={chosen} onChoose={onChoose} start={start} /> : <View key={i} style={{ flex: 1 }} />))}
+          {cells.slice(row * 7, row * 7 + 7).map((date, i) => (date ? <Square key={date} date={date} sprays={sprays} drip={drip} chosen={chosen} onChoose={onChoose} start={start} /> : <View key={i} style={{ flex: 1 }} />))}
         </View>
       ))}
       {signs.length > 0 && (
         <Row style={{ marginTop: 12, marginHorizontal: 8, flexWrap: 'wrap', gap: 4, columnGap: 20 }}>
           {signs.map((s) => (
             <Row key={s} style={{ gap: 7 }}>
-              <DaySign state={s} />
+              <DaySign state={s} color={looks[drip ? 'drip' : 'spray'].marks[s]} />
               <T size={16} color={colors.soft}>
-                {w.dayStates[s]}
+                {(drip ? w.dripStates : w.dayStates)[s]}
               </T>
             </Row>
           ))}
