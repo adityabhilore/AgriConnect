@@ -71,7 +71,7 @@ export default function Visit() {
   const rated = feedback.data?.items.find((f) => f.visitId === v?.id)
   // Only the last visit tells when the next one is. The date can have moved since, so it comes from the profile.
   const last = v && visits.data && allVisits(visits.data)[0]?.visitDate === v.visitDate
-  const next = last && profile.data?.nextVisitDate && nextVisitText(profile.data.nextVisitDate, w, lang)
+  const next = last && profile.data?.nextVisitDate && nextVisitText(profile.data, w, lang)
   return (
     <Page
       back
@@ -104,7 +104,7 @@ export default function Visit() {
             </Card>
             <Advice sprays={v.sprays} />
             <List>
-              {next && <Item first icon={CalendarDays} color={colors.mint} title={`${w.nextVisit}: ${next.date}`} detail={next.when} tone={next.late ? 'bad' : undefined} />}
+              {next && <Item first icon={CalendarDays} color={colors.mint} title={`${w.nextVisit}: ${next.date}`} detail={[next.time, next.when].filter(Boolean).join(', ')} tone={next.late ? 'bad' : undefined} />}
               <Item
                 first={!next}
                 icon={rated ? faces[rated.rating - 1] : Star}

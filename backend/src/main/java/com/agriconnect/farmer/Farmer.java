@@ -1,7 +1,9 @@
 package com.agriconnect.farmer;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 
+import com.agriconnect.common.ApiException;
 import com.agriconnect.user.AppUser;
 import com.agriconnect.village.Village;
 
@@ -45,4 +47,23 @@ public class Farmer {
 
     /** Kept in step with the latest visit; drives the visit schedule. */
     private LocalDate nextVisitDate;
+    /** The time is optional, and so is its end. */
+    private LocalTime nextVisitFrom;
+    private LocalTime nextVisitTo;
+
+    public void planVisit(LocalDate date, LocalTime from, LocalTime to) {
+        requireSensibleTime(from, to);
+        nextVisitDate = date;
+        nextVisitFrom = from;
+        nextVisitTo = to;
+    }
+
+    public static void requireSensibleTime(LocalTime from, LocalTime to) {
+        if (to != null && from == null) {
+            throw ApiException.badRequest("Choose the time the visit starts, or leave both times empty");
+        }
+        if (to != null && !to.isAfter(from)) {
+            throw ApiException.badRequest("The visit must end after it starts");
+        }
+    }
 }

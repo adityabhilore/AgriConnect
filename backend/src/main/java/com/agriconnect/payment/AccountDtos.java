@@ -41,7 +41,8 @@ public final class AccountDtos {
     public record AccountDto(Balance balance, List<AgreementDto> agreements, List<PaymentDto> payments) {
     }
 
+    /** @param crops what grows on the farm now; empty when the land was removed but money is still open */
     public record AccountSummary(Long farmerId, String fullName, String mobile, String villageName,
-            Balance balance) {
+            List<String> crops, BigDecimal acres, Balance balance) {
     }
 }

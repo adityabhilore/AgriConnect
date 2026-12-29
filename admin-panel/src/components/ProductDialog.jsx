@@ -1,6 +1,7 @@
 import { api } from '../lib/api'
 import { units } from '../lib/labels'
 import { categoryOptions, useProducts, useSaved } from '../lib/queries'
+import { isStrength } from '../lib/spray'
 import { useForm } from '../lib/useForm'
 import ChooseOrType from './ChooseOrType'
 import { FormDialog, Input, Select } from './ui'
@@ -29,7 +30,14 @@ export default function ProductDialog({ product, onClose, onSaved }) {
         {...form.bind('type')}
         onChange={(type) => form.set('type', type)}
       />
-      <Select label="Usual unit" optional empty="No usual unit" options={units} {...form.bind('defaultUnit')} />
+      <Select
+        label="Usual unit"
+        optional
+        empty="No usual unit"
+        options={units}
+        hint={isStrength(form.values.defaultUnit) && 'ppm is the strength of the water: 1 ppm is 1 gram in 1,000 litres. It stays the same for any amount of water.'}
+        {...form.bind('defaultUnit')}
+      />
       {!isNew && (
         <Select label="Status" options={[['true', 'In use'], ['false', 'Not in use']]} {...form.bind('active')} value={String(form.values.active)} />
       )}

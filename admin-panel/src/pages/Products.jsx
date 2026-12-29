@@ -2,7 +2,7 @@ import { Pencil, Plus } from 'lucide-react'
 import { useState } from 'react'
 import ProductDialog from '../components/ProductDialog'
 import { Button, Empty, IconButton, Input, Loaded, PageHeader, Select, Sheet, Tag } from '../components/ui'
-import { typeLabel } from '../lib/labels'
+import { typeLabel, units } from '../lib/labels'
 import { searchProducts } from '../lib/match'
 import { categoryOptions, useProducts } from '../lib/queries'
 
@@ -40,10 +40,18 @@ export default function Products() {
                 <ul className="divide-line divide-y">
                   {shown.map((p) => (
                     <li key={p.id} className="flex items-center gap-3 py-2.5 pr-2 pl-4 sm:pl-5">
-                      <p className="min-w-0 flex-1">
-                        <span className="text-lg font-semibold">{p.name}</span> {!p.active && <Tag>Not in use</Tag>}
-                      </p>
-                      <p className="text-soft">{typeLabel(p.type)}</p>
+                      <div className="min-w-0 flex-1">
+                        <p>
+                          <span className="text-lg font-semibold">{p.name}</span> {!p.active && <Tag>Not in use</Tag>}
+                        </p>
+                        <p className="text-soft">{typeLabel(p.type)}</p>
+                      </div>
+                      {p.defaultUnit && (
+                        <p className="bg-sky leafy-sm px-2.5 py-0.5 font-medium">
+                          <span className="sr-only">Usual unit </span>
+                          {units[p.defaultUnit]}
+                        </p>
+                      )}
                       <IconButton label={`Edit ${p.name}`} onClick={() => setDialog({ product: p })}>
                         <Pencil size={19} aria-hidden />
                       </IconButton>

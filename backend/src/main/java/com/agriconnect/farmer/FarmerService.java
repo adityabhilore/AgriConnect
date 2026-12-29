@@ -114,7 +114,7 @@ public class FarmerService {
         farmer.setVillage(findVillage(consultantId, request.villageId()));
         farmer.setAddress(Text.clean(request.address()));
         farmer.setVisitIntervalDays(request.visitIntervalDays());
-        farmer.setNextVisitDate(request.nextVisitDate());
+        farmer.planVisit(request.nextVisitDate(), request.nextVisitFrom(), request.nextVisitTo());
         return detail(farmer);
     }
 
@@ -254,6 +254,6 @@ public class FarmerService {
         Village v = f.getVillage();
         return new FarmerDetail(f.getId(), f.getUser().getFullName(), f.getUser().getMobile(), v.getId(), v.getName(),
                 v.getTaluka(), v.getDistrict(), f.getAddress(), f.getVisitIntervalDays(), f.getNextVisitDate(),
-                f.getUser().isActive(), plotDtos, balances.of(f.getId()));
+                f.getNextVisitFrom(), f.getNextVisitTo(), f.getUser().isActive(), plotDtos, balances.of(f.getId()));
     }
 }

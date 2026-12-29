@@ -2,6 +2,7 @@ package com.agriconnect.visit;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 import com.agriconnect.product.Unit;
@@ -21,6 +22,7 @@ public final class VisitDtos {
     /** @param plotId        empty when the visit covers the whole farm
      *  @param cycleStart    pruning or planting date; also becomes the plot's when this is its latest visit
      *  @param nextVisitDate visit date plus the farmer's interval when empty
+     *  @param nextVisitFrom the time is optional, and so is its end
      *  @param sprays        may be empty: a visit can be saved without any
      *  @param stopSprayIds  sprays from earlier visits to this plot that are called off */
     public record VisitRequest(
@@ -33,6 +35,8 @@ public final class VisitDtos {
             @Size(max = 4000) String problems,
             @Size(max = 4000) String observations,
             LocalDate nextVisitDate,
+            LocalTime nextVisitFrom,
+            LocalTime nextVisitTo,
             @NotNull @Size(max = 100) List<@Valid @NotNull SprayRequest> sprays,
             @Size(max = 100) List<@NotNull Long> stopSprayIds) {
     }
@@ -57,7 +61,8 @@ public final class VisitDtos {
             @NotNull Unit unit) {
     }
 
-    /** @param total the amount for all the water, e.g. 1500 when the dose is 500 per 200 litres and 600 are used */
+    /** @param total the amount for all the water, e.g. 1500 when the dose is 500 per 200 litres and 600 are used.
+     *              For ppm it is the dose itself: a strength does not grow with the water. */
     public record SprayProductDto(Long id, Long productId, String productName, String productType,
             BigDecimal dose, Unit unit, BigDecimal total) {
     }
@@ -72,6 +77,7 @@ public final class VisitDtos {
     public record VisitDto(Long id, Long farmerId, String farmerName, String villageName, Long plotId,
             String plotLabel, String variety, String plotName, String cropName, LocalDate visitDate,
             LocalDate cycleStart, Integer day, String cropStage, FarmCondition farmCondition,
-            String problems, String observations, LocalDate nextVisitDate, List<SprayDto> sprays) {
+            String problems, String observations, LocalDate nextVisitDate, LocalTime nextVisitFrom,
+            LocalTime nextVisitTo, List<SprayDto> sprays) {
     }
 }

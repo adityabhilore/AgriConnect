@@ -107,7 +107,10 @@ public class VisitService {
         if (!next.isAfter(request.visitDate())) {
             throw ApiException.badRequest("Next visit must be after the visit date");
         }
+        Farmer.requireSensibleTime(request.nextVisitFrom(), request.nextVisitTo());
         boolean planChanged = !next.equals(visit.getNextVisitDate())
+                || !Objects.equals(request.nextVisitFrom(), visit.getNextVisitFrom())
+                || !Objects.equals(request.nextVisitTo(), visit.getNextVisitTo())
                 || !request.visitDate().equals(visit.getVisitDate());
         Plot plot = plotFor(visit, farmer, request.plotId());
         startSeason(visit, plot, request, today);
@@ -119,6 +122,8 @@ public class VisitService {
         visit.setProblems(Text.cleanNote(request.problems()));
         visit.setObservations(Text.cleanNote(request.observations()));
         visit.setNextVisitDate(next);
+        visit.setNextVisitFrom(request.nextVisitFrom());
+        visit.setNextVisitTo(request.nextVisitTo());
         setSprays(consultantId, visit, request.sprays());
         visits.saveAndFlush(visit);
         stopSprays(visit, request.stopSprayIds() == null ? List.of() : request.stopSprayIds());
@@ -213,7 +218,9 @@ public class VisitService {
     }
 
     private void reschedule(Farmer farmer) {
-        farmer.setNextVisitDate(visits.plannedNextVisit(farmer.getId()).orElseGet(() -> LocalDate.now(clock)));
+        visits.latestPlan(farmer.getId()).ifPresentOrElse(
+                v -> farmer.planVisit(v.getNextVisitDate(), v.getNextVisitFrom(), v.getNextVisitTo()),
+                () -> farmer.planVisit(LocalDate.now(clock), null, null));
     }
 
     private Visit find(Long consultantId, Long visitId) {

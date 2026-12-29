@@ -11,7 +11,7 @@ import { number, today } from '../../lib/format'
 import { useLang } from '../../lib/lang'
 import { fills, share, tankSizes, usualTank } from '../../lib/mix'
 import { useSprays } from '../../lib/queries'
-import { amount, sprayDay } from '../../lib/sprays'
+import { amount, isStrength, sprayDay } from '../../lib/sprays'
 import { storage } from '../../lib/storage'
 import { colors, mixColor } from '../../lib/theme'
 
@@ -153,6 +153,7 @@ function Mixing({ spray, size, onSize }) {
           </>
         )}
       </Card>
+      {spray.products.some((p) => isStrength(p.unit)) && <Note tone="care">{w.ppmInfo}</Note>}
       <Note tone="care">{w.mixSafely}</Note>
     </>
   )

@@ -66,6 +66,9 @@ class ConsultancyFlowTest extends ApiTestBase {
         assertThat(get("/api/accounts?status=PARTIAL&villageId=" + village, consultant)
                 .<List<?>>get("$")).hasSize(1);
         assertThat(get("/api/accounts?status=PAID", consultant).<List<?>>get("$")).isEmpty();
+        assertThat(get("/api/accounts", consultant).<List<String>>get("$[0].crops")).contains("Grapes");
+        assertThat(get("/api/crops", consultant).<List<Integer>>get("$[?(@.name=='Grapes')].farmerCount"))
+                .containsExactly(1);
     }
 
     @Test
@@ -131,6 +134,12 @@ class ConsultancyFlowTest extends ApiTestBase {
         ok(post("/api/me/feedback", farmer, "{\"rating\":5,\"comment\":\"धन्यवाद\",\"visitId\":" + visitId + "}"));
         assertThat(ok(get("/api/feedback", consultant)).<String>get("$.items[0].comment")).isEqualTo("धन्यवाद");
         assertThat(post("/api/me/feedback", farmer, "{\"rating\":6}").status()).isEqualTo(400);
+        ok(post("/api/me/feedback", farmer, "{\"rating\":4}"));
+        Response summary = ok(get("/api/feedback/summary", consultant));
+        assertThat(summary.number("$.average")).isEqualTo(4.5);
+        assertThat(summary.<List<Integer>>get("$.counts")).containsExactly(0, 0, 0, 1, 1);
+        assertThat(get("/api/feedback?rating=4", consultant).<List<?>>get("$.items")).hasSize(1);
+        assertThat(ok(get("/api/feedback/summary", newConsultant())).<Integer>get("$.total")).isZero();
 
         // Editing replaces the sprays; a visit without any is fine, a spray without products is not
         Response edited = ok(put("/api/visits/" + visitId, consultant, visitJson(farmerId, TODAY, "")));

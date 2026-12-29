@@ -2,8 +2,11 @@ package com.agriconnect.crop;
 
 import java.math.BigDecimal;
 import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 
 import org.springframework.http.HttpStatus;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -39,18 +42,27 @@ class CropController {
             @Size(max = 100) List<@Size(max = 100) String> varieties) {
     }
 
-    record CropDto(Long id, String name, BigDecimal feePerAcre, boolean active, List<String> varieties) {
-        static CropDto of(Crop c) {
-            return new CropDto(c.getId(), c.getName(), c.getFeePerAcre(), c.isActive(), c.getVarieties());
+    record CropDto(Long id, String name, BigDecimal feePerAcre, boolean active, List<String> varieties,
+            long farmerCount, BigDecimal acres) {
+        static CropDto of(Crop c, Grown grown) {
+            return new CropDto(c.getId(), c.getName(), c.getFeePerAcre(), c.isActive(), c.getVarieties(),
+                    grown == null ? 0 : grown.farmers(), grown == null ? BigDecimal.ZERO : grown.acres());
         }
     }
 
+    /** What active farmers grow of a crop now */
+    record Grown(Long cropId, long farmers, BigDecimal acres) {
+    }
+
     private final CropRepository crops;
+    private final JdbcClient jdbc;
 
     /** Includes inactive crops; the panel hides those from its dropdowns. */
     @GetMapping
     List<CropDto> list(@AuthenticationPrincipal CurrentUser me) {
-        return crops.findByConsultantIdOrderByName(me.id()).stream().map(CropDto::of).toList();
+        Map<Long, Grown> grown = grown(me.id());
+        return crops.findByConsultantIdOrderByName(me.id()).stream()
+                .map(c -> CropDto.of(c, grown.get(c.getId()))).toList();
     }
 
     @PostMapping
@@ -82,6 +94,19 @@ class CropController {
             crop.setVarieties(List.of());
             body.varieties().forEach(crop::variety); // drops blanks and repeats
         }
-        return CropDto.of(crops.save(crop));
+        crops.save(crop);
+        return CropDto.of(crop, grown(crop.getConsultantId()).get(crop.getId()));
+    }
+
+    private Map<Long, Grown> grown(Long consultantId) {
+        return jdbc.sql("""
+                select p.crop_id, count(distinct f.id) as farmers, sum(p.area_acres) as acres
+                from plots p join farmers f on f.id = p.farmer_id join users u on u.id = f.user_id
+                where f.consultant_id = :id and p.active and u.active
+                group by p.crop_id
+                """)
+                .param("id", consultantId)
+                .query(Grown.class).list().stream()
+                .collect(Collectors.toMap(Grown::cropId, g -> g));
     }
 }

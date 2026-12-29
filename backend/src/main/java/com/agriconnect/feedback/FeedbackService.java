@@ -1,10 +1,13 @@
 package com.agriconnect.feedback;
 
+import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.Instant;
 import java.time.LocalDate;
+import java.util.List;
 
 import org.springframework.data.domain.PageRequest;
+import org.springframework.jdbc.core.simple.JdbcClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -39,15 +42,38 @@ public class FeedbackService {
         }
     }
 
+    /** @param average empty until there is feedback
+     *  @param counts  how often each rating was given, from 1 star to 5 */
+    public record Summary(BigDecimal average, long total, List<Long> counts) {
+    }
+
     private final FeedbackRepository feedback;
     private final FarmerRepository farmers;
     private final VisitRepository visits;
+    private final JdbcClient jdbc;
     private final Clock clock;
 
     @Transactional(readOnly = true)
-    public PageResponse<FeedbackDto> list(Long consultantId, int page, int size) {
-        return PageResponse.of(feedback.findByFarmerConsultantIdOrderByIdDesc(consultantId,
+    public PageResponse<FeedbackDto> list(Long consultantId, Integer rating, int page, int size) {
+        return PageResponse.of(feedback.search(consultantId, rating,
                 PageRequest.of(page, size)).map(FeedbackDto::of));
+    }
+
+    @Transactional(readOnly = true)
+    public Summary summary(Long consultantId) {
+        return jdbc.sql("""
+                select round(avg(b.rating), 1) as average, count(*) as total,
+                       array(select count(r.id) from generate_series(1, 5) star
+                             left join (select x.id, x.rating from feedback x join farmers y on y.id = x.farmer_id
+                                        where y.consultant_id = :id) r on r.rating = star
+                             group by star order by star) as counts
+                from feedback b join farmers f on f.id = b.farmer_id
+                where f.consultant_id = :id
+                """)
+                .param("id", consultantId)
+                .query((rs, row) -> new Summary(rs.getBigDecimal("average"), rs.getLong("total"),
+                        List.of((Long[]) rs.getArray("counts").getArray())))
+                .single();
     }
 
     @Transactional(readOnly = true)

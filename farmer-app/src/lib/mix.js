@@ -1,3 +1,5 @@
+import { isStrength } from './sprays'
+
 /** Sizes of pumps, drums and tractor tanks, in litres */
 export const tankSizes = [15, 20, 200, 400, 500, 600, 1000]
 
@@ -12,6 +14,7 @@ export function fills(water, size) {
 
 /** How much of a product belongs in `litres` of the spray's water */
 export function share(product, spray, litres) {
+  if (isStrength(product.unit)) return product.total
   const part = (product.total * litres) / spray.waterLitres
   const steps = product.unit === 'GRAM' || product.unit === 'ML' ? 10 : 1000
   return Math.round(part * steps) / steps

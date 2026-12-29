@@ -1,6 +1,6 @@
 import { Angry, CalendarDays, Frown, Laugh, Meh, Smile } from 'lucide-react-native'
 import { View } from 'react-native'
-import { day, daysBetween, today, weekday } from '../lib/format'
+import { day, daysBetween, hoursText, today, weekday } from '../lib/format'
 import { useLang } from '../lib/lang'
 import { colors } from '../lib/theme'
 import { Card, Row, T } from './ui'
@@ -9,16 +9,16 @@ import { Card, Row, T } from './ui'
 export const faces = [Angry, Frown, Meh, Smile, Laugh]
 export const moods = ['#f3b3aa', '#f8cf9b', '#f6e39c', '#c8ea5a', '#8fcf7d']
 
-/** "Thu, 7 Jan" and "In 9 days" */
-export function nextVisitText(date, w, lang) {
+/** "Thu, 7 Jan", "11 to 11:30 am" when the consultant gave a time, and "In 9 days" */
+export function nextVisitText({ nextVisitDate: date, nextVisitFrom, nextVisitTo }, w, lang) {
   const days = daysBetween(today(), date)
-  return { late: days < 0, when: days < 0 ? w.visitLate(-days) : w.visitIn(days), date: `${w.weekdays[weekday(date)]}, ${day(date, lang)}` }
+  return { late: days < 0, when: days < 0 ? w.visitLate(-days) : w.visitIn(days), time: hoursText(nextVisitFrom, nextVisitTo, lang), date: `${w.weekdays[weekday(date)]}, ${day(date, lang)}` }
 }
 
 /** The day the consultant comes next, as the first thing on the list of visits */
-export function NextVisit({ date }) {
+export function NextVisit({ farmer }) {
   const { w, lang } = useLang()
-  const next = nextVisitText(date, w, lang)
+  const next = nextVisitText(farmer, w, lang)
   return (
     <Card leaf>
       <Row style={{ gap: 16 }}>
@@ -32,6 +32,11 @@ export function NextVisit({ date }) {
           <T size={25} weight="big" style={{ lineHeight: 32 }}>
             {next.date}
           </T>
+          {next.time !== '' && (
+            <T size={21} weight="bold" style={{ lineHeight: 29 }}>
+              {next.time}
+            </T>
+          )}
           <T size={18} weight="medium" color={next.late ? colors.red : colors.leaf} style={{ lineHeight: 25 }}>
             {next.when}
           </T>

@@ -29,10 +29,12 @@ What the panel does:
 
 - **Dashboard**: farmers (all, active, inactive), acres, villages, crops, visits, and payments for a month, season, year or any dates. Kharif is June to October, Rabi November to March, Summer April and May.
 - **Farmers**: register with village, plots (crop, variety, plot number, acres, pruning or planting date), fee, first payment and a photo of it. Several plots of one crop are shown as Grapes 1, Grapes 2. A plot can have a name of its own, which the farmer sees in the app.
-- **Record visit**: choose the plot and its day, note the condition, and add a spray or a drip fertilizer for each coming day, each with a note for the farmer. Doses are written for 200 litres; the total for the plot's water is worked out. Drip fertilizer starts without water: write the full amount for the plot. The pruning or planting day is day 0.
+- **Record visit**: choose the plot and its day, note the condition, and add a spray or a drip fertilizer for each coming day, each with a note for the farmer. Doses are written for 200 litres; the total for the plot's water is worked out. Drip fertilizer starts without water: write the full amount for the plot. The unit `ppm` is a strength, not an amount: it stays the same for any amount of water, and nothing works out the grams from it. The pruning or planting day is day 0.
 - **My account**: choose the number farmers can call or write to on WhatsApp. Farmers see no number until one is saved here.
-- **Next visits**: plan a day for a village or chosen farmers, see who is covered, and move the others.
-- **Villages, Crops and fees, Products**: the lists to choose from. A product category or grape variety can also be typed.
+- **Next visits**: plan a day for a village or chosen farmers, see who is covered, and move the others. Each visit can also have a time, for example 11 to 11:30 am. The farmer sees it in the app.
+- **Payments**: the farmers of each crop, and for every farmer the total fee, what is paid and what is left. A farmer with two crops counts in both, but the money is counted once.
+- **Feedback**: the average rating, how often each rating was given, and the comments.
+- **Villages, Crops and fees, Products**: the lists to choose from. A product category or grape variety can also be typed. The crop photos in `admin-panel/public/crops` are small copies of those in the farmer app.
 
 Payment photos are made smaller in the browser and kept in the database.
 

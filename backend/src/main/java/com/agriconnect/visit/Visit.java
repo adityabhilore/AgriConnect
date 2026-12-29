@@ -1,6 +1,7 @@
 package com.agriconnect.visit;
 
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.ArrayList;
 import java.util.List;
 
@@ -55,6 +56,8 @@ public class Visit {
     private String problems;
     private String observations;
     private LocalDate nextVisitDate;
+    private LocalTime nextVisitFrom;
+    private LocalTime nextVisitTo;
 
     @OneToMany(mappedBy = "visit", cascade = CascadeType.ALL, orphanRemoval = true)
     @OrderBy("position")

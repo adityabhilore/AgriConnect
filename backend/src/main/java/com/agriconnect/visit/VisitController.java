@@ -19,6 +19,7 @@ import org.springframework.web.bind.annotation.RestController;
 import com.agriconnect.common.PageResponse;
 import com.agriconnect.security.CurrentUser;
 import com.agriconnect.visit.ScheduleService.ScheduledVisit;
+import com.agriconnect.visit.ScheduleService.VisitTime;
 import com.agriconnect.visit.VisitDtos.SprayDto;
 import com.agriconnect.visit.VisitDtos.VisitDto;
 import com.agriconnect.visit.VisitDtos.VisitRequest;
@@ -40,7 +41,8 @@ class VisitController {
     private final ScheduleService schedule;
     private final SprayService sprays;
 
-    record PlanRequest(@NotNull LocalDate date, @NotEmpty @Size(max = 1000) List<@NotNull Long> farmerIds) {
+    record PlanRequest(@NotNull LocalDate date, @NotEmpty @Size(max = 1000) List<@NotNull Long> farmerIds,
+            @Size(max = 1000) List<@Valid @NotNull VisitTime> times) {
     }
 
     @GetMapping("/visits")
@@ -89,7 +91,7 @@ class VisitController {
     @PostMapping("/schedule")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void plan(@AuthenticationPrincipal CurrentUser me, @Valid @RequestBody PlanRequest body) {
-        schedule.plan(me.id(), body.date(), body.farmerIds());
+        schedule.plan(me.id(), body.date(), body.farmerIds(), body.times() == null ? List.of() : body.times());
     }
 
     /** Everything the farmer was told to give, day by day. */

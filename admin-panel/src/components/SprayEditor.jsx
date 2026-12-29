@@ -2,7 +2,7 @@ import { CopyPlus, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { addDays, num, weekday } from '../lib/format'
 import { applicationMethods, typeLabel, units } from '../lib/labels'
-import { amount, dateOfDay, DOSE_LITRES, dayNumber, isDrip, titleOf, totalFor, waterChoices } from '../lib/spray'
+import { amount, dateOfDay, DOSE_LITRES, dayNumber, isDrip, isStrength, titleOf, totalFor, waterChoices } from '../lib/spray'
 import ProductChooser from './ProductChooser'
 import { Button, IconButton, Input, Select, Textarea } from './ui'
 
@@ -75,7 +75,8 @@ function ProductRow({ product: p, spray, path, error, change, remove }) {
       <p className="order-4 col-span-2 sm:order-none sm:col-span-1 sm:pt-2">
         {p.dose > 0 && p.unit && (
           <>
-            <strong>{amount(totalFor(p.dose, water, spray.doseLitres), p.unit)}</strong> in all
+            <strong>{amount(totalFor(p.dose, water, spray.doseLitres, p.unit), p.unit)}</strong>{' '}
+            {isStrength(p.unit) ? <span className="text-soft">for any water</span> : 'in all'}
           </>
         )}
       </p>

@@ -70,7 +70,7 @@ export default function Visits() {
           const months = [...new Set(list.map((v) => v.visitDate.slice(0, 7)))]
           return (
             <>
-              {profile.data?.nextVisitDate && <NextVisit date={profile.data.nextVisitDate} />}
+              {profile.data?.nextVisitDate && <NextVisit farmer={profile.data} />}
               {list.length === 0 && (
                 <Card>
                   <Heading>{w.noAdviceTitle}</Heading>

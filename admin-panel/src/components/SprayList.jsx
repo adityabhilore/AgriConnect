@@ -1,6 +1,6 @@
 import { today, day, num } from '../lib/format'
 import { applicationMethods, typeLabel } from '../lib/labels'
-import { amount, isDrip, kindName } from '../lib/spray'
+import { amount, isDrip, isStrength, kindName } from '../lib/spray'
 import { Tag } from './ui'
 
 export const sprayDay = (spray) => (spray.day === null ? day(spray.date) : `Day ${spray.day}`)
@@ -32,7 +32,7 @@ export default function SprayList({ sprays }) {
                 </span>
                 <span className="text-right whitespace-nowrap">
                   <span className="font-semibold">{amount(p.total, p.unit)}</span>
-                  {s.waterLitres !== null && s.waterLitres !== s.doseLitres && (
+                  {s.waterLitres !== null && s.waterLitres !== s.doseLitres && !isStrength(p.unit) && (
                     <span className="text-soft block text-[0.95rem]">
                       {amount(p.dose, p.unit)} per {num(s.doseLitres)} litres
                     </span>

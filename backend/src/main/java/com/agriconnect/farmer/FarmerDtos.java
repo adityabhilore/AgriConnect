@@ -2,6 +2,7 @@ package com.agriconnect.farmer;
 
 import java.math.BigDecimal;
 import java.time.LocalDate;
+import java.time.LocalTime;
 import java.util.List;
 
 import com.agriconnect.payment.AccountDtos.PaymentRequest;
@@ -46,6 +47,8 @@ public final class FarmerDtos {
             @Size(max = 300) String address,
             @NotNull @Min(1) @Max(365) Integer visitIntervalDays,
             @NotNull LocalDate nextVisitDate,
+            LocalTime nextVisitFrom,
+            LocalTime nextVisitTo,
             @NotNull Boolean active) {
     }
 
@@ -95,6 +98,6 @@ public final class FarmerDtos {
 
     public record FarmerDetail(Long id, String fullName, String mobile, Long villageId, String villageName,
             String taluka, String district, String address, int visitIntervalDays, LocalDate nextVisitDate,
-            boolean active, List<PlotDto> plots, Balance balance) {
+            LocalTime nextVisitFrom, LocalTime nextVisitTo, boolean active, List<PlotDto> plots, Balance balance) {
     }
 }

@@ -46,7 +46,7 @@ class VisitMapper {
                 p == null ? null : p.getVariety(), p == null ? null : p.getName(),
                 p == null ? null : p.getCrop().getName(), v.getVisitDate(), v.getCycleStart(),
                 PlotSeason.day(v.getCycleStart(), v.getVisitDate()), v.getCropStage(), v.getFarmCondition(),
-                v.getProblems(), v.getObservations(), v.getNextVisitDate(),
+                v.getProblems(), v.getObservations(), v.getNextVisitDate(), v.getNextVisitFrom(), v.getNextVisitTo(),
                 v.getSprays().stream()
                         .filter(s -> !forFarmer || s.getStoppedByVisitId() == null)
                         .map(s -> spray(s, label))
@@ -63,14 +63,14 @@ class VisitMapper {
                 s.getApplicationMethod(), s.getInstructions(), s.getDoneOn(), s.getStoppedByVisitId(),
                 s.getProducts().stream()
                         .map(r -> new SprayProductDto(r.getId(), r.getProduct().getId(), r.getProductName(),
-                                r.getProductType(), r.getDose(), r.getUnit(), total(s, r.getDose())))
+                                r.getProductType(), r.getDose(), r.getUnit(), total(s, r)))
                         .toList());
     }
 
-    private static BigDecimal total(Spray spray, BigDecimal dose) {
-        if (spray.getWaterLitres() == null) {
-            return dose;
+    private static BigDecimal total(Spray spray, SprayProduct item) {
+        if (spray.getWaterLitres() == null || item.getUnit().isStrength()) {
+            return item.getDose();
         }
-        return dose.multiply(spray.getWaterLitres()).divide(spray.getDoseLitres(), 3, RoundingMode.HALF_UP);
+        return item.getDose().multiply(spray.getWaterLitres()).divide(spray.getDoseLitres(), 3, RoundingMode.HALF_UP);
     }
 }

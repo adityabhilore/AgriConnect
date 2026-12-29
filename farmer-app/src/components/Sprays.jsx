@@ -3,7 +3,7 @@ import { Check, ChevronRight, SprayCan, Square, Volume2, Waves } from 'lucide-re
 import { Pressable, useWindowDimensions, View } from 'react-native'
 import { day, number, today } from '../lib/format'
 import { useLang } from '../lib/lang'
-import { amount, canMix, isDrip, ofKind, sprayDay, typeName } from '../lib/sprays'
+import { amount, canMix, isDrip, isStrength, ofKind, sprayDay, typeName } from '../lib/sprays'
 import { colors, mixColor, textOn, tones } from '../lib/theme'
 import { useMark } from '../lib/useMarks'
 import { useSpeaker } from '../lib/useSpeaker'
@@ -93,7 +93,7 @@ export function Products({ spray, item }) {
               {p.productName}
             </T>
             <T size={17} color={item === p.id ? colors.ink : colors.soft} style={{ lineHeight: 24 }}>
-              {spray.waterLitres > 0 && spray.waterLitres !== spray.doseLitres ? w.perWater(amount(p.dose, p.unit, w.units), number(spray.doseLitres)) : typeName(p.productType, w)}
+              {spray.waterLitres > 0 && spray.waterLitres !== spray.doseLitres && !isStrength(p.unit) ? w.perWater(amount(p.dose, p.unit, w.units), number(spray.doseLitres)) : typeName(p.productType, w)}
             </T>
           </View>
           <T size={27} weight="big">
@@ -101,6 +101,7 @@ export function Products({ spray, item }) {
           </T>
         </Row>
       ))}
+      {spray.products.some((p) => isStrength(p.unit)) && <Note tone="care">{w.ppmInfo}</Note>}
       {spray.instructions && <Note tone="care">{`${w.note}: ${spray.instructions}`}</Note>}
     </View>
   )
