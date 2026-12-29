@@ -1,15 +1,15 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query'
 import { useRouter } from 'expo-router'
-import { Check, ChevronRight, Square, Volume2 } from 'lucide-react-native'
+import { Check, ChevronRight, SprayCan, Square, Volume2, Waves } from 'lucide-react-native'
 import { Pressable, View } from 'react-native'
 import { api } from '../lib/api'
 import { day, number, today } from '../lib/format'
 import { errorText, useLang } from '../lib/lang'
-import { amount, canMix, isDrip, sprayDay, typeName } from '../lib/sprays'
+import { amount, canMix, isDrip, ofKind, sprayDay, typeName } from '../lib/sprays'
 import { colors, mixColor, pales, textOn, tones } from '../lib/theme'
 import { useSpeaker } from '../lib/useSpeaker'
 import { Pop, Tap } from './motion'
-import { Button, Note, Row, T } from './ui'
+import { Button, Card, Note, Row, Switch, T } from './ui'
 
 /** "3 products, 600 litres of water" */
 export const inShort = (spray, w) => [w.products(spray.products.length), spray.waterLitres > 0 && w.water(number(spray.waterLitres))].filter(Boolean).join(', ')
@@ -123,6 +123,25 @@ const Perforation = () => (
     ))}
   </View>
 )
+
+/** Spray or drip fertilizer. A dot shows which of them has something to give today. */
+export function KindSwitch({ sprays, drip, onChange }) {
+  const { w } = useLang()
+  const due = (kind) => ofKind(sprays, kind).some((s) => s.date === today() && !s.doneOn) && w.visitIn(0)
+  return (
+    <Card leaf style={{ padding: 8 }}>
+      <Switch
+        label={`${w.spray}, ${w.drip}`}
+        value={drip}
+        onChange={onChange}
+        options={[
+          [false, w.spray, SprayCan, due(false)],
+          [true, w.drip, Waves, due(true)],
+        ]}
+      />
+    </Card>
+  )
+}
 
 /** A spray as a ticket: its date on the coloured stub, and what is given on it. `behind` is the colour the ticket lies on.
  * `sorted` is for lists of one kind, which need no "Drip fertilizer" on every ticket. */

@@ -88,22 +88,28 @@ export const Part = ({ title, style, children }) => (
   </View>
 )
 
-/** One of a few choices, next to each other. `options` are [value, text, icon]. */
+/** One of a few choices, next to each other. `options` are [value, text, icon, news]: news puts a dot on the icon, and is read aloud. */
 export const Switch = ({ label, options, value, onChange }) => (
   <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: 'row', padding: 5, borderRadius: 18, backgroundColor: colors.mint }}>
-    {options.map(([key, text, Icon]) => {
+    {options.map(([key, text, Icon, news]) => {
       const chosen = key === value
       const color = chosen ? colors.white : colors.vine
       return (
         <Pressable
           key={key}
           accessibilityRole="radio"
+          accessibilityLabel={news ? `${text}, ${news}` : text}
           accessibilityState={{ checked: chosen }}
           aria-checked={chosen}
           onPress={() => onChange(key)}
           style={{ flex: 1, minHeight: 50, flexDirection: 'row', gap: 8, paddingHorizontal: 6, borderRadius: 14, backgroundColor: chosen ? colors.vine : undefined, alignItems: 'center', justifyContent: 'center' }}
         >
-          {Icon && <Icon size={21} color={color} strokeWidth={2.1} />}
+          {Icon && (
+            <View>
+              <Icon size={21} color={color} strokeWidth={2.1} />
+              {news && <View style={{ position: 'absolute', top: -7, right: -6, width: 14, height: 14, borderRadius: 7, borderWidth: 2, borderColor: chosen ? colors.vine : colors.mint, backgroundColor: colors.sun }} />}
+            </View>
+          )}
           <T size={Icon ? 18 : 19} weight="bold" color={color} numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1 }}>
             {text}
           </T>

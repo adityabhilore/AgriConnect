@@ -1,11 +1,10 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
-import { SprayCan, Waves } from 'lucide-react-native'
 import { useState } from 'react'
 import { View } from 'react-native'
 import Bunch from '../../components/Bunch'
 import { plotDay, plotFacts, plotName } from '../../components/Plots'
-import { Ticket } from '../../components/Sprays'
-import { Button, Card, Item, List, Loaded, Page, Part, Row, Switch, T } from '../../components/ui'
+import { KindSwitch, Ticket } from '../../components/Sprays'
+import { Button, Card, Item, List, Loaded, Page, Part, Row, T } from '../../components/ui'
 import { cropKind } from '../../lib/crops'
 import { today } from '../../lib/format'
 import { useLang } from '../../lib/lang'
@@ -84,8 +83,7 @@ export default function PlotPage() {
   const router = useRouter()
   const profile = useProfile()
   const sprays = useSprays()
-  const [kind, setKind] = useState(show === 'drip' ? 'drip' : 'spray')
-  const drip = kind === 'drip'
+  const [drip, setDrip] = useState(show === 'drip')
   const plot = profile.data?.plots.find((p) => String(p.id) === id)
   const count = plotDay(plot)
   const crop = plot && cropKind(plot.cropName, plot.variety)
@@ -104,23 +102,14 @@ export default function PlotPage() {
         {() => (
           <Loaded query={sprays}>
             {(every) => {
-              const list = plot ? ofKind(forPlot(every, plot.id), drip) : []
+              const own = plot ? forPlot(every, plot.id) : []
+              const list = ofKind(own, drip)
               const season = list.filter((s) => !plot?.cycleStart || s.date >= plot.cycleStart)
               return (
                 <>
-                  <Card leaf style={{ padding: 8 }}>
-                    <Switch
-                      label={w.yourPlots}
-                      value={kind}
-                      onChange={setKind}
-                      options={[
-                        ['spray', w.spray, SprayCan],
-                        ['drip', w.drip, Waves],
-                      ]}
-                    />
-                  </Card>
-                  {season.length > 0 && <Progress key={kind} list={season} drip={drip} bunch={!drip && course && season.length > 2 && crop} />}
-                  <Days key={`${kind} days`} list={list} drip={drip} open={(s) => router.push(`/spray/${s.id}?plot=${id}`)} />
+                  <KindSwitch sprays={own} drip={drip} onChange={setDrip} />
+                  {season.length > 0 && <Progress key={drip ? 'drip' : 'spray'} list={season} drip={drip} bunch={!drip && course && season.length > 2 && crop} />}
+                  <Days key={drip ? 'drip days' : 'spray days'} list={list} drip={drip} open={(s) => router.push(`/spray/${s.id}?plot=${id}`)} />
                   {stage && (
                     <List>
                       <Item first photo={stagePhoto(stage, crop)} title={stageName(stage, crop, w)} detail={w.vineNow} accessibilityLabel={`${w.vineNow}: ${stageName(stage, crop, w)}`} onPress={() => router.push(`/season/${plot.id}`)} />
