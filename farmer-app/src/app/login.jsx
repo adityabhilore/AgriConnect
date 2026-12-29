@@ -1,8 +1,10 @@
 import { useState } from 'react'
 import { KeyboardAvoidingView, Platform } from 'react-native'
+import { DoctorCard } from '../components/Doctor'
 import LanguagePicker from '../components/LanguagePicker'
 import { Button, Card, Input, Note, Page, T } from '../components/ui'
 import { NotAFarmer, useAuth } from '../lib/auth'
+import { useLastDoctor } from '../lib/doctor'
 import { cleanMobile } from '../lib/format'
 import { errorText, useLang } from '../lib/lang'
 import { farmPhoto } from '../lib/photos'
@@ -11,6 +13,7 @@ import { colors } from '../lib/theme'
 export default function Login() {
   const { login } = useAuth()
   const { w } = useLang()
+  const doctor = useLastDoctor().data
   const [mobile, setMobile] = useState('')
   const [password, setPassword] = useState('')
   const [error, setError] = useState(null)
@@ -43,6 +46,7 @@ export default function Login() {
             {w.loginHelp}
           </T>
         </Card>
+        {doctor && <DoctorCard doctor={doctor} />}
       </Page>
     </KeyboardAvoidingView>
   )

@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router'
 import { CalendarDays, ChevronRight, KeyRound, LogOut, Star } from 'lucide-react-native'
 import { Image, View } from 'react-native'
+import Doctor from '../../components/Doctor'
 import FarmScene from '../../components/FarmScene'
 import LanguagePicker from '../../components/LanguagePicker'
 import { plotDay, plotFacts, plotName } from '../../components/Plots'
@@ -92,6 +93,7 @@ export default function MyFarm() {
   return (
     <Page tab scene={<FarmScene height={360} />} sceneHeight={360} shade={0.25} title={w.tabFarm} detail={f && [f.villageName, f.taluka, f.district].filter(Boolean).join(', ')} query={profile}>
       <Loaded query={profile}>{(farmer) => <Land farmer={farmer} />}</Loaded>
+      <Doctor />
       <Part title={w.language}>
         <LanguagePicker />
       </Part>

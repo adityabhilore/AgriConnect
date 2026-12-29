@@ -30,6 +30,7 @@ What the panel does:
 - **Dashboard**: farmers (all, active, inactive), acres, villages, crops, visits, and payments for a month, season, year or any dates. Kharif is June to October, Rabi November to March, Summer April and May.
 - **Farmers**: register with village, plots (crop, variety, plot number, acres, pruning or planting date), fee, first payment and a photo of it. Several plots of one crop are shown as Grapes 1, Grapes 2. A plot can have a name of its own, which the farmer sees in the app.
 - **Record visit**: choose the plot and its day, note the condition, and add a spray or a drip fertilizer for each coming day, each with a note for the farmer. Doses are written for 200 litres; the total for the plot's water is worked out. Drip fertilizer starts without water: write the full amount for the plot. The pruning or planting day is day 0.
+- **My account**: choose the number farmers can call or write to on WhatsApp. Farmers see no number until one is saved here.
 - **Next visits**: plan a day for a village or chosen farmers, see who is covered, and move the others.
 - **Villages, Crops and fees, Products**: the lists to choose from. A product category or grape variety can also be typed.
 
@@ -60,6 +61,8 @@ The app has one green theme, from the dark of a vine leaf to the lime of a green
 
 The home screen opens on a real grape farm (`src/components/Farm.jsx`), the same for every crop. On it are the farmer's name, the time and date, and the temperature and wind at the village now (`src/components/Greeting.jsx`). Under it are today's sprays and drip fertilizer of all plots, or the next one, the best time to spray, a card for every plot, and the farmer's details. A plot opens on its own page (`src/app/plot/[id].jsx`) with two lists, Spray and Drip fertilizer: today, the coming days and the days before. For grapes, every spray that is given colours one berry of a bunch (`src/components/Bunch.jsx`). The top of My farm is drawn and moves (`src/components/FarmScene.jsx`): the farmer waves while a tractor sprays the vines, only while that screen is open. Everywhere else things move once and then stand still, and not at all when the phone is set to less motion. The Sprays tab has a month calendar for sprays (green) and one for drip fertilizer (blue), with a switch between them. A yellow dot on the switch means there is something to give today. Visits starts with the date of the next visit, then all visits by month. A visit shows first what the consultant saw, then what to use. The farmer can mark a spray as given, and the consultant sees that in the panel.
 
+- **Your farm doctor**: buttons to call the consultant or write on WhatsApp, on the home, spray, visit and My farm screens (`src/components/Doctor.jsx`). The phone remembers the number, so it is on the login screen after a logout too.
+- **Shopping list**: the products of all sprays still to be given in the next 7 or 15 days or later, added up over the plots (`src/lib/shopping.js`). The farmer ticks what is bought and sends the rest to the shop. The ticks stay on that phone. When the consultant changes an amount, that product has to be ticked again.
 - **Mix the tank**: the farmer picks the size of the pump, drum or tractor tank, and the app says how much of each product goes into each tank (`src/lib/mix.js`).
 - **Best time to spray**: from the hourly weather at the village (`src/lib/weather.js`). An hour is bad with rain in it or in the next three hours (60% chance), wind over 15 km/h, or air so hot and dry that drops dry up (Delta T over 10).
 - **Your vine now**: photos of the grape stages by days after the fruit pruning, August to December (`src/lib/season.js`). The days follow the [Indian Government guidelines for grapes](https://plantauthority.gov.in/sites/default/files/dgrapes_1.pdf) for Thompson Seedless at Pune; the consultant should confirm them.
@@ -84,5 +87,5 @@ Log in with `POST /api/auth/login`, then send `Authorization: Bearer <token>`.
 | Who | Paths |
 | --- | --- |
 | Everyone | `/api/auth/login`, `/api/auth/me`, `/api/auth/change-password` |
-| Consultant | `/api/dashboard`, `/api/villages`, `/api/crops`, `/api/products`, `/api/farmers`, `/api/farmers/{id}/plots`, `/api/farmers/{id}/account`, `/api/farmers/{id}/payments`, `/api/farmers/{id}/sprays`, `/api/accounts`, `/api/visits`, `/api/schedule`, `/api/feedback` |
-| Farmer | `/api/me/profile`, `/api/me/sprays`, `/api/me/visits`, `/api/me/account`, `/api/me/feedback` |
+| Consultant | `/api/dashboard`, `/api/villages`, `/api/crops`, `/api/products`, `/api/farmers`, `/api/farmers/{id}/plots`, `/api/farmers/{id}/account`, `/api/farmers/{id}/payments`, `/api/farmers/{id}/sprays`, `/api/accounts`, `/api/visits`, `/api/schedule`, `/api/feedback`, `/api/contact` |
+| Farmer | `/api/me/profile`, `/api/me/sprays`, `/api/me/visits`, `/api/me/account`, `/api/me/contact`, `/api/me/feedback` |

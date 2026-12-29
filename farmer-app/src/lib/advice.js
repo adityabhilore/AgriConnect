@@ -39,6 +39,10 @@ export function spraysToShare(sprays, title, lang) {
   ].join('\n')
 }
 
+/** The products still to buy as a numbered list, to send to the shop */
+export const shoppingToShare = (items, title, lang) =>
+  [title, ...items.map((item, i) => `${i + 1}. ${item.name}: ${amount(item.total, item.unit, words[lang].units)}`)].join('\n')
+
 /** "Grapes 1, Sonaka". A name that the consultant gave to the plot stands for the crop and its number. */
 export const plotTitle = (from, lang) => [from.plotName || from.plotLabel || words[lang].wholeFarm, from.variety].filter(Boolean).join(', ')
 

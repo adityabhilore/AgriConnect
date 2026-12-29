@@ -1,6 +1,7 @@
 import { useLocalSearchParams, useRouter } from 'expo-router'
 import { CalendarDays, Clock, Share2 } from 'lucide-react-native'
 import { Share } from 'react-native'
+import Doctor from '../../components/Doctor'
 import { Products, SprayButtons, useListen } from '../../components/Sprays'
 import { Card, Heading, Item, List, Loaded, Page, T } from '../../components/ui'
 import { plotTitle, spraysToShare, spraysToSpeak } from '../../lib/advice'
@@ -67,6 +68,7 @@ export default function SprayPage() {
         <Item first={!time || drip} icon={CalendarDays} color={colors.mint} title={w.seeVisit} onPress={() => router.push(`/visit/${opened.visitId}`)} />
         <Item icon={Share2} color={colors.mint} title={w.share} onPress={() => Share.share({ message: spraysToShare(list, title, lang) }).catch(() => {})} />
       </List>
+      <Doctor about={`${drip ? w.drip : w.spray}, ${plotTitle(own, lang)}, ${sprayDay(opened, lang)}`} />
     </Page>
   )
 }

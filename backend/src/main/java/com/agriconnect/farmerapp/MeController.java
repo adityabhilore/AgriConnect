@@ -23,6 +23,8 @@ import com.agriconnect.feedback.FeedbackService.FeedbackRequest;
 import com.agriconnect.payment.AccountDtos.AccountDto;
 import com.agriconnect.payment.AccountService;
 import com.agriconnect.security.CurrentUser;
+import com.agriconnect.user.ContactService;
+import com.agriconnect.user.ContactService.ContactDto;
 import com.agriconnect.visit.SprayService;
 import com.agriconnect.visit.VisitDtos.SprayDto;
 import com.agriconnect.visit.VisitDtos.VisitDto;
@@ -48,10 +50,16 @@ class MeController {
     private final SprayService sprays;
     private final FeedbackService feedback;
     private final WeatherService weather;
+    private final ContactService contact;
 
     @GetMapping("/profile")
     FarmerDetail profile(@AuthenticationPrincipal CurrentUser me) {
         return farmers.getByUser(me.id());
+    }
+
+    @GetMapping("/contact")
+    ContactDto contact(@AuthenticationPrincipal CurrentUser me) {
+        return contact.forFarmer(me.id());
     }
 
     @GetMapping("/visits")
