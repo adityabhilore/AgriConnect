@@ -34,7 +34,8 @@ class WeatherTest extends ApiTestBase {
     private static String answer(String query) {
         if (query.contains("latitude=")) {
             return """
-                    {"hourly":{"time":["2026-12-29T06:00","2026-12-29T07:00"],"temperature_2m":[18.1,null],
+                    {"current":{"time":"2026-12-29T06:15","temperature_2m":18.4,"wind_speed_10m":3.2,"weather_code":2},
+                    "hourly":{"time":["2026-12-29T06:00","2026-12-29T07:00"],"temperature_2m":[18.1,null],
                     "relative_humidity_2m":[78,80],"wind_speed_10m":[0.7,1.6],"precipitation":[0.2,0],
                     "precipitation_probability":[null,10],"weather_code":[1,1]}}""";
         }
@@ -93,6 +94,9 @@ class WeatherTest extends ApiTestBase {
         // an hour without a temperature is left out, a missing chance of rain counts as none
         assertThat(weather.<List<Object>>get("$.hours")).hasSize(1);
         assertThat(weather.number("$.hours[0].temperature")).isEqualTo(18.1);
+        assertThat(weather.<String>get("$.now.time")).isEqualTo("2026-12-29T06:15");
+        assertThat(weather.number("$.now.temperature")).isEqualTo(18.4);
+        assertThat(weather.number("$.now.wind")).isEqualTo(3.2);
         assertThat(weather.number("$.hours[0].rainChance")).isZero();
 
         broken = true;

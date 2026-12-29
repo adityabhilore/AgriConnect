@@ -1,11 +1,11 @@
 import { useEffect, useId } from 'react'
-import { Image, StyleSheet, View } from 'react-native'
+import { StyleSheet, View } from 'react-native'
 import Animated, { Easing, useAnimatedStyle, useSharedValue, withDelay, withTiming } from 'react-native-reanimated'
-import Svg, { Circle, Defs, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg'
+import Svg, { Defs, Line, LinearGradient, Path, Rect, Stop } from 'react-native-svg'
 import { colors, levels } from '../lib/theme'
 import { FIRST, LAST } from '../lib/weather'
 
-/* Everything here is drawn from numbers: fields with their crop rows, the dial of a season, the arc of the sun. */
+/* Everything here is drawn from numbers: fields with their crop rows, the arc of the sun. */
 
 const round = (n) => Math.round(n * 10) / 10
 const line = (a, b) => `M${round(a[0])} ${round(a[1])}L${round(b[0])} ${round(b[1])}`
@@ -132,14 +132,14 @@ const edges = land.map(([field]) => outline(field)).join('')
 const sown = [1, 4, 6, 8].map((i) => outline(land[i][0])).join('')
 
 /** The ground of a green head or card. The text side stays calm. */
-export function Fields() {
+export function Fields({ color = colors.vine }) {
   const id = useId().replace(/\W/g, '')
   return (
     <Svg width="100%" height="100%" viewBox="0 0 464 240" preserveAspectRatio="xMaxYMid slice" style={StyleSheet.absoluteFill} pointerEvents="none" aria-hidden>
       <Defs>
         <LinearGradient id={`calm${id}`} x1="0" y1="0" x2="1" y2="0">
-          <Stop offset="0.4" stopColor={colors.vine} stopOpacity="1" />
-          <Stop offset="0.95" stopColor={colors.vine} stopOpacity="0" />
+          <Stop offset="0.4" stopColor={color} stopOpacity="1" />
+          <Stop offset="0.95" stopColor={color} stopOpacity="0" />
         </LinearGradient>
       </Defs>
       <Path d={sown} fill={colors.lime} fillOpacity={0.07} />
@@ -161,65 +161,6 @@ function Hand({ to, children }) {
     <Animated.View style={[StyleSheet.absoluteFill, move]} pointerEvents="none">
       {children}
     </Animated.View>
-  )
-}
-
-/**
- * The season round a photo: a tick for every second day, longer ones where a new stage starts.
- * What is behind is green, and the hand stands on today. Without `days` it is only a frame.
- */
-export function SeasonDial({ size = 112, day = 0, days = 0, starts = [], photo }) {
-  const middle = [size / 2, size / 2]
-  const out = size / 2 - 1
-  const all = Array.from({ length: 75 }, (_, i) => i * 4.8)
-  const today = days ? Math.min(1, day / days) * 360 : 0
-  const inside = size - 32
-  return (
-    <View style={{ width: size, height: size, alignItems: 'center', justifyContent: 'center' }} aria-hidden>
-      <Svg width={size} height={size} style={StyleSheet.absoluteFill}>
-        <Circle cx={middle[0]} cy={middle[1]} r={inside / 2 + 3} stroke={colors.line} strokeWidth={1.5} fill="none" />
-        <Path
-          d={ticks(
-            middle,
-            out - 6,
-            out,
-            all.filter((a) => a > today || !days),
-          )}
-          stroke={colors.edge}
-          strokeOpacity={0.55}
-          strokeWidth={1.4}
-        />
-        <Path
-          d={ticks(
-            middle,
-            out - 6,
-            out,
-            all.filter((a) => days && a <= today),
-          )}
-          stroke={colors.leaf}
-          strokeWidth={2.2}
-        />
-        {days > 0 && (
-          <Path
-            d={ticks(
-              middle,
-              out - 10,
-              out,
-              starts.map((start) => (start / days) * 360),
-            )}
-            stroke={colors.vine}
-            strokeWidth={2.4}
-            strokeLinecap="round"
-          />
-        )}
-      </Svg>
-      <Image source={photo} style={{ width: inside, height: inside, borderRadius: inside / 2 }} resizeMode="cover" />
-      {days > 0 && (
-        <Hand to={today}>
-          <View style={{ alignSelf: 'center', marginTop: 1, width: 13, height: 13, borderRadius: 7, borderWidth: 3, borderColor: colors.white, backgroundColor: colors.vine, boxShadow: '0 1px 4px rgba(16, 50, 32, 0.45)' }} />
-        </Hand>
-      )}
-    </View>
   )
 }
 

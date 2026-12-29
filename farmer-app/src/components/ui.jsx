@@ -2,7 +2,7 @@ import { useFocusEffect, useRouter } from 'expo-router'
 import { setStatusBarStyle } from 'expo-status-bar'
 import { ArrowLeft, ChevronRight, CircleCheck, Info, TriangleAlert } from 'lucide-react-native'
 import { useCallback, useId, useState } from 'react'
-import { ActivityIndicator, Image, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native'
+import { ActivityIndicator, Image, Pressable, RefreshControl, StyleSheet, Text, TextInput, View } from 'react-native'
 import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
@@ -85,6 +85,31 @@ export const Part = ({ title, style, children }) => (
   <View style={[{ gap: 12 }, style]}>
     {title && <Heading style={{ marginLeft: 4 }}>{title}</Heading>}
     {children}
+  </View>
+)
+
+/** One of a few choices, next to each other. `options` are [value, text, icon]. */
+export const Switch = ({ label, options, value, onChange }) => (
+  <View accessibilityRole="radiogroup" accessibilityLabel={label} style={{ flexDirection: 'row', padding: 5, borderRadius: 18, backgroundColor: colors.mint }}>
+    {options.map(([key, text, Icon]) => {
+      const chosen = key === value
+      const color = chosen ? colors.white : colors.vine
+      return (
+        <Pressable
+          key={key}
+          accessibilityRole="radio"
+          accessibilityState={{ checked: chosen }}
+          aria-checked={chosen}
+          onPress={() => onChange(key)}
+          style={{ flex: 1, minHeight: 50, flexDirection: 'row', gap: 8, paddingHorizontal: 6, borderRadius: 14, backgroundColor: chosen ? colors.vine : undefined, alignItems: 'center', justifyContent: 'center' }}
+        >
+          {Icon && <Icon size={21} color={color} strokeWidth={2.1} />}
+          <T size={Icon ? 18 : 19} weight="bold" color={color} numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1 }}>
+            {text}
+          </T>
+        </Pressable>
+      )
+    })}
   </View>
 )
 
@@ -171,9 +196,10 @@ export const Shade = ({ top = 0.42, bottom = 0.74, from = 0.54 }) => {
 /**
  * A scrolling screen with a head over the full width, up to the top of the phone: a `photo` or another `scene` of `sceneHeight`,
  * else green fields. The title is on it, `head` is what comes under the title, and the first card lies half over its edge.
+ * `shade` is how dark the bottom of the picture gets under the title.
  * `right` goes next to the back button, `foot` stays in view at the bottom. `query` adds pull-to-refresh, `tab` is for pages above the footer.
  */
-export function Page({ title, detail, back, right, photo, scene, sceneHeight = 330, titleSize = 34, head, foot, tab, query, children }) {
+export function Page({ title, detail, back, right, photo, scene, sceneHeight = 330, shade = 0.76, titleSize = 34, head, foot, tab, query, children }) {
   const insets = useSafeAreaInsets()
   const router = useRouter()
   const { w } = useLang()
@@ -205,7 +231,7 @@ export function Page({ title, detail, back, right, photo, scene, sceneHeight = 3
           {pictured ? (
             <>
               <Animated.View style={[StyleSheet.absoluteFill, behind]}>{scene ?? <Image source={photo} style={{ width: '100%', height: '100%' }} resizeMode="cover" aria-hidden />}</Animated.View>
-              <Shade bottom={title ? 0.76 : 0} />
+              <Shade bottom={title || head ? shade : 0} from={head ? 0.3 : undefined} />
             </>
           ) : (
             <Fields />

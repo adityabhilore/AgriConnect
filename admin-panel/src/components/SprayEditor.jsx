@@ -2,9 +2,9 @@ import { CopyPlus, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { addDays, num, weekday } from '../lib/format'
 import { applicationMethods, typeLabel, units } from '../lib/labels'
-import { amount, dateOfDay, DOSE_LITRES, dayNumber, totalFor, waterChoices } from '../lib/spray'
+import { amount, dateOfDay, DOSE_LITRES, dayNumber, isDrip, titleOf, totalFor, waterChoices } from '../lib/spray'
 import ProductChooser from './ProductChooser'
-import { Button, IconButton, Input, Select } from './ui'
+import { Button, IconButton, Input, Select, Textarea } from './ui'
 
 let nextKey = 1
 const newKey = () => `new-${nextKey++}`
@@ -19,6 +19,9 @@ export const newSpray = (date, waterLitres = DOSE_LITRES) => ({
   instructions: '',
   products: [],
 })
+
+/** Fertilizer for the drip is weighed for the whole plot, so it starts without water */
+const newDrip = (date) => ({ ...newSpray(date, ''), applicationMethod: 'DRIP' })
 
 /** A saved spray in the shape the form works with */
 export const editSpray = (s) => ({
@@ -83,16 +86,17 @@ function ProductRow({ product: p, spray, path, error, change, remove }) {
   )
 }
 
-function SprayCard({ spray, number, index, products, start, minDate, error, change, remove, copy }) {
+function SprayCard({ spray, title, index, products, start, minDate, error, change, remove, copy }) {
   const [choosing, setChoosing] = useState(false)
   const path = `sprays[${index}]`
+  const drip = isDrip(spray)
   const dayValue = dayNumber(start, spray.date)
   const changeProduct = (id, update) => change({ products: spray.products.map((p) => (p.productId === id ? { ...p, ...update } : p)) })
   return (
-    <fieldset aria-label={`Spray ${number}`} className="space-y-4 px-4 py-4 sm:px-6">
+    <fieldset aria-label={title} className="space-y-4 px-4 py-4 sm:px-6">
       <div className="flex items-center justify-between gap-3">
         <span className="text-lg font-semibold">
-          Spray {number}
+          {title}
           {spray.date && (
             <span className="text-soft font-normal">
               {dayValue !== null && ` on day ${dayValue}`}, {weekday(spray.date)}
@@ -100,10 +104,10 @@ function SprayCard({ spray, number, index, products, start, minDate, error, chan
           )}
         </span>
         <div className="flex">
-          <IconButton label={`Copy spray ${number} to another day`} onClick={copy}>
+          <IconButton label={`Copy ${title.toLowerCase()} to another day`} onClick={copy}>
             <CopyPlus size={19} aria-hidden />
           </IconButton>
-          <IconButton label={`Remove spray ${number}`} onClick={remove}>
+          <IconButton label={`Remove ${title.toLowerCase()}`} onClick={remove}>
             <Trash2 size={19} aria-hidden />
           </IconButton>
         </div>
@@ -178,17 +182,19 @@ function SprayCard({ spray, number, index, products, start, minDate, error, chan
         </Button>
         {error(`${path}.products`) && <p className="text-pomegranate mt-1">{error(`${path}.products`)}</p>}
       </div>
-      <Input
-        label="Instructions"
+      <Textarea
+        label={drip ? 'Note for the drip fertilizer' : 'Note for the spray'}
         optional
+        rows={2}
         maxLength={2000}
-        placeholder="Spray early in the morning"
+        hint="The farmer sees this note in the app."
+        placeholder={drip ? 'Give it with the evening water, then run clean water for 15 minutes' : 'Spray early in the morning'}
         value={spray.instructions}
         onChange={(e) => change({ instructions: e.target.value })}
       />
       {choosing && (
         <ProductChooser
-          title={`Products for spray ${number}`}
+          title={`Products for ${title.toLowerCase()}`}
           products={products}
           used={spray.products.map((p) => p.productId)}
           onClose={() => setChoosing(false)}
@@ -215,7 +221,8 @@ function SprayCard({ spray, number, index, products, start, minDate, error, chan
 
 /** The day-wise schedule until the next visit. `start` is the plot's day 0, if days are counted. */
 export default function SprayEditor({ sprays, onChange, products, start, visitDate, error }) {
-  const last = sprays.at(-1)
+  const last = (drip) => sprays.findLast((s) => isDrip(s) === drip)
+  const nextDate = (spray) => (spray?.date ? addDays(spray.date, 1) : visitDate)
   return (
     <>
       <div className="divide-line border-line divide-y border-t empty:hidden">
@@ -223,7 +230,7 @@ export default function SprayEditor({ sprays, onChange, products, start, visitDa
           <SprayCard
             key={spray.key}
             spray={spray}
-            number={index + 1}
+            title={titleOf(sprays, index)}
             index={index}
             products={products}
             start={start}
@@ -241,9 +248,12 @@ export default function SprayEditor({ sprays, onChange, products, start, visitDa
           />
         ))}
       </div>
-      <div className="border-line border-t px-4 py-4 sm:px-6">
-        <Button look="quiet" onClick={() => onChange((old) => [...old, newSpray(last?.date ? addDays(last.date, 1) : visitDate, last?.waterLitres)])}>
-          <Plus size={19} aria-hidden /> {sprays.length ? 'Add the next spray' : 'Add a spray'}
+      <div className="border-line flex flex-wrap gap-2 border-t px-4 py-4 sm:px-6">
+        <Button look="quiet" onClick={() => onChange((old) => [...old, newSpray(nextDate(last(false)), last(false)?.waterLitres)])}>
+          <Plus size={19} aria-hidden /> {last(false) ? 'Add the next spray' : 'Add a spray'}
+        </Button>
+        <Button look="quiet" onClick={() => onChange((old) => [...old, newDrip(nextDate(last(true)))])}>
+          <Plus size={19} aria-hidden /> {last(true) ? 'Add the next drip fertilizer' : 'Add drip fertilizer'}
         </Button>
       </div>
     </>

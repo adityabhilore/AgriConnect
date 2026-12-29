@@ -7,7 +7,7 @@ import { api } from '../lib/api'
 import { acres, addDays, day, today } from '../lib/format'
 import { farmConditions } from '../lib/labels'
 import { useApi, usePage, useProducts, useSaved, useVillages, villageOptions } from '../lib/queries'
-import { dayNumber, startLabel, stillPlanned } from '../lib/spray'
+import { dayNumber, kindName, startLabel, stillPlanned, titleOf } from '../lib/spray'
 import { useForm } from '../lib/useForm'
 
 const stages = ['After pruning', 'Sprouting', 'Vegetative growth', 'Flowering', 'Fruit setting', 'Fruit growth', 'Ripening', 'Ready to harvest', 'After harvest']
@@ -74,7 +74,7 @@ function DeleteVisitDialog({ visit, onClose }) {
 }
 
 function PlotChoice({ farmer, visit, value, onChange }) {
-  const options = farmer.plots.map((p) => [String(p.id), [p.label, p.variety, acres(p.areaAcres)].filter(Boolean).join(', ')])
+  const options = farmer.plots.map((p) => [String(p.id), [p.name, p.label, p.variety, acres(p.areaAcres)].filter(Boolean).join(', ')])
   // An old visit can be about a plot that has since been removed from the farm
   if (visit?.plotId && !farmer.plots.some((p) => p.id === visit.plotId)) {
     options.push([String(visit.plotId), `${visit.plotLabel} (removed plot)`])
@@ -121,7 +121,7 @@ function EarlierSprays({ sprays, stopped, onToggle }) {
               <input type="checkbox" className="accent-pomegranate size-5 shrink-0" checked={stopped.includes(s.id)} onChange={() => onToggle(s.id)} />
               <span className={stopped.includes(s.id) ? 'line-through' : ''}>
                 <strong>{sprayDay(s)}</strong>
-                {s.day !== null && `, ${day(s.date)}`}: {s.products.map((p) => p.productName).join(', ')}
+                {s.day !== null && `, ${day(s.date)}`}, {kindName(s).toLowerCase()}: {s.products.map((p) => p.productName).join(', ')}
               </span>
             </label>
           </li>
@@ -154,7 +154,7 @@ function VisitForm({ farmer, products, allSprays, visit }) {
     async (v) => {
       if (v.plotId === null) throw new Error('Choose the plot you visited')
       const empty = sprays.findIndex((s) => s.products.length === 0)
-      if (empty >= 0) throw new Error(`Add products to spray ${empty + 1}, or remove it`)
+      if (empty >= 0) throw new Error(`Add products to ${titleOf(sprays, empty).toLowerCase()}, or remove it`)
       const body = {
         ...v,
         farmerId: farmer.id,
@@ -231,10 +231,10 @@ function VisitForm({ farmer, products, allSprays, visit }) {
 
         <Sheet>
           <div className="px-4 pt-4 pb-3 sm:px-6 sm:pt-6">
-            <h2>Spray schedule until the next visit</h2>
+            <h2>Spray and drip schedule until the next visit</h2>
             <p className="text-soft mt-1">
-              Add one spray for each day.
-              {nextVisitDate && ` The next visit is on ${nextDay === null ? '' : `day ${nextDay}, `}${day(nextVisitDate)}.`} The farmer sees every day's spray in the app.
+              Add one spray or drip fertilizer for each day.
+              {nextVisitDate && ` The next visit is on ${nextDay === null ? '' : `day ${nextDay}, `}${day(nextVisitDate)}.`} The farmer sees both, day by day, in the app.
             </p>
           </div>
           <EarlierSprays

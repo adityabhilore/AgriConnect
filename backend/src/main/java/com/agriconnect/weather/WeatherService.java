@@ -27,13 +27,13 @@ import lombok.extern.slf4j.Slf4j;
 
 /**
  * The weather at a village, hour by hour, from Open-Meteo. Only the name of the place is sent there, nothing about
- * the farmer. Farmers of one village share an answer, so the service is asked at most once an hour for each village.
+ * the farmer. Farmers of one village share an answer, so the service is asked at most four times an hour for each village.
  */
 @Service
 @Slf4j
 public class WeatherService {
 
-    private static final Duration FRESH = Duration.ofHours(1);
+    private static final Duration FRESH = Duration.ofMinutes(15); // how often the service measures again
     /** With no connection, an old forecast is better than none, but not for long */
     private static final Duration USABLE = Duration.ofHours(6);
     private static final int DAYS = 3;
@@ -43,8 +43,15 @@ public class WeatherService {
             int sky) {
     }
 
-    /** @param place where the forecast is for: the village, or the taluka or district when the village is not known */
-    public record Forecast(String place, Instant updatedAt, List<Hour> hours) {
+    /** @param time in India, when this was measured
+     *  @param wind in km/h
+     *  @param sky  weather code of the WMO: 0 is clear, 61 is rain */
+    public record Now(String time, double temperature, double wind, int sky) {
+    }
+
+    /** @param now   empty when the service does not give it
+     *  @param place where the forecast is for: the village, or the taluka or district when the village is not known */
+    public record Forecast(String place, Instant updatedAt, Now now, List<Hour> hours) {
     }
 
     record Place(String name, double latitude, double longitude, String admin1, String admin2, String admin3) {
@@ -68,7 +75,10 @@ public class WeatherService {
             List<Integer> weather_code) {
     }
 
-    record Answer(Hourly hourly) {
+    record Current(String time, Double temperature_2m, Double wind_speed_10m, Integer weather_code) {
+    }
+
+    record Answer(Current current, Hourly hourly) {
     }
 
     private final Map<List<String>, Forecast> forecasts = new ConcurrentHashMap<>();
@@ -120,12 +130,14 @@ public class WeatherService {
             place = find(area);
             places.put(area, place);
         }
-        Hourly h = client.get()
-                .uri(forecastUrl + "?latitude={lat}&longitude={lon}&hourly=temperature_2m,relative_humidity_2m,"
+        Answer answer = client.get()
+                .uri(forecastUrl + "?latitude={lat}&longitude={lon}&current=temperature_2m,wind_speed_10m,weather_code"
+                        + "&hourly=temperature_2m,relative_humidity_2m,"
                         + "wind_speed_10m,precipitation,precipitation_probability,weather_code"
                         + "&timezone=Asia/Kolkata&forecast_days=" + DAYS + withKey(),
                         place.latitude(), place.longitude(), key)
-                .retrieve().body(Answer.class).hourly();
+                .retrieve().body(Answer.class);
+        Hourly h = answer.hourly();
         List<Hour> hours = IntStream.range(0, h.time().size())
                 .filter(i -> h.temperature_2m().get(i) != null && h.relative_humidity_2m().get(i) != null
                         && h.wind_speed_10m().get(i) != null)
@@ -134,7 +146,14 @@ public class WeatherService {
                         orZero(h.precipitation_probability().get(i)).intValue(),
                         orZero(h.weather_code().get(i)).intValue()))
                 .toList();
-        return new Forecast(place.name(), clock.instant(), hours);
+        return new Forecast(place.name(), clock.instant(), now(answer.current()), hours);
+    }
+
+    private static Now now(Current c) {
+        if (c == null || c.temperature_2m() == null || c.wind_speed_10m() == null) {
+            return null;
+        }
+        return new Now(c.time(), c.temperature_2m(), c.wind_speed_10m(), orZero(c.weather_code()).intValue());
     }
 
     private static Number orZero(Number value) {

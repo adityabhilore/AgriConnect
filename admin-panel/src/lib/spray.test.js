@@ -1,5 +1,5 @@
 import { expect, it } from 'vitest'
-import { amount, dateOfDay, dayNumber, startLabel, stillPlanned, totalFor } from './spray'
+import { amount, dateOfDay, dayNumber, startLabel, stillPlanned, titleOf, totalFor } from './spray'
 
 it('counts the pruning day as day 0', () => {
   expect(dayNumber('2026-09-01', '2026-09-01')).toBe(0)
@@ -8,6 +8,11 @@ it('counts the pruning day as day 0', () => {
   expect(dayNumber('2026-09-01', '2026-08-31')).toBeNull()
   expect(dayNumber(null, '2026-09-26')).toBeNull()
   expect(dateOfDay('2026-09-01', '25')).toBe('2026-09-26')
+})
+
+it('numbers sprays and drip fertilizer apart', () => {
+  const sprays = ['SPRAY', 'DRIP', '', 'DRIP'].map((applicationMethod) => ({ applicationMethod }))
+  expect(sprays.map((_, i) => titleOf(sprays, i))).toEqual(['Spray 1', 'Drip fertilizer 1', 'Spray 2', 'Drip fertilizer 2'])
 })
 
 it('works out the amount for all the water', () => {

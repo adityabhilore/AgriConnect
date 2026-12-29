@@ -34,10 +34,11 @@ export function FeeSum({ area, fee }) {
   )
 }
 
-/** What identifies a plot: variety, number, day 0 and name. Shared by adding and editing. */
+/** What identifies a plot: name, variety, number and day 0. Shared by adding and editing. */
 export function PlotIdentity({ crop, bind, set, autoNumber }) {
   return (
     <>
+      <Input label="Plot name" optional maxLength={100} placeholder="Near the well" hint="The farmer sees this name in the app. Without one, the app shows the crop and its number." {...bind('name')} />
       <ChooseOrType
         key={crop?.id}
         label="Variety"
@@ -62,7 +63,6 @@ export function PlotIdentity({ crop, bind, set, autoNumber }) {
         {...bind('plotNumber')}
       />
       <Input label={startLabel(crop?.name)} optional type="date" hint="This is day 0. Spray days are counted from it." {...bind('cycleStart')} />
-      <Input label="Plot name" optional maxLength={100} placeholder="Near the well" {...bind('name')} />
     </>
   )
 }

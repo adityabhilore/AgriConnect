@@ -57,7 +57,8 @@ class VisitMapper {
         Visit v = s.getVisit();
         Plot p = v.getPlot();
         return new SprayDto(s.getId(), v.getId(), v.getVisitDate(), p == null ? null : p.getId(),
-                p == null ? null : label.get(p.getId()), p == null ? null : p.getVariety(), s.getSprayDate(),
+                p == null ? null : label.get(p.getId()), p == null ? null : p.getVariety(),
+                p == null ? null : p.getName(), s.getSprayDate(),
                 PlotSeason.day(v.getCycleStart(), s.getSprayDate()), s.getWaterLitres(), s.getDoseLitres(),
                 s.getApplicationMethod(), s.getInstructions(), s.getDoneOn(), s.getStoppedByVisitId(),
                 s.getProducts().stream()

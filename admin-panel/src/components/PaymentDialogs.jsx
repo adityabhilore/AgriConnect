@@ -1,5 +1,5 @@
 import { useQuery } from '@tanstack/react-query'
-import { useEffect, useMemo } from 'react'
+import { useCallback } from 'react'
 import { api } from '../lib/api'
 import { day, money } from '../lib/format'
 import { useSaved } from '../lib/queries'
@@ -21,10 +21,17 @@ export function AddPaymentDialog({ farmerId, farmerName, outstanding, onClose })
   )
 }
 
+/** The address of the photo lives as long as the picture on the page */
 function Picture({ blob, alt }) {
-  const address = useMemo(() => URL.createObjectURL(blob), [blob])
-  useEffect(() => () => URL.revokeObjectURL(address), [address])
-  return <img src={address} alt={alt} className="mx-auto max-h-[70dvh] rounded-lg" />
+  const show = useCallback(
+    (picture) => {
+      const address = URL.createObjectURL(blob)
+      picture.src = address
+      return () => URL.revokeObjectURL(address)
+    },
+    [blob],
+  )
+  return <img ref={show} alt={alt} className="mx-auto max-h-[70dvh] rounded-lg" />
 }
 
 export function PaymentPhotoDialog({ farmerId, payment, onClose }) {

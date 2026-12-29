@@ -64,7 +64,7 @@ public final class VisitDtos {
 
     /** @param day days since pruning or planting; empty when they are not counted */
     public record SprayDto(Long id, Long visitId, LocalDate visitDate, Long plotId, String plotLabel, String variety,
-            LocalDate date, Integer day, BigDecimal waterLitres, BigDecimal doseLitres,
+            String plotName, LocalDate date, Integer day, BigDecimal waterLitres, BigDecimal doseLitres,
             ApplicationMethod applicationMethod, String instructions, LocalDate doneOn, Long stoppedByVisitId,
             List<SprayProductDto> products) {
     }

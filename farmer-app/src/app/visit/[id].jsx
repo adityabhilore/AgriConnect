@@ -30,7 +30,7 @@ export default function Visit() {
       back
       photo={v && cropPhoto(v.cropName, v.variety)}
       title={v && w.visitOn(day(v.visitDate, lang))}
-      detail={v && [plotTitle(v, lang), v.plotName, v.day !== null && w.plotDay(v.day)].filter(Boolean).join(', ')}
+      detail={v && [plotTitle(v, lang), v.day !== null && w.plotDay(v.day)].filter(Boolean).join(', ')}
       query={visit}
     >
       <Loaded query={visit}>

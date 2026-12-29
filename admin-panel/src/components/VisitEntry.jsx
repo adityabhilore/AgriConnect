@@ -8,7 +8,7 @@ import { Tag } from './ui'
 /** One visit in a history list. `showFarmer` is for lists that mix farmers. */
 export default function VisitEntry({ visit: v, showFarmer }) {
   const condition = farmConditions[v.farmCondition]
-  const about = [v.plotLabel, v.variety, v.plotName, v.day !== null && `day ${v.day}`, v.cropStage].filter(Boolean).join(', ')
+  const about = [v.plotName, v.plotLabel, v.variety, v.day !== null && `day ${v.day}`, v.cropStage].filter(Boolean).join(', ')
   return (
     <article className="space-y-3 px-4 py-4 sm:px-5">
       <div className="flex items-start justify-between gap-3">

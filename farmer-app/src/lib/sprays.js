@@ -28,5 +28,22 @@ export function nowAndNext(sprays, today) {
 /** Whether this plot has a spray for today that is not marked as given */
 export const dueToday = (sprays, plotId, today) => forPlot(sprays, plotId).some((s) => s.date === today && !s.doneOn)
 
-/** A spray in water can be mixed tank by tank */
-export const canMix = (spray) => spray.waterLitres > 0 && spray.products.length > 0
+/** The two kinds the farmer sees apart: fertilizer through the drip pipes, and everything else */
+export const isDrip = (spray) => spray.applicationMethod === 'DRIP'
+export const ofKind = (sprays, drip) => sprays.filter((s) => isDrip(s) === drip)
+
+/** What is given on one day, in groups: each plot has its spray apart from its drip fertilizer */
+export function groupsOf(sprays) {
+  const groups = new Map()
+  for (const spray of sprays) {
+    const key = `${spray.plotId ?? 'farm'} ${isDrip(spray)}`
+    groups.set(key, [...(groups.get(key) ?? []), spray])
+  }
+  return [...groups.values()]
+}
+
+/** The first one that is still to be given, from today on */
+export const nextToGive = (sprays, today) => sprays.find((s) => s.date >= today && !s.doneOn)
+
+/** A spray in water can be mixed tank by tank. Drip fertilizer goes into the drip tank at once. */
+export const canMix = (spray) => !isDrip(spray) && spray.waterLitres > 0 && spray.products.length > 0
