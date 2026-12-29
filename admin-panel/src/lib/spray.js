@@ -31,6 +31,14 @@ export function amount(value, unit) {
   return `${num(value)} ${units[unit]}`
 }
 
+/** The two kinds of work the farmer sees apart: what goes through the drip pipes, and everything else. */
+export const isDrip = (spray) => spray.applicationMethod === 'DRIP'
+export const kindName = (spray) => (isDrip(spray) ? 'Drip fertilizer' : 'Spray')
+
+/** "Spray 1", "Drip fertilizer 1", "Spray 2": each kind has its own numbers */
+export const titleOf = (sprays, index) =>
+  `${kindName(sprays[index])} ${sprays.slice(0, index + 1).filter((s) => isDrip(s) === isDrip(sprays[index])).length}`
+
 /** What a farmer still has to give from earlier visits, from this visit's day on. */
 export const stillPlanned = (sprays, { plotId, visitId, from }) =>
   sprays.filter(

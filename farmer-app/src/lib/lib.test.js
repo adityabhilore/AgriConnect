@@ -1,12 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import { pickVoice, spraysToShare, spraysToSpeak } from './advice'
 import { cropKind } from './crops'
-import { addDays, cleanMobile, day, daysBetween, firstName, money, number, partOfDay, today, weekday } from './format'
-import { amount, dueToday, forPlot, nowAndNext, sprayDay, typeName } from './sprays'
+import { addDays, cleanMobile, day, daysBetween, indiaTime, money, monthAndDay, number, today, weekday } from './format'
+import { amount, canMix, dueToday, forPlot, groupsOf, nextToGive, nowAndNext, ofKind, sprayDay, typeName } from './sprays'
 import { fills, share, usualTank } from './mix'
 import { season } from './season'
 import { colors, contrast, pales, textOn, tones } from './theme'
-import { bestTime, drying, mainReason, rate, sprayHours } from './weather'
+import { bestTime, drying, mainReason, rate, skySign, sprayHours, weatherNow } from './weather'
 import { words } from './words'
 
 const shape = (value) => {
@@ -42,11 +42,12 @@ describe('format', () => {
     expect(day('2020-01-07', 'en')).toBe('7 Jan 2020')
     expect(day('2020-01-07', 'mr')).toBe('7 जाने 2020')
   })
-  it('greets by the first name', () => {
-    expect(['Aditya Shete', 'aditya', 'Shri. Ramesh Patil', 'श्री रमेश पाटील', 'R. K. Patil', ' Shrikant  Jadhav '].map(firstName)).toEqual(['Aditya', 'aditya', 'Ramesh', 'रमेश', 'R. K. Patil', 'Shrikant'])
-  })
-  it('knows the part of the day in India', () => {
-    expect(['04:00', '11:59', '12:00', '16:59', '17:00', '23:30', '03:59'].map((t) => partOfDay(Date.parse(`2026-12-29T${t}:00+05:30`)))).toEqual([0, 0, 1, 1, 2, 2, 2])
+  it('tells the time in India in each language', () => {
+    expect(indiaTime(Date.parse('2026-12-29T09:15:00Z'))).toBe('2026-12-29T14:45')
+    expect([0, 9, 12, 14, 19].map((h) => words.en.time(h, '45'))).toEqual(['12:45 am', '9:45 am', '12:45 pm', '2:45 pm', '7:45 pm'])
+    expect(['en', 'mr', 'hi'].map((lang) => monthAndDay('2026-12-29', lang))).toEqual(['Dec 29', '29 डिसें', '29 दिस'])
+    expect(words.mr.time(14, '45')).toBe('दुपारी 2:45')
+    expect(words.hi.time(22, '05')).toBe('रात 10:05')
   })
   it('cleans mobile numbers', () => expect(cleanMobile('+91 98765 43210')).toBe('9876543210'))
 })
@@ -208,4 +209,39 @@ describe('weather', () => {
     expect(mainReason(day)).toBe('wind')
     expect(sprayHours([at(6)], '2026-12-30')).toEqual([])
   })
+})
+
+describe('spray and drip fertilizer', () => {
+  const all = [
+    { id: 1, plotId: 7, date: '2026-12-29', applicationMethod: 'SPRAY', waterLitres: 200, products: [1], doneOn: '2026-12-29' },
+    { id: 2, plotId: 7, date: '2026-12-29', applicationMethod: 'DRIP', waterLitres: 200, products: [1] },
+    { id: 3, plotId: 8, date: '2026-12-29', applicationMethod: null, products: [1] },
+    { id: 4, plotId: 7, date: '2026-12-31', applicationMethod: 'SPRAY', products: [1] },
+  ]
+  const ids = (list) => list.map((s) => s.id)
+  it('keeps the two kinds apart', () => {
+    expect(ids(ofKind(all, true))).toEqual([2])
+    expect(ids(ofKind(all, false))).toEqual([1, 3, 4])
+    expect(groupsOf(all.slice(0, 3)).map(ids)).toEqual([[1], [2], [3]])
+  })
+  it('mixes a spray but not drip fertilizer', () => expect(all.map(canMix)).toEqual([true, false, false, false]))
+  it('finds what is still to be given', () => {
+    expect(nextToGive(ofKind(forPlot(all, 7), false), '2026-12-29').id).toBe(4)
+    expect(nextToGive(ofKind(forPlot(all, 8), true), '2026-12-29')).toBeUndefined()
+  })
+})
+
+describe('the weather now', () => {
+  const hours = [
+    { time: '2026-12-29T14:00', temperature: 28, wind: 6, sky: 1 },
+    { time: '2026-12-29T15:00', temperature: 30, wind: 10, sky: 61 },
+  ]
+  const now = { time: '2026-12-29T14:30', temperature: 29.6, wind: 9, sky: 2 }
+  it('shows what was measured in the last hour', () => expect(weatherNow({ now, hours }, '2026-12-29T14:45')).toBe(now))
+  it('works it out when there is no fresh measurement', () => {
+    expect(weatherNow({ hours }, '2026-12-29T14:45')).toMatchObject({ temperature: 29.5, wind: 9, sky: 1 })
+    expect(weatherNow({ now: { ...now, time: '2026-12-29T09:00' }, hours }, '2026-12-29T14:30').temperature).toBe(29)
+  })
+  it('says nothing rather than something wrong', () => expect(weatherNow({ hours }, '2026-12-29T16:10')).toBeNull())
+  it('knows the sky by day and by night', () => expect([skySign(0, 12), skySign(1, 22), skySign(2, 12), skySign(45, 7), skySign(63, 12), skySign(95, 12)]).toEqual(['sun', 'moon', 'cloudSun', 'fog', 'rain', 'storm']))
 })

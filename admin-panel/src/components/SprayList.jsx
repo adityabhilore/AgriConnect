@@ -1,6 +1,6 @@
 import { today, day, num } from '../lib/format'
 import { applicationMethods, typeLabel } from '../lib/labels'
-import { amount } from '../lib/spray'
+import { amount, isDrip, kindName } from '../lib/spray'
 import { Tag } from './ui'
 
 export const sprayDay = (spray) => (spray.day === null ? day(spray.date) : `Day ${spray.day}`)
@@ -21,6 +21,7 @@ export default function SprayList({ sprays }) {
           <p className="flex flex-wrap items-center gap-x-2.5 gap-y-1">
             <span className="text-lg font-semibold">{sprayDay(s)}</span>
             {s.day !== null && <span className="text-soft">{day(s.date)}</span>}
+            <Tag tone={isDrip(s) ? 'leaf' : 'plain'}>{kindName(s)}</Tag>
             <State spray={s} />
           </p>
           <ul>
@@ -41,11 +42,15 @@ export default function SprayList({ sprays }) {
             ))}
           </ul>
           <p>
-            {[s.applicationMethod && applicationMethods[s.applicationMethod], s.waterLitres !== null && `${num(s.waterLitres)} litres of water`]
+            {[s.applicationMethod && !['SPRAY', 'DRIP'].includes(s.applicationMethod) && applicationMethods[s.applicationMethod], s.waterLitres !== null && `${num(s.waterLitres)} litres of water`]
               .filter(Boolean)
               .join(', ')}
           </p>
-          {s.instructions && <p className="whitespace-pre-line">{s.instructions}</p>}
+          {s.instructions && (
+            <p className="whitespace-pre-line">
+              <span className="font-semibold">Note:</span> {s.instructions}
+            </p>
+          )}
         </li>
       ))}
     </ul>

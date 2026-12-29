@@ -55,3 +55,30 @@ export function mainReason(day) {
   for (const { why } of day) if (why) count[why] = (count[why] ?? 0) + 1
   return Object.keys(count).sort((a, b) => count[b] - count[a])[0]
 }
+
+const minutes = (time) => Date.parse(`${time}:00Z`) / 60_000
+
+/**
+ * The weather at this moment: what was measured in the last hour, else worked out from the forecast of the hours
+ * before and after. Null when there is neither, because a wrong temperature is worse than none.
+ */
+export function weatherNow(forecast, clock) {
+  const { now, hours } = forecast
+  if (now && Math.abs(minutes(clock) - minutes(now.time)) <= 60) return now
+  const next = hours.findIndex((h) => h.time > clock)
+  if (next < 1) return null
+  const [before, after] = [hours[next - 1], hours[next]]
+  const part = (minutes(clock) - minutes(before.time)) / (minutes(after.time) - minutes(before.time))
+  const between = (key) => before[key] + (after[key] - before[key]) * part
+  return { time: clock, temperature: between('temperature'), wind: between('wind'), sky: before.sky }
+}
+
+/** The sign for a weather code of the WMO */
+export function skySign(code, hour) {
+  const night = hour < 6 || hour >= 19
+  if (code <= 1) return night ? 'moon' : 'sun'
+  if (code === 2) return night ? 'cloudMoon' : 'cloudSun'
+  if (code === 3) return 'cloud'
+  if (code <= 48) return 'fog'
+  return code >= 95 ? 'storm' : 'rain'
+}

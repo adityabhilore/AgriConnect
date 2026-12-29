@@ -70,7 +70,7 @@ function Plots({ farmer, open }) {
             <li key={p.id} className="px-4 py-3 sm:px-5">
               <div className="flex items-baseline justify-between gap-4">
                 <p>
-                  <span className="text-lg font-semibold">{p.label}</span> {[p.variety, acres(p.areaAcres)].filter(Boolean).join(', ')}
+                  <span className="text-lg font-semibold">{p.name || p.label}</span> {[p.name && p.label, p.variety, acres(p.areaAcres)].filter(Boolean).join(', ')}
                 </p>
                 <p className="font-semibold">{money(p.totalFee)}</p>
               </div>
@@ -81,7 +81,6 @@ function Plots({ farmer, open }) {
                 </p>
               )}
               <p className="text-soft">
-                {p.name && `${p.name}. `}
                 {money(p.feePerAcre)} per acre, {day(p.feeStartDate)} to {day(p.feeEndDate)}
               </p>
               {ended && <Tag tone="turmeric">Fee year has ended</Tag>}

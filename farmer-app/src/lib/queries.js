@@ -20,5 +20,5 @@ export const useVisits = () =>
 
 export const allVisits = (data) => data.pages.flatMap((page) => page.items)
 
-/** Asked once; a server without the weather only means the page does not show it */
-export const useWeather = () => useQuery({ queryKey: ['weather'], queryFn: () => api.get('/me/weather'), staleTime: 30 * 60_000, retry: false })
+/** Asked again every ten minutes, so the temperature stays right. Without an answer the app only leaves the weather out. */
+export const useWeather = () => useQuery({ queryKey: ['weather'], queryFn: () => api.get('/me/weather'), staleTime: 10 * 60_000, refetchInterval: 10 * 60_000, retry: false })

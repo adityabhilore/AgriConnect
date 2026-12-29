@@ -1,16 +1,15 @@
 import { useRouter } from 'expo-router'
 import { CalendarDays, ChevronRight, KeyRound, LogOut, Star } from 'lucide-react-native'
 import { Image, View } from 'react-native'
+import FarmScene from '../../components/FarmScene'
 import LanguagePicker from '../../components/LanguagePicker'
-import { plotDay } from '../../components/Plots'
+import { plotDay, plotFacts, plotName } from '../../components/Plots'
 import { Card, Dot, Item, List, Loaded, Page, Part, Row, Shade, T } from '../../components/ui'
 import { useAuth } from '../../lib/auth'
-import { cropKind } from '../../lib/crops'
 import { day, daysBetween, number, today } from '../../lib/format'
 import { useLang } from '../../lib/lang'
-import { cropPhoto, tractor } from '../../lib/photos'
+import { cropPhoto } from '../../lib/photos'
 import { useProfile } from '../../lib/queries'
-import { season } from '../../lib/season'
 import { colors } from '../../lib/theme'
 
 /** A plot on a photo of its crop. Two next to each other; a single one gets the full width. */
@@ -18,12 +17,11 @@ function Plot({ plot, wide }) {
   const { w } = useLang()
   const router = useRouter()
   const count = plotDay(plot)
-  const known = season(cropKind(plot.cropName, plot.variety), plot.cycleStart, count)
-  const facts = [[plot.variety, plot.name].filter(Boolean).join(', '), [w.acres(plot.areaAcres, number(plot.areaAcres)), count >= 0 && w.plotDay(count)].filter(Boolean).join(', ')].filter(Boolean)
+  const facts = [plotFacts(plot, w), count >= 0 && w.plotDay(count)].filter(Boolean)
   return (
     <Card
-      onPress={known ? () => router.push(`/season/${plot.id}`) : undefined}
-      accessibilityLabel={[plot.label, ...facts].join(', ')}
+      onPress={() => router.push(`/plot/${plot.id}`)}
+      accessibilityLabel={[plotName(plot), ...facts].join(', ')}
       style={{ flexGrow: 1, flexBasis: wide ? '100%' : '45%', height: wide ? 190 : 210, padding: 0, overflow: 'hidden', justifyContent: 'flex-end' }}
     >
       <Image source={cropPhoto(plot.cropName, plot.variety)} style={{ position: 'absolute', width: '100%', height: '100%' }} resizeMode="cover" aria-hidden />
@@ -31,7 +29,7 @@ function Plot({ plot, wide }) {
       <Row style={{ padding: 16, paddingBottom: 12, gap: 4 }}>
         <View style={{ flex: 1 }}>
           <T size={23} weight="bold" color={colors.white} style={{ lineHeight: 30 }}>
-            {plot.label}
+            {plotName(plot)}
           </T>
           {facts.map((fact) => (
             <T key={fact} size={16} color={colors.white} style={{ lineHeight: 22 }}>
@@ -39,7 +37,7 @@ function Plot({ plot, wide }) {
             </T>
           ))}
         </View>
-        {known && <ChevronRight size={26} color={colors.lime} strokeWidth={2.6} />}
+        <ChevronRight size={26} color={colors.lime} strokeWidth={2.6} />
       </Row>
     </Card>
   )
@@ -91,9 +89,8 @@ export default function MyFarm() {
   const router = useRouter()
   const profile = useProfile()
   const f = profile.data
-  const grapes = !f?.plots.length || f.plots.some((p) => cropKind(p.cropName, p.variety).endsWith('grape'))
   return (
-    <Page tab photo={grapes ? tractor : cropPhoto(f.plots[0].cropName, f.plots[0].variety)} sceneHeight={360} title={w.tabFarm} detail={f && [f.villageName, f.taluka, f.district].filter(Boolean).join(', ')} query={profile}>
+    <Page tab scene={<FarmScene height={360} />} sceneHeight={360} shade={0.25} title={w.tabFarm} detail={f && [f.villageName, f.taluka, f.district].filter(Boolean).join(', ')} query={profile}>
       <Loaded query={profile}>{(farmer) => <Land farmer={farmer} />}</Loaded>
       <Part title={w.language}>
         <LanguagePicker />
@@ -103,9 +100,6 @@ export default function MyFarm() {
         <Item icon={KeyRound} title={w.changePassword} onPress={() => router.push('/change-password')} />
         <Item icon={LogOut} color={colors.redPale} title={w.logout} onPress={logout} />
       </List>
-      <T size={14} color={colors.soft} center>
-        Photo: Paige Thompson, Pexels
-      </T>
     </Page>
   )
 }

@@ -1,7 +1,7 @@
 import { useLocalSearchParams } from 'expo-router'
 import { Check } from 'lucide-react-native'
 import { Image, View } from 'react-native'
-import { plotDay } from '../../components/Plots'
+import { plotDay, plotName } from '../../components/Plots'
 import { Card, Loaded, Page, Row, T } from '../../components/ui'
 import { cropKind } from '../../lib/crops'
 import { useLang } from '../../lib/lang'
@@ -20,7 +20,7 @@ export default function Season() {
   const day = plotDay(plot)
   const course = plot && season(kind, plot.cycleStart, day)
   return (
-    <Page back title={w.wholeSeason} detail={plot && [plot.label, plot.variety, day >= 0 && w.plotDay(day)].filter(Boolean).join(', ')}>
+    <Page back title={w.wholeSeason} detail={plot && [plotName(plot), plot.variety, day >= 0 && w.plotDay(day)].filter(Boolean).join(', ')}>
       <Loaded query={profile}>
         {() =>
           course ? (

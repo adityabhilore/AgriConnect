@@ -39,8 +39,8 @@ export function spraysToShare(sprays, title, lang) {
   ].join('\n')
 }
 
-/** "Grapes 1, Sonaka" */
-export const plotTitle = (from, lang) => [from.plotLabel ?? words[lang].wholeFarm, from.variety].filter(Boolean).join(', ')
+/** "Grapes 1, Sonaka". A name that the consultant gave to the plot stands for the crop and its number. */
+export const plotTitle = (from, lang) => [from.plotName || from.plotLabel || words[lang].wholeFarm, from.variety].filter(Boolean).join(', ')
 
 export const visitTitle = (visit, lang) => [plotTitle(visit, lang), words[lang].visitOn(day(visit.visitDate, lang))].join(', ')
 

@@ -5,7 +5,7 @@ import { Pressable, View } from 'react-native'
 import { api } from '../lib/api'
 import { day, number, today } from '../lib/format'
 import { errorText, useLang } from '../lib/lang'
-import { amount, canMix, sprayDay, typeName } from '../lib/sprays'
+import { amount, canMix, isDrip, sprayDay, typeName } from '../lib/sprays'
 import { colors, mixColor, pales, textOn, tones } from '../lib/theme'
 import { useSpeaker } from '../lib/useSpeaker'
 import { Pop, Tap } from './motion'
@@ -33,7 +33,7 @@ export function DoneMark({ spray, quiet }) {
             </View>
           </Pop>
           <T size={20} weight="bold" color={colors.leaf} style={{ flex: 1 }}>
-            {w.done}
+            {isDrip(spray) ? w.doneDrip : w.done}
           </T>
           <Pressable accessibilityRole="button" disabled={mark.isPending} onPress={() => mark.mutate(false)} style={{ minHeight: 48, justifyContent: 'center' }}>
             <T color={colors.leaf} style={{ textDecorationLine: 'underline' }}>
@@ -43,7 +43,7 @@ export function DoneMark({ spray, quiet }) {
         </Row>
       ) : (
         <Button quiet={quiet} busy={mark.isPending} onPress={() => mark.mutate(true)}>
-          {w.markDone}
+          {isDrip(spray) ? w.markDrip : w.markDone}
         </Button>
       )}
       {mark.isError && <Note>{errorText(mark.error, w)}</Note>}
@@ -106,7 +106,7 @@ export function Products({ spray, item }) {
           </T>
         </Row>
       ))}
-      {spray.instructions && <Note tone="care">{spray.instructions}</Note>}
+      {spray.instructions && <Note tone="care">{`${w.note}: ${spray.instructions}`}</Note>}
     </View>
   )
 }
@@ -124,16 +124,19 @@ const Perforation = () => (
   </View>
 )
 
-/** A spray as a ticket: its date on the coloured stub, and what is given on it. `behind` is the colour the ticket lies on. */
-export function Ticket({ spray, behind = colors.page, onPress }) {
+/** A spray as a ticket: its date on the coloured stub, and what is given on it. `behind` is the colour the ticket lies on.
+ * `sorted` is for lists of one kind, which need no "Drip fertilizer" on every ticket. */
+export function Ticket({ spray, behind = colors.page, sorted, onPress }) {
   const { w, lang } = useLang()
+  const drip = isDrip(spray)
   const state = spray.doneOn ? 'given' : spray.date === today() ? 'today' : spray.date > today() ? 'coming' : 'missed'
-  const text = state === 'missed' ? tones.bad : textOn(stubs[state])
+  const stub = drip && state === 'coming' ? colors.drip : stubs[state]
+  const text = state === 'missed' ? tones.bad : textOn(stub)
   const [date, month] = day(spray.date, lang).split(' ')
-  const detail = state === 'missed' ? w.notMarked : inShort(spray, w)
+  const detail = [drip && !sorted && w.drip, state === 'missed' ? w.dayStates.missed : inShort(spray, w)].filter(Boolean).join(', ')
   return (
     <Tap accessibilityLabel={`${sprayDay(spray, lang)}, ${detail}`} onPress={onPress} style={{ flexDirection: 'row', minHeight: 86, borderRadius: 18, overflow: 'hidden', backgroundColor: behind === colors.white ? colors.page : colors.white }}>
-      <View style={{ width: 78, alignItems: 'center', justifyContent: 'center', backgroundColor: stubs[state] }}>
+      <View style={{ width: 78, alignItems: 'center', justifyContent: 'center', backgroundColor: stub }}>
         <T size={30} weight="big" color={text} style={{ lineHeight: 36 }}>
           {date}
         </T>

@@ -90,6 +90,24 @@ class SprayPlanTest extends ApiTestBase {
     }
 
     @Test
+    void farmerSeesThePlotsOwnNameAndItsDripFertilizerWithTheNote() {
+        String mobile = newMobile();
+        Response farmer = ok(post("/api/farmers", consultant, farmerJson("Aditya", mobile, village,
+                """
+                {"cropId":%d,"areaAcres":1,"name":"Near the well"}""".formatted(grapes))));
+        String drip = sprayJson(TODAY.plusDays(2),
+                "\"applicationMethod\":\"DRIP\",\"instructions\":\"Give with the evening water\",", dose(product, 5, "KG"));
+        ok(post("/api/visits", consultant, visit(farmer.id(), farmer.<Integer>get("$.plots[0].id"), TODAY, TODAY, "",
+                spray(TODAY), drip)));
+
+        Response list = ok(get("/api/me/sprays", loginToken(mobile, PASSWORD)));
+        assertThat(list.<List<String>>get("$[*].plotName")).containsExactly("Near the well", "Near the well");
+        assertThat(list.<String>get("$[1].applicationMethod")).isEqualTo("DRIP");
+        assertThat(list.<String>get("$[1].instructions")).isEqualTo("Give with the evening water");
+        assertThat(list.number("$[1].products[0].total")).isEqualTo(5);
+    }
+
+    @Test
     void nextVisitCanCallOffEarlierSprays() {
         LocalDate cut = TODAY.minusDays(40);
         String mobile = newMobile();

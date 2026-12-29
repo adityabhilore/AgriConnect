@@ -1,6 +1,6 @@
 /**
  * One green family, from the dark of a vine leaf to the lime of a green grape. Lime is for the one thing to do next.
- * Amber means today or careful, red means missed or wrong, and nothing else has a colour of its own.
+ * Amber means today or careful, red means missed or wrong, blue is for drip fertilizer, and nothing else has a colour of its own.
  */
 export const colors = {
   white: '#ffffff',
@@ -19,6 +19,8 @@ export const colors = {
   red: '#a8231b',
   redPale: '#fbe3df',
   water: '#7cc4ea',
+  drip: '#1b6290',
+  dripPale: '#dcedf7',
 }
 
 /** Text of messages and short labels, and what is behind them. Colour never says it alone. */
