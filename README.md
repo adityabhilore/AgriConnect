@@ -54,7 +54,7 @@ Keep the backend running, then from the `farmer-app` folder:
 1. `npm install --legacy-peer-deps` (first time only)
 2. `npm run web` to see it in the browser at http://localhost:8081, or `npm start` to open it on a phone
 
-A farmer logs in with the mobile number and first password the consultant entered in the panel, then chooses their own password.
+A farmer logs in with the mobile number and first password the consultant entered in the panel, then chooses their own password. A farmer stays logged in for 90 days, the consultant in the panel for 7 (`JWT_FARMER_TTL` and `JWT_TTL` in `backend/.env`, for example `60d`). A new password from the consultant, or making the farmer inactive, ends the login at once.
 
 On a phone:
 
