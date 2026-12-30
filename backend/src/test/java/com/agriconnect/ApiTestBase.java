@@ -63,9 +63,8 @@ abstract class ApiTestBase {
         registry.add("app.jwt.secret", () -> "test-secret-test-secret-test-secret-1234");
         registry.add("app.jwt.ttl", () -> "7d");
         registry.add("app.jwt.farmer-ttl", () -> "90d");
-        registry.add("app.weather.places-url", () -> WeatherTest.STUB + "/places");
-        registry.add("app.weather.forecast-url", () -> WeatherTest.STUB + "/forecast");
-        registry.add("app.weather.key", () -> "");
+        registry.add("app.weather.url", () -> WeatherTest.STUB);
+        registry.add("app.weather.key", () -> "test-key");
         registry.add("app.consultant.name", () -> "");
         registry.add("app.consultant.mobile", () -> "");
         registry.add("app.consultant.password", () -> "");

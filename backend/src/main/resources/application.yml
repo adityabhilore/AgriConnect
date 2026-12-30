@@ -32,9 +32,7 @@ app:
     name: ${CONSULTANT_NAME:}
     mobile: ${CONSULTANT_MOBILE:}
     password: ${CONSULTANT_PASSWORD:}
-  # Hourly weather for the farmer app. The free service is for trying out; a business needs its paid plan:
-  # set the three values from https://open-meteo.com/en/pricing
+  # Hourly weather for the farmer app, from WeatherAPI.com. Its free plan allows business use, but needs a key
   weather:
-    places-url: ${WEATHER_PLACES_URL:https://geocoding-api.open-meteo.com/v1/search}
-    forecast-url: ${WEATHER_FORECAST_URL:https://api.open-meteo.com/v1/forecast}
+    url: ${WEATHER_URL:https://api.weatherapi.com/v1}
     key: ${WEATHER_KEY:}

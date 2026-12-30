@@ -2,6 +2,7 @@ import { useInfiniteQuery, useQuery, useQueryClient } from '@tanstack/react-quer
 import { useMemo } from 'react'
 import { api } from './api'
 import { useMarks, withMarks } from './useMarks'
+import { usePlace } from './usePlace'
 
 export const useProfile = () => useQuery({ queryKey: ['profile'], queryFn: () => api.get('/me/profile') })
 const account = { queryKey: ['account'], queryFn: () => api.get('/me/account') }
@@ -57,9 +58,27 @@ const OLD = 12 * 60 * 60_000
  * Asked again every ten minutes, so the temperature stays right. Without an answer the app only leaves the weather out.
  * A forecast from the morning still helps in the field without internet, an older one could be wrong and is not shown.
  */
-export function useWeather() {
-  const weather = useQuery({ queryKey: ['weather'], queryFn: () => api.get('/me/weather'), staleTime: 10 * 60_000, refetchInterval: 10 * 60_000, retry: false })
-  const { data, isError, dataUpdatedAt, refetch } = weather
-  const old = data !== undefined && Date.now() - dataUpdatedAt > OLD
-  return { data: old ? undefined : data, isError: isError && (old || data === undefined), refetch }
+const forecast = (place) => ({
+  queryKey: place ? ['weather', place.lat, place.lon] : ['weather'],
+  queryFn: () => api.get(place ? `/me/weather?lat=${place.lat}&lon=${place.lon}` : '/me/weather'),
+  staleTime: 10 * 60_000,
+  refetchInterval: 10 * 60_000,
+  retry: false,
+})
+const usable = ({ data, isError, error, dataUpdatedAt, refetch }) => {
+  const old = data !== undefined && (!data.days || Date.now() - dataUpdatedAt > OLD)
+  return { data: old ? undefined : data, isError: isError && (old || data === undefined), error, refetch }
+}
+
+/** The weather at the farmer's village. The best time to spray always comes from this one, because that is where the plots are. */
+export const useWeather = () => usable(useQuery(forecast()))
+
+/** The weather where the phone is, when the farmer allows that. Without it, and until it is there, the weather at the village. */
+export function useWeatherHere() {
+  const village = useWeather()
+  const place = usePlace()
+  const known = place.data?.lat !== undefined ? place.data : undefined
+  const here = usable(useQuery({ ...forecast(known ?? { lat: 0, lon: 0 }), enabled: Boolean(known) }))
+  const refetch = () => Promise.all([place.refetch(), village.refetch(), known && here.refetch()])
+  return { ...(known && here.data ? here : village), refetch }
 }

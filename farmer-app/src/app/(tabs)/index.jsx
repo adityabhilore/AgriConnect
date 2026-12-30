@@ -1,18 +1,19 @@
 import { useRouter } from 'expo-router'
 import { ArrowRight, Check, ChevronRight, Droplet, MapPin, Phone, SprayCan, StickyNote, Waves } from 'lucide-react-native'
 import { useWindowDimensions, View } from 'react-native'
+import BestTime from '../../components/BestTime'
 import Doctor from '../../components/Doctor'
 import Farm from '../../components/Farm'
-import { DayBar, Fields, Sign } from '../../components/Geometry'
+import { Fields } from '../../components/Geometry'
 import Greeting from '../../components/Greeting'
 import { Pop, Rise, Tap } from '../../components/motion'
 import { PlotCard } from '../../components/Plots'
 import { Card, Heading, Loaded, Page, Row, T } from '../../components/ui'
 import { plotTitle } from '../../lib/advice'
-import { day, daysBetween, number, today } from '../../lib/format'
+import { daysBetween, number, today } from '../../lib/format'
 import { useDoctor } from '../../lib/doctor'
 import { useLang } from '../../lib/lang'
-import { useProfile, useSprays, useWeather } from '../../lib/queries'
+import { useProfile, useSprays, useWeatherHere } from '../../lib/queries'
 import { amount, forPlot, groupsOf, isDrip, nextToGive, ofKind, sprayDay } from '../../lib/sprays'
 import { colors } from '../../lib/theme'
 import { useMark } from '../../lib/useMarks'
@@ -138,34 +139,6 @@ function Free({ next }) {
   )
 }
 
-/** When to spray, on the day of the next spray: first what to do, then the hours of the day */
-function Time({ date, time }) {
-  const { w, lang } = useLang()
-  const router = useRouter()
-  return (
-    <Card accessibilityLabel={`${w.sprayHours}: ${[time.title, time.detail].filter(Boolean).join(', ')}`} onPress={() => router.push(`/time/${date}`)} style={{ padding: 16, gap: 12 }}>
-      <Row>
-        <Sign level={time.level} />
-        <View style={{ flex: 1 }}>
-          <T size={16} color={colors.soft} style={{ lineHeight: 22 }}>
-            {date === today() ? w.sprayHours : `${w.sprayHours}, ${day(date, lang)}`}
-          </T>
-          <T size={22} weight="bold" style={{ lineHeight: 29 }}>
-            {time.title}
-          </T>
-          {time.detail && (
-            <T size={18} color={colors.soft} style={{ lineHeight: 25 }}>
-              {time.detail}
-            </T>
-          )}
-        </View>
-        <ChevronRight size={24} color={colors.vine} strokeWidth={2.2} />
-      </Row>
-      <DayBar hours={time.hours} now={time.now} />
-    </Card>
-  )
-}
-
 /** Who the farmer is, and the farm in three numbers. The full list is in My farm. */
 function Farmer({ farmer: f }) {
   const { w } = useLang()
@@ -244,7 +217,7 @@ function Cards({ farmer, sprays }) {
       )}
       {time && (
         <Rise after={1}>
-          <Time date={date} time={time} />
+          <BestTime date={date} time={time} />
         </Rise>
       )}
       <Rise after={2} style={{ gap: 12 }}>
@@ -280,7 +253,7 @@ export default function Home() {
   const { height: phone } = useWindowDimensions()
   const profile = useProfile()
   const sprays = useSprays()
-  const weather = useWeather()
+  const weather = useWeatherHere()
   const doctor = useDoctor()
   const height = Math.round(Math.min(480, Math.max(370, phone * 0.49)))
   return (

@@ -82,7 +82,20 @@ export function weatherNow(forecast, clock) {
   const [before, after] = [hours[next - 1], hours[next]]
   const part = (minutes(clock) - minutes(before.time)) / (minutes(after.time) - minutes(before.time))
   const between = (key) => before[key] + (after[key] - before[key]) * part
-  return { time: clock, temperature: between('temperature'), wind: between('wind'), sky: before.sky }
+  const { gust, direction, rain, sky } = before
+  return { time: clock, temperature: between('temperature'), humidity: between('humidity'), wind: between('wind'), gust, direction, rain, sky }
+}
+
+/** One of eight directions for degrees: 0 is north, 1 north-east, 2 east ... 7 north-west */
+export const compass = (degrees) => Math.round((((degrees % 360) + 360) % 360) / 45) % 8
+
+/** Every hour of a day from `from` on, by night too: the hours with { at } */
+export const hoursOf = (hours, date, from = 0) => hours.filter((h) => h.time.startsWith(date)).map((h) => ({ ...h, at: Number(h.time.slice(11, 13)) })).filter((h) => h.at >= from)
+
+/** The strongest gust of these hours, or undefined when none is known */
+export const strongestGust = (hours) => {
+  const gusts = hours.map((h) => h.gust).filter((gust) => gust != null)
+  return gusts.length ? Math.max(...gusts) : undefined
 }
 
 /** The sign for a weather code of the WMO */

@@ -17,6 +17,7 @@
       "expo-router",
       "expo-secure-store",
       "expo-localization",
+      ["expo-location", { "locationWhenInUsePermission": "AgriConnect shows the weather where you are.", "locationAlwaysPermission": false, "locationAlwaysAndWhenInUsePermission": false, "motionUsagePermission": false, "locationFullAccuracyPermission": false }],
       ["expo-notifications", { "icon": "./assets/icon-notification.png", "color": "#124a30", "enableRemoteNotifications": false }],
       ["expo-splash-screen", { "image": "./assets/icon-foreground.png", "imageWidth": 180, "backgroundColor": "#124a30" }]
     ]
