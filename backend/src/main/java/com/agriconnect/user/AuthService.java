@@ -31,10 +31,9 @@ public class AuthService {
 
     public Session login(String mobile, String password, String clientIp) {
         String key = mobile + "|" + clientIp;
-        throttle.check(key);
+        throttle.attempt(key);
         AppUser user = users.findByMobile(mobile).orElse(null);
         if (!passwords.matches(user, password) || !user.isActive()) {
-            throttle.failed(key);
             throw new ApiException(HttpStatus.UNAUTHORIZED, "Wrong mobile number or password");
         }
         throttle.succeeded(key);

@@ -77,15 +77,20 @@ public class VisitService {
     public VisitDto create(Long consultantId, VisitRequest request) {
         Visit visit = new Visit();
         visit.setFarmer(lockFarmer(consultantId, request.farmerId()));
+        if (visits.justSaved(request.farmerId(), request.plotId(), request.visitDate(), request.farmCondition().name(),
+                Text.clean(request.cropStage()), Text.cleanNote(request.problems()),
+                Text.cleanNote(request.observations()), request.sprays().size())) {
+            throw ApiException.conflict("This visit was already saved a moment ago. Open it in the list to change it.");
+        }
         return save(consultantId, visit, request);
     }
 
     public VisitDto update(Long consultantId, Long visitId, VisitRequest request) {
-        Visit visit = find(consultantId, visitId);
-        if (!visit.getFarmer().getId().equals(request.farmerId())) {
+        Farmer farmer = lockFarmerOf(consultantId, visitId);
+        if (!farmer.getId().equals(request.farmerId())) {
             throw ApiException.badRequest("A visit cannot be moved to another farmer");
         }
-        lockFarmer(consultantId, request.farmerId());
+        Visit visit = find(consultantId, visitId);
         return save(consultantId, visit, request);
     }
 
@@ -101,9 +106,8 @@ public class VisitService {
 
     /** For a visit saved by mistake. */
     public void delete(Long consultantId, Long visitId) {
-        Visit visit = find(consultantId, visitId);
-        Farmer farmer = lockFarmer(consultantId, visit.getFarmer().getId());
-        visits.delete(visit);
+        Farmer farmer = lockFarmerOf(consultantId, visitId);
+        visits.delete(find(consultantId, visitId));
         reschedule(farmer);
     }
 
@@ -246,6 +250,12 @@ public class VisitService {
     private Visit find(Long consultantId, Long visitId) {
         return visits.findByIdAndFarmerConsultantId(visitId, consultantId)
                 .orElseThrow(() -> ApiException.notFound("Visit"));
+    }
+
+    /** Waits for others who are changing this farmer's visits. The visit is read after that, so it is up to date. */
+    private Farmer lockFarmerOf(Long consultantId, Long visitId) {
+        return lockFarmer(consultantId, visits.farmerOf(visitId, consultantId)
+                .orElseThrow(() -> ApiException.notFound("Visit")));
     }
 
     private Farmer lockFarmer(Long consultantId, Long farmerId) {

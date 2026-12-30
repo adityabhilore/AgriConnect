@@ -41,8 +41,8 @@ class ConsultancyFlowTest extends ApiTestBase {
     void installmentsReduceTheOutstandingAmount() {
         long id = newFarmer("Suresh", plot(grapes, 2)).id();
         String payments = "/api/farmers/" + id + "/payments";
-        ok(post(payments, consultant, paymentJson(5000)));
-        ok(post(payments, consultant, paymentJson(5000)));
+        ok(post(payments, consultant, paymentJson(6000)));
+        ok(post(payments, consultant, paymentJson(4000)));
         Response account = ok(post(payments, consultant, paymentJson(3000)));
 
         assertThat(account.number("$.balance.paid")).isEqualTo(13000);

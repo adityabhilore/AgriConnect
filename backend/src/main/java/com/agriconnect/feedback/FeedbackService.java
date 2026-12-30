@@ -2,9 +2,12 @@ package com.agriconnect.feedback;
 
 import java.math.BigDecimal;
 import java.time.Clock;
+import java.time.Duration;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.List;
+import java.util.Objects;
+import java.util.Optional;
 
 import org.springframework.data.domain.PageRequest;
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -14,6 +17,7 @@ import org.springframework.transaction.annotation.Transactional;
 import com.agriconnect.common.ApiException;
 import com.agriconnect.common.PageResponse;
 import com.agriconnect.common.Text;
+import com.agriconnect.farmer.Farmer;
 import com.agriconnect.farmer.FarmerRepository;
 import com.agriconnect.visit.VisitRepository;
 
@@ -83,8 +87,19 @@ public class FeedbackService {
     }
 
     public FeedbackDto create(Long userId, FeedbackRequest request) {
+        Farmer farmer = farmers.findByUserId(userId).orElseThrow(() -> ApiException.notFound("Farmer"));
+        farmers.lock(farmer.getId(), farmer.getConsultantId()); // fast taps wait for each other
+        // The same opinion sent again, by fast taps or because the answer got lost on a bad connection: one is enough
+        Optional<Feedback> before = feedback.findFirstByFarmerUserIdAndCreatedAtAfterOrderByIdDesc(userId,
+                clock.instant().minus(Duration.ofMinutes(10)));
+        if (before.isPresent() && before.get().getRating() == request.rating()
+                && Objects.equals(before.get().getComment(), Text.cleanNote(request.comment()))
+                && Objects.equals(before.get().getVisit() == null ? null : before.get().getVisit().getId(),
+                        request.visitId())) {
+            return FeedbackDto.of(before.get());
+        }
         Feedback entry = new Feedback();
-        entry.setFarmer(farmers.findByUserId(userId).orElseThrow(() -> ApiException.notFound("Farmer")));
+        entry.setFarmer(farmer);
         if (request.visitId() != null) {
             entry.setVisit(visits.findByIdAndFarmerUserId(request.visitId(), userId)
                     .orElseThrow(() -> ApiException.notFound("Visit")));

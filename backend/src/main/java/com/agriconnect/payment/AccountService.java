@@ -86,6 +86,11 @@ public class AccountService {
         if (request.paidOn().isAfter(LocalDate.now(clock))) {
             throw ApiException.badRequest("Payment date cannot be in the future");
         }
+        if (payments.justSaved(farmerId, request.amount(), request.paidOn(), request.method().name(),
+                Text.clean(request.reference()), Text.clean(request.note()))) {
+            throw ApiException.conflict("This payment was already saved a moment ago."
+                    + " If the farmer paid the same amount once more, write that in the note.");
+        }
         BigDecimal outstanding = balances.of(farmerId).outstanding();
         if (request.amount().compareTo(outstanding) > 0) {
             throw ApiException.badRequest("Amount is more than the outstanding ₹"

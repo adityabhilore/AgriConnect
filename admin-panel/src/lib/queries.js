@@ -25,7 +25,8 @@ export function useSaved() {
   const toast = useToast()
   return useCallback(
     (message) => {
-      queryClient.invalidateQueries()
+      // A list that was still loading was read before this change, so it is asked again
+      queryClient.cancelQueries().then(() => queryClient.invalidateQueries())
       toast(message)
     },
     [queryClient, toast],

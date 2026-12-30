@@ -1,3 +1,4 @@
+import { useQueryClient } from '@tanstack/react-query'
 import { useState } from 'react'
 
 /**
@@ -5,6 +6,7 @@ import { useState } from 'react'
  * `save` receives the values; server errors land on the matching fields.
  */
 export function useForm(initial, save) {
+  const queryClient = useQueryClient()
   const [values, setValues] = useState(initial)
   const [error, setError] = useState(null)
   const [saving, setSaving] = useState(false)
@@ -34,6 +36,8 @@ export function useForm(initial, save) {
         await save(values)
       } catch (e) {
         setError(e)
+        // The answer got lost, or it was there already: the page behind shows what is really saved
+        if (e.status === 0 || e.status === 409) queryClient.invalidateQueries()
       } finally {
         setSaving(false)
       }
