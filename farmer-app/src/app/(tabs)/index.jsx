@@ -7,16 +7,18 @@ import Farm from '../../components/Farm'
 import { Fields } from '../../components/Geometry'
 import Greeting from '../../components/Greeting'
 import { Pop, Rise, Tap } from '../../components/motion'
+import NewAdvice from '../../components/NewAdvice'
 import { PlotCard } from '../../components/Plots'
 import { Card, Heading, Loaded, Page, Row, T } from '../../components/ui'
 import { plotTitle } from '../../lib/advice'
 import { daysBetween, number, today } from '../../lib/format'
 import { useDoctor } from '../../lib/doctor'
 import { useLang } from '../../lib/lang'
-import { useProfile, useSprays, useWeatherHere } from '../../lib/queries'
+import { useProfile, useSprays, useVisits, useWeatherHere } from '../../lib/queries'
 import { amount, forPlot, groupsOf, isDrip, nextToGive, ofKind, sprayDay } from '../../lib/sprays'
 import { colors } from '../../lib/theme'
 import { useMark } from '../../lib/useMarks'
+import { useNewVisits } from '../../lib/useSeen'
 import { useSprayTime } from '../../lib/useSprayTime'
 
 const LINES = 5 // products on a card, the rest is on the next screen
@@ -203,8 +205,14 @@ function Cards({ farmer, sprays }) {
   const jobs = groupsOf(sprays.filter((s) => s.date === now)).sort((a, b) => isDrip(a[0]) - isDrip(b[0]))
   const date = nextToGive(ofKind(sprays, false), now)?.date ?? now
   const time = useSprayTime(date)
+  const news = useNewVisits()
   return (
     <>
+      {news.length > 0 && (
+        <Rise>
+          <NewAdvice visits={news} />
+        </Rise>
+      )}
       {jobs.map((group, i) => (
         <Rise key={group[0].id} after={i}>
           <Job sprays={group} />
@@ -248,13 +256,14 @@ function Cards({ farmer, sprays }) {
   )
 }
 
-/** A real farm on top with the name, the time and the weather. Then what to do today, the best time for it, and the plots. */
+/** A real farm on top with the name, the time and the weather. Then new advice, what to do today, the best time for it, and the plots. */
 export default function Home() {
   const { height: phone } = useWindowDimensions()
   const profile = useProfile()
   const sprays = useSprays()
   const weather = useWeatherHere()
   const doctor = useDoctor()
+  const visits = useVisits()
   const height = Math.round(Math.min(480, Math.max(370, phone * 0.49)))
   return (
     <Page
@@ -263,7 +272,7 @@ export default function Home() {
       sceneHeight={height}
       shade={0.8}
       head={profile.data && <Greeting name={profile.data.fullName} />}
-      query={{ refetch: () => Promise.all([profile.refetch(), sprays.refetch(), weather.refetch(), doctor.refetch()]) }}
+      query={{ refetch: () => Promise.all([profile.refetch(), sprays.refetch(), weather.refetch(), doctor.refetch(), visits.refetch()]) }}
     >
       <Loaded query={profile}>{(farmer) => <Loaded query={sprays}>{(list) => <Cards farmer={farmer} sprays={list} />}</Loaded>}</Loaded>
     </Page>

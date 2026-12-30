@@ -10,6 +10,7 @@ import { cropPhoto } from '../lib/photos'
 import { allVisits, useProfile, useVisits } from '../lib/queries'
 import { ofKind } from '../lib/sprays'
 import { colors } from '../lib/theme'
+import { useNewVisits } from '../lib/useSeen'
 
 /** How many sprays, or drip fertilizers, the consultant gave on a visit */
 const Advised = ({ icon: Icon, color, children }) => (
@@ -21,7 +22,7 @@ const Advised = ({ icon: Icon, color, children }) => (
   </Row>
 )
 
-function Visit({ visit: v }) {
+function Visit({ visit: v, isNew }) {
   const { w, lang } = useLang()
   const router = useRouter()
   const sprays = ofKind(v.sprays, false).length
@@ -35,7 +36,16 @@ function Visit({ visit: v }) {
             <T size={23} weight="bold" style={{ lineHeight: 30 }}>
               {day(v.visitDate, lang)}
             </T>
-            <Condition value={v.farmCondition} />
+            <Row style={{ gap: 8 }}>
+              {isNew && (
+                <View style={{ borderRadius: 14, borderTopRightRadius: 4, paddingHorizontal: 12, paddingVertical: 2, backgroundColor: colors.lime }}>
+                  <T size={17} weight="bold" style={{ lineHeight: 24 }}>
+                    {w.newVisit}
+                  </T>
+                </View>
+              )}
+              <Condition value={v.farmCondition} />
+            </Row>
           </Row>
           <T size={17} color={colors.soft} style={{ lineHeight: 24 }}>
             {[plotTitle(v, lang), v.day !== null && w.plotDay(v.day).replace(' ', '\u00a0')].filter(Boolean).join(', ')}
@@ -62,6 +72,7 @@ export default function Visits() {
   const { w, lang } = useLang()
   const profile = useProfile()
   const visits = useVisits()
+  const news = useNewVisits().map((v) => v.id)
   return (
     <Page back title={w.allVisits} query={{ refetch: () => Promise.all([profile.refetch(), visits.refetch()]) }}>
       <Loaded query={visits}>
@@ -82,7 +93,7 @@ export default function Visits() {
                   {list
                     .filter((v) => v.visitDate.startsWith(month))
                     .map((v) => (
-                      <Visit key={v.id} visit={v} />
+                      <Visit key={v.id} visit={v} isNew={news.includes(v.id)} />
                     ))}
                 </Part>
               ))}
