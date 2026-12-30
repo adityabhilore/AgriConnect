@@ -24,6 +24,7 @@ import com.agriconnect.farmer.PlotRepository;
 import com.agriconnect.farmer.PlotSeason;
 import com.agriconnect.product.Product;
 import com.agriconnect.product.ProductRepository;
+import com.agriconnect.visit.VisitDtos.SprayDto;
 import com.agriconnect.visit.VisitDtos.SprayProductRequest;
 import com.agriconnect.visit.VisitDtos.SprayRequest;
 import com.agriconnect.visit.VisitDtos.VisitDto;
@@ -86,6 +87,16 @@ public class VisitService {
         }
         lockFarmer(consultantId, request.farmerId());
         return save(consultantId, visit, request);
+    }
+
+    /** Changes one spray and leaves the rest of its visit alone. */
+    public SprayDto updateSpray(Long consultantId, Long sprayId, SprayRequest request) {
+        Spray spray = sprays.findByIdAndVisitFarmerConsultantId(sprayId, consultantId)
+                .orElseThrow(() -> ApiException.notFound("Spray"));
+        lockFarmer(consultantId, spray.getVisit().getFarmer().getId());
+        fill(consultantId, spray, request);
+        sprays.saveAndFlush(spray);
+        return mapper.sprays(List.of(spray)).getFirst();
     }
 
     /** For a visit saved by mistake. */
@@ -151,29 +162,38 @@ public class VisitService {
         Map<Long, Spray> saved = visit.getSprays().stream().collect(Collectors.toMap(Spray::getId, s -> s));
         List<Spray> kept = new ArrayList<>();
         for (SprayRequest r : requests) {
-            if (r.date().isBefore(visit.getVisitDate())) {
-                throw ApiException.badRequest("A spray cannot be planned before the visit date");
-            }
-            if (r.date().isAfter(visit.getVisitDate().plusYears(1))) {
-                throw ApiException.badRequest("Check the spray dates: one is more than a year after the visit");
-            }
             Spray spray = r.id() == null ? new Spray() : saved.remove(r.id());
             if (spray == null) {
                 throw ApiException.notFound("Spray");
             }
             spray.setVisit(visit);
             spray.setPosition(kept.size());
-            spray.setSprayDate(r.date());
-            spray.setWaterLitres(r.waterLitres());
-            spray.setDoseLitres(r.waterLitres() == null ? null : r.doseLitres() == null ? USUAL_DOSE_LITRES : r.doseLitres());
-            spray.setApplicationMethod(r.applicationMethod());
-            spray.setInstructions(Text.cleanNote(r.instructions()));
-            spray.getProducts().clear();
-            r.products().forEach(p -> spray.getProducts().add(product(consultantId, spray, p)));
+            fill(consultantId, spray, r);
             kept.add(spray);
         }
         visit.getSprays().clear();
         visit.getSprays().addAll(kept);
+    }
+
+    private void fill(Long consultantId, Spray spray, SprayRequest r) {
+        LocalDate visited = spray.getVisit().getVisitDate();
+        if (r.date().isBefore(visited)) {
+            throw ApiException.badRequest("A spray cannot be planned before the visit date");
+        }
+        if (r.date().isAfter(visited.plusYears(1))) {
+            throw ApiException.badRequest("Check the spray dates: one is more than a year after the visit");
+        }
+        spray.setSprayDate(r.date());
+        // The farmer's mark stays, but a spray is never given before its own day
+        if (spray.getDoneOn() != null && spray.getDoneOn().isBefore(r.date())) {
+            spray.setDoneOn(r.date().isAfter(LocalDate.now(clock)) ? null : r.date());
+        }
+        spray.setWaterLitres(r.waterLitres());
+        spray.setDoseLitres(r.waterLitres() == null ? null : r.doseLitres() == null ? USUAL_DOSE_LITRES : r.doseLitres());
+        spray.setApplicationMethod(r.applicationMethod());
+        spray.setInstructions(Text.cleanNote(r.instructions()));
+        spray.getProducts().clear();
+        r.products().forEach(p -> spray.getProducts().add(product(consultantId, spray, p)));
     }
 
     private SprayProduct product(Long consultantId, Spray spray, SprayProductRequest request) {

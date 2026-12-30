@@ -46,9 +46,9 @@ export const sprayBody = (s) => ({
 function ProductRow({ product: p, spray, path, error, change, remove }) {
   const water = Number(spray.waterLitres)
   return (
-    <li className="border-line grid grid-cols-[1fr_auto] items-start gap-x-3 gap-y-2 border-t py-3 sm:grid-cols-[1fr_15rem_8rem_auto]">
+    <li className="border-line grid grid-cols-[1fr_auto] items-start gap-x-3 gap-y-2 border-t py-3 sm:grid-cols-[minmax(0,16rem)_15rem_8rem_auto] sm:justify-start">
       <p className="min-w-0 sm:pt-2">
-        <span className="font-semibold">{p.productName}</span> <span className="text-soft">{typeLabel(p.productType)}</span>
+        <span className="text-leaf font-semibold">{p.productName}</span> <span className="text-soft">{typeLabel(p.productType)}</span>
       </p>
       <div className="order-3 col-span-2 grid grid-cols-2 gap-2 sm:order-none sm:col-span-1">
         <Input
@@ -75,7 +75,7 @@ function ProductRow({ product: p, spray, path, error, change, remove }) {
       <p className="order-4 col-span-2 sm:order-none sm:col-span-1 sm:pt-2">
         {p.dose > 0 && p.unit && (
           <>
-            <strong>{amount(totalFor(p.dose, water, spray.doseLitres, p.unit), p.unit)}</strong>{' '}
+            <strong className="bg-sun leafy-sm inline-block px-2 font-semibold whitespace-nowrap">{amount(totalFor(p.dose, water, spray.doseLitres, p.unit), p.unit)}</strong>{' '}
             {isStrength(p.unit) ? <span className="text-soft">for any water</span> : 'in all'}
           </>
         )}
@@ -87,14 +87,14 @@ function ProductRow({ product: p, spray, path, error, change, remove }) {
   )
 }
 
-function SprayCard({ spray, title, index, products, start, minDate, error, change, remove, copy }) {
+/** All fields of one spray. `path` is where its errors are, "sprays[0]." in a visit. Copy and remove are only for a visit. */
+export function SprayCard({ spray, title, path, products, start, minDate, error, change, remove, copy, className = 'space-y-4 px-4 py-4 sm:px-6' }) {
   const [choosing, setChoosing] = useState(false)
-  const path = `sprays[${index}]`
   const drip = isDrip(spray)
   const dayValue = dayNumber(start, spray.date)
   const changeProduct = (id, update) => change({ products: spray.products.map((p) => (p.productId === id ? { ...p, ...update } : p)) })
   return (
-    <fieldset aria-label={title} className="space-y-4 px-4 py-4 sm:px-6">
+    <fieldset aria-label={title} className={className}>
       <div className="flex items-center justify-between gap-3">
         <span className="text-lg font-semibold">
           {title}
@@ -104,14 +104,16 @@ function SprayCard({ spray, title, index, products, start, minDate, error, chang
             </span>
           )}
         </span>
-        <div className="flex">
-          <IconButton label={`Copy ${title.toLowerCase()} to another day`} onClick={copy}>
-            <CopyPlus size={19} aria-hidden />
-          </IconButton>
-          <IconButton label={`Remove ${title.toLowerCase()}`} onClick={remove}>
-            <Trash2 size={19} aria-hidden />
-          </IconButton>
-        </div>
+        {copy && (
+          <div className="flex">
+            <IconButton label={`Copy ${title.toLowerCase()} to another day`} onClick={copy}>
+              <CopyPlus size={19} aria-hidden />
+            </IconButton>
+            <IconButton label={`Remove ${title.toLowerCase()}`} onClick={remove}>
+              <Trash2 size={19} aria-hidden />
+            </IconButton>
+          </div>
+        )}
       </div>
       <div className="grid grid-cols-2 gap-3 sm:grid-cols-3">
         {start && (
@@ -126,7 +128,7 @@ function SprayCard({ spray, title, index, products, start, minDate, error, chang
             onChange={(e) => e.target.value !== '' && Number(e.target.value) <= 1000 && change({ date: dateOfDay(start, e.target.value) })}
           />
         )}
-        <Input label="Date" type="date" min={minDate} value={spray.date} onChange={(e) => change({ date: e.target.value })} error={error(`${path}.date`)} />
+        <Input label="Date" type="date" min={minDate} value={spray.date} onChange={(e) => change({ date: e.target.value })} error={error(`${path}date`)} />
         <Select
           label="How to give it"
           required={false}
@@ -148,7 +150,7 @@ function SprayCard({ spray, title, index, products, start, minDate, error, chang
             placeholder="Litres"
             value={spray.waterLitres}
             onChange={(e) => change({ waterLitres: e.target.value })}
-            error={error(`${path}.waterLitres`)}
+            error={error(`${path}waterLitres`)}
           />
           <div className="flex flex-wrap gap-2" role="group" aria-label="Usual water quantities">
             {waterChoices.map((litres) => (
@@ -171,7 +173,7 @@ function SprayCard({ spray, title, index, products, start, minDate, error, chang
               key={p.productId}
               product={p}
               spray={spray}
-              path={`${path}.products[${i}]`}
+              path={`${path}products[${i}]`}
               error={error}
               change={(update) => changeProduct(p.productId, update)}
               remove={() => change({ products: spray.products.filter((x) => x.productId !== p.productId) })}
@@ -181,7 +183,7 @@ function SprayCard({ spray, title, index, products, start, minDate, error, chang
         <Button look="quiet" onClick={() => setChoosing(true)}>
           <Plus size={19} aria-hidden /> Add products
         </Button>
-        {error(`${path}.products`) && <p className="text-pomegranate mt-1">{error(`${path}.products`)}</p>}
+        {error(`${path}products`) && <p className="text-pomegranate mt-1">{error(`${path}products`)}</p>}
       </div>
       <Textarea
         label={drip ? 'Note for the drip fertilizer' : 'Note for the spray'}
@@ -232,7 +234,7 @@ export default function SprayEditor({ sprays, onChange, products, start, visitDa
             key={spray.key}
             spray={spray}
             title={titleOf(sprays, index)}
-            index={index}
+            path={`sprays[${index}].`}
             products={products}
             start={start}
             minDate={visitDate}

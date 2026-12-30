@@ -18,7 +18,7 @@ function VisitHistory({ farmer }) {
   return (
     <Loaded queries={visits}>
       {(result) => (
-        <div>
+        <div className="space-y-4">
           <Sheet className="divide-line divide-y">
             <div className="space-y-2 px-4 py-3.5 sm:px-5">
               <div className="flex items-baseline justify-between gap-4">
@@ -42,10 +42,10 @@ function VisitHistory({ farmer }) {
                 <p>Record the first visit to start this farm's history.</p>
               </Empty>
             )}
-            {result.items.map((v) => (
-              <VisitEntry key={v.id} visit={v} />
-            ))}
           </Sheet>
+          {result.items.map((v) => (
+            <VisitEntry key={v.id} visit={v} />
+          ))}
           <Pager page={result.page} totalPages={result.totalPages} onChange={setPage} />
         </div>
       )}

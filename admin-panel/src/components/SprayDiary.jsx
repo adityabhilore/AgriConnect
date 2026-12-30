@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { today } from '../lib/format'
 import { useApi } from '../lib/queries'
 import { isDrip } from '../lib/spray'
+import EditSprayDialog from './EditSprayDialog'
 import SprayList from './SprayList'
 import { Button, Choices, Empty, Loaded, Sheet } from './ui'
 
@@ -19,6 +20,7 @@ export default function SprayDiary({ farmer }) {
   const [picked, setPicked] = useState(null)
   const [all, setAll] = useState(false)
   const [kind, setKind] = useState('all')
+  const [editing, setEditing] = useState(null)
   return (
     <Loaded queries={sprays}>
       {(list) => {
@@ -42,13 +44,13 @@ export default function SprayDiary({ farmer }) {
             {coming.length > 0 && (
               <div>
                 <h3 className="mb-2">Today and coming days</h3>
-                <SprayList sprays={coming} />
+                <SprayList sprays={coming} onEdit={setEditing} />
               </div>
             )}
             {past.length > 0 && (
               <div>
                 <h3 className="mb-2">Previous days</h3>
-                <SprayList sprays={all ? past : past.slice(0, RECENT)} />
+                <SprayList sprays={all ? past : past.slice(0, RECENT)} onEdit={setEditing} />
                 {!all && past.length > RECENT && (
                   <Button look="text" className="mt-2" onClick={() => setAll(true)}>
                     Show all {past.length} days
@@ -56,6 +58,7 @@ export default function SprayDiary({ farmer }) {
                 )}
               </div>
             )}
+            {editing && <EditSprayDialog spray={editing} onClose={() => setEditing(null)} />}
           </Sheet>
         )
       }}

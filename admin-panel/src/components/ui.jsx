@@ -172,11 +172,11 @@ export function Tag({ tone = 'plain', children }) {
 }
 
 /** A white sheet on the page. Lists inside go edge to edge. */
-export function Sheet({ className, children, ...props }) {
+export function Sheet({ as: Box = 'section', className, children, ...props }) {
   return (
-    <section className={cx('border-line leafy raised border bg-white', className)} {...props}>
+    <Box className={cx('border-line leafy raised border bg-white', className)} {...props}>
       {children}
-    </section>
+    </Box>
   )
 }
 
@@ -255,7 +255,7 @@ export function Pager({ page, totalPages, onChange }) {
 }
 
 /** Mount it to open it. */
-export function Dialog({ title, onClose, children }) {
+export function Dialog({ title, onClose, wide, children }) {
   const ref = useRef(null)
   const id = useId()
   useEffect(() => {
@@ -272,7 +272,7 @@ export function Dialog({ title, onClose, children }) {
         event.preventDefault()
         onClose()
       }}
-      className="text-ink m-auto max-h-[92dvh] w-[min(34rem,calc(100vw-1.5rem))] overflow-y-auto leafy bg-white p-5 sm:p-6"
+      className={cx('text-ink m-auto max-h-[92dvh] overflow-y-auto leafy bg-white p-5 sm:p-6', wide ? 'w-[min(50rem,calc(100vw-1.5rem))]' : 'w-[min(34rem,calc(100vw-1.5rem))]')}
     >
       <div className="mb-4 flex items-start justify-between gap-4">
         <h2 id={id} className="pt-2">
@@ -289,9 +289,9 @@ export function Dialog({ title, onClose, children }) {
 }
 
 /** A dialog holding one form. `form` comes from useForm. */
-export function FormDialog({ title, form, onClose, action, look = 'main', children }) {
+export function FormDialog({ title, form, onClose, action, look = 'main', wide, children }) {
   return (
-    <Dialog title={title} onClose={onClose}>
+    <Dialog title={title} onClose={onClose} wide={wide}>
       <form onSubmit={form.submit} className="space-y-4">
         {children}
         <ErrorNote>{form.error}</ErrorNote>
