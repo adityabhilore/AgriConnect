@@ -102,6 +102,12 @@ public class FarmerService {
         return detail(farmer);
     }
 
+    /** Those of the numbers that somebody already logs in with, so a farmer from an Excel file is not added twice. */
+    @Transactional(readOnly = true)
+    public List<String> registered(List<String> mobiles) {
+        return users.registered(mobiles);
+    }
+
     public FarmerDetail update(Long consultantId, Long farmerId, UpdateFarmerRequest request) {
         Farmer farmer = find(consultantId, farmerId);
         AppUser user = farmer.getUser();

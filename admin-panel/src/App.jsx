@@ -9,6 +9,7 @@ import FarmerDetail from './pages/FarmerDetail'
 import { EditFarmer, NewFarmer } from './pages/FarmerForm'
 import Farmers from './pages/Farmers'
 import Feedback from './pages/Feedback'
+import ImportFarmers from './pages/ImportFarmers'
 import Login from './pages/Login'
 import More from './pages/More'
 import NextVisits, { PlanVisits } from './pages/NextVisits'
@@ -47,6 +48,7 @@ export default function App() {
         <Route path="next-visits/plan" element={<PlanVisits />} />
         <Route path="farmers" element={<Farmers />} />
         <Route path="farmers/new" element={<NewFarmer />} />
+        <Route path="farmers/excel" element={<ImportFarmers />} />
         <Route path="farmers/:id" element={<FarmerDetail />} />
         <Route path="farmers/:id/edit" element={<EditFarmer />} />
         <Route path="visits" element={<Visits />} />

@@ -1,4 +1,4 @@
-import { Plus } from 'lucide-react'
+import { FileSpreadsheet, Plus } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router'
 import { Empty, Input, LinkButton, Loaded, PageHeader, Pager, Select, Sheet, Tag } from '../components/ui'
@@ -44,6 +44,9 @@ export default function Farmers() {
   return (
     <>
       <PageHeader title="Farmers">
+        <LinkButton to="/farmers/excel" look="quiet">
+          <FileSpreadsheet size={20} aria-hidden /> Add from Excel
+        </LinkButton>
         <LinkButton to="/farmers/new">
           <Plus size={20} aria-hidden /> Add farmer
         </LinkButton>
@@ -70,7 +73,12 @@ export default function Farmers() {
                 ) : (
                   <Empty title="No farmers yet">
                     <p>Register a farmer with their land and crops. The yearly fee is worked out for you.</p>
-                    <LinkButton to="/farmers/new">Add farmer</LinkButton>
+                    <div className="flex flex-wrap gap-2">
+                      <LinkButton to="/farmers/new">Add farmer</LinkButton>
+                      <LinkButton to="/farmers/excel" look="quiet">
+                        Add many from Excel
+                      </LinkButton>
+                    </div>
                   </Empty>
                 )
               ) : (

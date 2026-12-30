@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { sameName, searchProducts } from './match'
+import { sameName, searchProducts, nearlySame } from './match'
 
 const products = ['Calcium Nitrate', 'Magnesium Sulphate', 'Potassium Nitrate', 'Mancozeb', 'कॅल्शियम नायट्रेट'].map(
   (name, id) => ({ id, name }),
@@ -31,4 +31,9 @@ describe('searchProducts', () => {
 it('sameName ignores case, spaces and punctuation', () => {
   expect(sameName('Man-cozeb ', 'mancozeb')).toBe(true)
   expect(sameName('Mancozeb', 'Mancozeb M45')).toBe(false)
+})
+
+it('notices a typing mistake in a name', () => {
+  expect([['Niphad', 'Nipahd'], ['Wadgaon', 'Vadgaon'], ['Pimpalgaon', 'Pimplgon'], ['Ozar', 'Ozarr']].map(([a, b]) => nearlySame(a, b))).toEqual([true, true, true, true])
+  expect([['Niphad', 'niphad '], ['Ozar', 'Sinnar'], ['Mohadi', 'Dindori'], ['Ner', 'Neri']].map(([a, b]) => nearlySame(a, b))).toEqual([false, false, false, false])
 })

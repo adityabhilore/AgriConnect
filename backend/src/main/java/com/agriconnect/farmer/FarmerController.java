@@ -1,5 +1,7 @@
 package com.agriconnect.farmer;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.security.core.annotation.AuthenticationPrincipal;
 import org.springframework.web.bind.annotation.DeleteMapping;
@@ -18,6 +20,7 @@ import com.agriconnect.farmer.FarmerDtos.AddPlotRequest;
 import com.agriconnect.farmer.FarmerDtos.CreateFarmerRequest;
 import com.agriconnect.farmer.FarmerDtos.FarmerDetail;
 import com.agriconnect.farmer.FarmerDtos.FarmerSummary;
+import com.agriconnect.farmer.FarmerDtos.MobilesRequest;
 import com.agriconnect.farmer.FarmerDtos.RenewRequest;
 import com.agriconnect.farmer.FarmerDtos.ResetPasswordRequest;
 import com.agriconnect.farmer.FarmerDtos.UpdateFarmerRequest;
@@ -51,6 +54,12 @@ class FarmerController {
     @ResponseStatus(HttpStatus.CREATED)
     FarmerDetail create(@AuthenticationPrincipal CurrentUser me, @Valid @RequestBody CreateFarmerRequest body) {
         return farmers.create(me.id(), body);
+    }
+
+    /** Before farmers are added from an Excel file: which of these numbers are taken? */
+    @PostMapping("/registered")
+    List<String> registered(@Valid @RequestBody MobilesRequest body) {
+        return farmers.registered(body.mobiles());
     }
 
     @GetMapping("/{id}")
