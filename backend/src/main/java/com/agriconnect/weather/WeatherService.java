@@ -126,14 +126,31 @@ public class WeatherService {
         return shared(area, () -> ask(placeOf(area).orElseThrow(() -> ApiException.notFound("Weather for this village"))));
     }
 
+    /** Where the weather for a village is from
+     *  @param place   the village, or its taluka or district; null when there is no weather for it
+     *  @param village whether it is the village itself */
+    public record Source(String place, boolean village) {
+    }
+
+    public Source sourceFor(String village, String taluka, String district) {
+        return placeOf(List.of(village, taluka, district)).map(p -> new Source(p.name(), p.village()))
+                .orElse(new Source(null, false));
+    }
+
+    /** Names of villages that may be meant */
+    public List<String> similar(String village, String taluka, String district) {
+        return finder.similar(village, taluka, district);
+    }
+
     /** The weather where the phone is. Close to the village it is the weather of the village. */
     public Forecast near(double latitude, double longitude, String village, String taluka, String district) {
         List<String> area = List.of(village, taluka, district);
         // Rounded to about 5 km: good enough for a forecast, shared by neighbours, and nobody learns where exactly the farmer is
         double lat = Math.round(latitude * 20) / 20.0;
         double lon = Math.round(longitude * 20) / 20.0;
-        Place phone = new Place("", lat, lon);
-        return placeOf(area).filter(place -> place.kmTo(latitude, longitude) <= SAME_PLACE).isPresent()
+        Place phone = new Place("", lat, lon, false);
+        // The middle of the taluka is no reason to leave out where the phone is
+        return placeOf(area).filter(place -> place.village() && place.kmTo(latitude, longitude) <= SAME_PLACE).isPresent()
                 ? at(village, taluka, district)
                 : shared(phone, () -> ask(phone));
     }
