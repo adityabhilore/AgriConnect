@@ -21,6 +21,7 @@ import com.agriconnect.security.CurrentUser;
 import com.agriconnect.visit.ScheduleService.ScheduledVisit;
 import com.agriconnect.visit.ScheduleService.VisitTime;
 import com.agriconnect.visit.VisitDtos.SprayDto;
+import com.agriconnect.visit.VisitDtos.SprayRequest;
 import com.agriconnect.visit.VisitDtos.VisitDto;
 import com.agriconnect.visit.VisitDtos.VisitRequest;
 
@@ -98,5 +99,12 @@ class VisitController {
     @GetMapping("/farmers/{farmerId}/sprays")
     List<SprayDto> sprays(@AuthenticationPrincipal CurrentUser me, @PathVariable Long farmerId) {
         return sprays.list(me.id(), farmerId);
+    }
+
+    /** Corrects one spray, also of a day that has passed, without opening its visit. */
+    @PutMapping("/sprays/{id}")
+    SprayDto updateSpray(@AuthenticationPrincipal CurrentUser me, @PathVariable Long id,
+            @Valid @RequestBody SprayRequest body) {
+        return visits.updateSpray(me.id(), id, body);
     }
 }

@@ -90,6 +90,40 @@ class SprayPlanTest extends ApiTestBase {
     }
 
     @Test
+    void consultantCorrectsOnePastSprayAndTheFarmerSeesIt() {
+        LocalDate cut = TODAY.minusDays(25);
+        String mobile = newMobile();
+        Response farmer = ok(post("/api/farmers", consultant,
+                farmerJson("Suresh", mobile, village, grapePlot("Sonaka", cut))));
+        ok(post("/api/visits", consultant, visit(farmer.id(), farmer.<Integer>get("$.plots[0].id"), TODAY.minusDays(8),
+                cut, "\"problems\":\"Mildew\",", spray(TODAY.minusDays(6)), spray(TODAY.minusDays(3)))));
+        String token = loginToken(mobile, PASSWORD);
+        int first = ok(get("/api/me/sprays", token)).get("$[0].id");
+        ok(put("/api/me/sprays/" + first + "/done", token, "{\"done\":true,\"on\":\"" + TODAY.minusDays(6) + "\"}"));
+
+        long sulphur = newProduct(consultant, "Sulphur", "FUNGICIDE");
+        String changed = sprayJson(TODAY.minusDays(5), "\"waterLitres\":600,\"instructions\":\"In the evening\",",
+                dose(sulphur, 300, "GRAM"));
+        Response saved = ok(put("/api/sprays/" + first, consultant, changed));
+        assertThat(saved.<Integer>get("$.day")).isEqualTo(20);
+        assertThat(saved.number("$.products[0].total")).isEqualTo(900);
+
+        Response list = ok(get("/api/me/sprays", token));
+        assertThat(list.<List<String>>get("$[*].products[*].productName")).containsExactly("Sulphur", "Mancozeb");
+        assertThat(list.<String>get("$[0].instructions")).isEqualTo("In the evening");
+        // the mark stays, but not from before the new day
+        assertThat(list.<String>get("$[0].doneOn")).isEqualTo(TODAY.minusDays(5).toString());
+        assertThat(ok(get("/api/visits?farmerId=" + farmer.id(), consultant)).<String>get("$.items[0].problems")).isEqualTo("Mildew");
+
+        String path = "/api/sprays/" + first;
+        assertThat(put(path, consultant, spray(TODAY.minusDays(9))).status()).isEqualTo(400); // before the visit
+        assertThat(put(path, consultant, sprayJson(TODAY, "", "")).status()).isEqualTo(400); // without products
+        assertThat(put(path, newConsultant(), changed).status()).isEqualTo(404);
+        assertThat(put(path, token, changed).status()).isEqualTo(403);
+        assertThat(ok(put(path, consultant, spray(TODAY.plusDays(2)))).<String>get("$.doneOn")).isNull();
+    }
+
+    @Test
     void aMarkSentLaterKeepsTheDayItWasMade() {
         LocalDate cut = TODAY.minusDays(25);
         String mobile = newMobile();

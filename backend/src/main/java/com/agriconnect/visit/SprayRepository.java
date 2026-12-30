@@ -20,6 +20,8 @@ interface SprayRepository extends JpaRepository<Spray, Long> {
     @Query("select s from Spray s where s.id = :id and s.visit.farmer.user.id = :userId and s.stoppedByVisitId is null")
     Optional<Spray> findShownTo(Long userId, Long id);
 
+    Optional<Spray> findByIdAndVisitFarmerConsultantId(Long id, Long consultantId);
+
     List<Spray> findByStoppedByVisitId(Long visitId);
 
     List<Spray> findByIdInAndVisitFarmerId(Collection<Long> ids, Long farmerId);

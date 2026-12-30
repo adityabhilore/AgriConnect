@@ -31,12 +31,16 @@ export default function Visits() {
       <Loaded queries={visits}>
         {(result) => (
           <>
-            <Sheet className="divide-line divide-y">
-              {result.items.length === 0 && <Empty title="No visits recorded" />}
+            {result.items.length === 0 && (
+              <Sheet>
+                <Empty title="No visits recorded" />
+              </Sheet>
+            )}
+            <div className="space-y-4">
               {result.items.map((v) => (
                 <VisitEntry key={v.id} visit={v} showFarmer />
               ))}
-            </Sheet>
+            </div>
             <Pager page={result.page} totalPages={result.totalPages} onChange={setPage} />
           </>
         )}
