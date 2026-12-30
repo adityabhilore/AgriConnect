@@ -125,9 +125,9 @@ class WeatherTest extends ApiTestBase {
 
     @Test
     void usesThePlaceOfThePhone() {
-        String farmer = farmerIn("Newwadi", "", "Nashik");
+        String farmer = farmerIn("Vansagaon", "Niphad", "Nashik"); // Vanasgaon in the list
         // in the next field: the weather of the village
-        assertThat(ok(get("/api/me/weather?lat=20.03&lon=73.85", farmer)).<String>get("$.place")).isEqualTo("Nashik");
+        assertThat(ok(get("/api/me/weather?lat=20.13&lon=74.12", farmer)).<String>get("$.place")).isEqualTo("Vansagaon");
         assertThat(forecasts()).hasSize(1);
         // further away: the weather there, asked with a rounded place, and once for two who are close together
         Response away = ok(get("/api/me/weather?lat=20.21234&lon=73.81234", farmer));
@@ -136,8 +136,31 @@ class WeatherTest extends ApiTestBase {
         ok(get("/api/me/weather?lat=20.2001&lon=73.8012", farmer));
         assertThat(forecasts()).hasSize(2);
         // not in India, or not a place: the village
-        assertThat(ok(get("/api/me/weather?lat=51.5&lon=-0.1", farmer)).<String>get("$.place")).isEqualTo("Nashik");
+        assertThat(ok(get("/api/me/weather?lat=51.5&lon=-0.1", farmer)).<String>get("$.place")).isEqualTo("Vansagaon");
         assertThat(get("/api/me/weather?lat=x&lon=y", farmer).status()).isEqualTo(400);
+    }
+
+    @Test
+    void thePhoneKnowsBetterThanTheTaluka() {
+        String farmer = farmerIn("Newwadi", "Niphad", "Nashik");
+        assertThat(ok(get("/api/me/weather", farmer)).<String>get("$.place")).isEqualTo("Niphad");
+        ok(get("/api/me/weather?lat=20.13&lon=74.12", farmer));
+        assertThat(forecasts().getLast()).contains("q=20.15,74.1&");
+    }
+
+    @Test
+    void tellsTheConsultantWhichVillagesHaveTheirOwnWeather() {
+        farmerIn("Vansagaon", "Niphad", "Nashik");
+        farmerIn("Newwadi", "Niphad", "Nashik");
+        farmerIn("Nowhere", "", "");
+        Response villages = ok(get("/api/villages", consultant));
+        assertThat(villages.<List<String>>get("$[*].name")).containsExactly("Newwadi", "Nowhere", "Vansagaon");
+        assertThat(villages.<List<Boolean>>get("$[*].weatherVillage")).containsExactly(false, false, true);
+        assertThat(villages.<List<String>>get("$[*].weatherPlace")).containsExactly("Niphad", null, "Vansagaon");
+        assertThat(ASKED).isEmpty();
+        assertThat(ok(get("/api/villages/similar?name=Vanesgon&taluka=Niphad&district=Nashik", consultant))
+                .<String>get("$[0]")).isEqualTo("Vanasgaon");
+        assertThat(get("/api/villages/similar?name=Vanesgon", farmerIn("Ozar", "Niphad", "Nashik")).status()).isEqualTo(403);
     }
 
     @Test

@@ -11,12 +11,15 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.bind.annotation.RestController;
 
 import com.agriconnect.common.ApiException;
 import com.agriconnect.common.Text;
 import com.agriconnect.security.CurrentUser;
+import com.agriconnect.weather.WeatherService;
+import com.agriconnect.weather.WeatherService.Source;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.NotBlank;
@@ -35,10 +38,23 @@ class VillageController {
     }
 
     private final VillageRepository villages;
+    private final WeatherService weather;
 
     @GetMapping
     List<VillageDto> list(@AuthenticationPrincipal CurrentUser me) {
-        return villages.list(me.id());
+        return villages.list(me.id()).stream().map(this::withWeather).toList();
+    }
+
+    /** Names in the list of villages that are written almost like this one */
+    @GetMapping("/similar")
+    List<String> similar(@RequestParam @Size(max = 100) String name, @RequestParam(defaultValue = "") @Size(max = 100) String taluka,
+            @RequestParam(defaultValue = "") @Size(max = 100) String district) {
+        return weather.similar(name, taluka, district);
+    }
+
+    private VillageDto withWeather(VillageDto v) {
+        Source source = weather.sourceFor(v.name(), v.taluka(), v.district());
+        return v.withWeather(source.place(), source.village());
     }
 
     @PostMapping
@@ -84,6 +100,6 @@ class VillageController {
         village.setDistrict(district);
         Long id = villages.save(village).getId();
         return villages.list(village.getConsultantId()).stream()
-                .filter(v -> v.id().equals(id)).findFirst().orElseThrow();
+                .filter(v -> v.id().equals(id)).findFirst().map(this::withWeather).orElseThrow();
     }
 }
