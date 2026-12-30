@@ -7,6 +7,7 @@ import { marked, tryLater, withMark } from './marks'
 import { fills, share, usualTank } from './mix'
 import { remindersFor } from './reminders'
 import { season } from './season'
+import { unseen, withSeen } from './seen'
 import { shopping, tick } from './shopping'
 import { colors, contrast, pales, textOn, tones } from './theme'
 import { bestTime, compass, dayParts, drying, hoursOf, mainReason, rate, skySign, sprayHours, strongestGust, weatherNow } from './weather'
@@ -350,4 +351,20 @@ describe('the weather now', () => {
     expect([strongestGust(three), strongestGust([three[1]]), strongestGust([])]).toEqual([14, undefined, undefined])
   })
   it('knows the sky by day and by night', () => expect([skySign(0, 12), skySign(1, 22), skySign(2, 12), skySign(45, 7), skySign(63, 12), skySign(95, 12)]).toEqual(['sun', 'moon', 'cloudSun', 'fog', 'rain', 'storm']))
+})
+
+describe('new advice', () => {
+  const visit = (id, visitDate) => ({ id, visitDate })
+  const list = [visit(9, '2026-12-30'), visit(8, '2026-12-30'), visit(7, '2026-12-15'), visit(3, '2026-12-14')]
+  const ids = (seen, today = '2026-12-30') => unseen(list, seen, today).map((v) => v.id)
+  it('is what was not opened, for fifteen days', () => {
+    expect([ids([]), ids([9]), ids([9, 8, 7]), ids([], '2027-01-20')]).toEqual([[9, 8, 7], [8, 7], [], []])
+  })
+  it('shows the newest first', () => expect(unseen([...list].reverse(), [], '2026-12-30').map((v) => v.id)).toEqual([9, 8, 7]))
+  it('remembers what was opened, but not for ever', () => {
+    const many = Array.from({ length: 60 }, (_, i) => i)
+    expect(withSeen([1, 2], 3)).toEqual([1, 2, 3])
+    expect(withSeen(many, 5)).toBe(many)
+    expect(withSeen(many, 99)).toEqual([...many.slice(1), 99])
+  })
 })

@@ -91,6 +91,8 @@ const en = {
 
   allVisits: 'Visits',
   seeVisit: 'See this visit',
+  newAdvice: 'New advice',
+  newVisit: 'New',
   noAdviceTitle: 'No visits yet',
   noAdvice: 'After your consultant visits your farm, the advice appears here.',
   noProducts: 'No product needed this time',
@@ -329,6 +331,8 @@ const mr = {
 
   allVisits: 'भेटी',
   seeVisit: 'ही भेट पहा',
+  newAdvice: 'नवीन सल्ला',
+  newVisit: 'नवीन',
   noAdviceTitle: 'अजून भेट झालेली नाही',
   noAdvice: 'सल्लागारांनी शेताला भेट दिल्यावर त्यांचा सल्ला येथे दिसेल.',
   noProducts: 'यावेळी काही वापरण्याची गरज नाही',
@@ -567,6 +571,8 @@ const hi = {
 
   allVisits: 'विज़िट',
   seeVisit: 'यह विज़िट देखें',
+  newAdvice: 'नई सलाह',
+  newVisit: 'नई',
   noAdviceTitle: 'अभी कोई विज़िट नहीं हुई',
   noAdvice: 'सलाहकार के खेत पर आने के बाद उनकी सलाह यहाँ दिखेगी।',
   noProducts: 'इस बार कुछ डालने की ज़रूरत नहीं',

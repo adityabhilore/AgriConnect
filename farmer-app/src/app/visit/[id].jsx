@@ -13,6 +13,7 @@ import { cropPhoto } from '../../lib/photos'
 import { allVisits, useFeedback, useProfile, useVisit, useVisits } from '../../lib/queries'
 import { ofKind } from '../../lib/sprays'
 import { colors, pales, tones } from '../../lib/theme'
+import { useOpened } from '../../lib/useSeen'
 
 /** One thing the consultant wrote down. A problem stands on red, so it is seen first. */
 const Seen = ({ icon: Icon, label, problem, children }) => (
@@ -68,6 +69,7 @@ export default function Visit() {
   const profile = useProfile()
   const feedback = useFeedback()
   const v = visit.data
+  useOpened(v?.id)
   const rated = feedback.data?.items.find((f) => f.visitId === v?.id)
   // Only the last visit tells when the next one is. The date can have moved since, so it comes from the profile.
   const last = v && visits.data && allVisits(visits.data)[0]?.visitDate === v.visitDate

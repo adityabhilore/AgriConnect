@@ -3,7 +3,7 @@ import { files } from './files'
 
 const FILE = 'farm'
 const VERSION = 1 // raise it when the answers of the server change shape
-const elsewhere = ['bought', 'lastDoctor', 'reminders', 'place'] // have their own place on the phone
+const elsewhere = ['bought', 'lastDoctor', 'reminders', 'place', 'seen'] // have their own place on the phone
 const HALF_DAY = 12 * 60 * 60_000
 const isWeather = (q) => q.queryKey[0] === 'weather'
 const worthIt = (q) => q.state.data !== undefined && !elsewhere.includes(q.queryKey[0]) && !(isWeather(q) && Date.now() - q.state.dataUpdatedAt > HALF_DAY)
