@@ -225,6 +225,19 @@ class ConsultancyFlowTest extends ApiTestBase {
     }
 
     @Test
+    void numbersThatAreTakenAreKnownBeforeAnExcelFileIsAdded() {
+        String mobile = newMobile();
+        ok(post("/api/farmers", consultant, farmerJson("Ramesh", mobile, village)));
+        String body = "{\"mobiles\":[\"%s\",\"%s\",\"\"]}".formatted(mobile, newMobile());
+
+        assertThat(ok(post("/api/farmers/registered", consultant, body)).<List<String>>get("$"))
+                .containsExactly(mobile);
+        assertThat(ok(post("/api/farmers/registered", consultant, "{\"mobiles\":[]}")).<List<String>>get("$"))
+                .isEmpty();
+        assertThat(post("/api/farmers/registered", loginToken(mobile, PASSWORD), body).status()).isEqualTo(403);
+    }
+
+    @Test
     void badInputIsExplained() {
         Response invalid = post("/api/farmers", consultant, farmerJson("X", "12345", village, plot(grapes, -1)));
         assertThat(invalid.status()).isEqualTo(400);

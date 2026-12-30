@@ -9,9 +9,10 @@ import { useCrops, useSaved } from '../lib/queries'
 import { isGrape } from '../lib/spray'
 import { useForm } from '../lib/useForm'
 
-function CropDialog({ crop, onClose }) {
+/** @param name fills in the name of a new crop */
+export function CropDialog({ crop, name = '', onClose }) {
   const saved = useSaved()
-  const form = useForm({ name: '', feePerAcre: '', active: 'true', ...crop, varieties: crop?.varieties.join(', ') ?? '' }, async (v) => {
+  const form = useForm({ name, feePerAcre: '', active: 'true', ...crop, varieties: crop?.varieties.join(', ') ?? '' }, async (v) => {
     const body = { name: v.name, feePerAcre: Number(v.feePerAcre), active: String(v.active) === 'true', varieties: v.varieties.split(/[,،\n]/) }
     await (crop ? api.put(`/crops/${crop.id}`, body) : api.post('/crops', body))
     saved('Crop saved')
