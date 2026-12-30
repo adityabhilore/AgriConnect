@@ -32,6 +32,8 @@ const black = { soft: 'turning', ripe: 'dark' }
 
 /** The grape farm on the home and the login screen */
 export const farmPhoto = require('../../assets/farm/vineyard.webp')
+/** A tractor that sprays a vineyard, in the head of the Sprays tab */
+export const sprayPhoto = require('../../assets/farm/spraying.webp')
 export const cropPhoto = (name, variety) => crops[cropKind(name, variety)]
 export const stagePhoto = (key, kind) => stages[(kind === 'darkgrape' && black[key]) || key]
 export const stageName = (key, kind, w) => (kind === 'darkgrape' && key === 'soft' ? w.stages.turning : w.stages[key])

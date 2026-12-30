@@ -8,6 +8,7 @@ import { KindSwitch, Ticket } from '../../components/Sprays'
 import { Card, Item, List, Loaded, Page, Part, T } from '../../components/ui'
 import { day, today } from '../../lib/format'
 import { useLang } from '../../lib/lang'
+import { sprayPhoto } from '../../lib/photos'
 import { nowAndNext, ofKind } from '../../lib/sprays'
 import { colors } from '../../lib/theme'
 
@@ -57,9 +58,10 @@ export default function SprayDiary() {
     <Page
       tab
       title={w.tabAdvice}
+      corner={sprayPhoto}
       head={
         plot ? (
-          <View style={{ marginTop: 10 }}>
+          <View style={{ marginTop: 56 }}>
             <PlotPicker />
           </View>
         ) : (

@@ -207,13 +207,41 @@ export const Shade = ({ top = 0.42, bottom = 0.74, from = 0.54 }) => {
   )
 }
 
+/** A small photo in the right corner of the green head. It fades into the green at the left, under the title, and at the bottom.
+ * It stands on its lower edge: a phone with a higher clock bar shows more of its top, which should have nothing important. */
+function Corner({ photo }) {
+  const id = useId().replace(/\W/g, '')
+  return (
+    <View style={styles.corner} pointerEvents="none">
+      <View style={styles.cornerPhoto}>
+        <Image source={photo} style={{ width: '100%', height: '100%' }} resizeMode="cover" aria-hidden />
+      </View>
+      <Svg width="100%" height="100%" preserveAspectRatio="none" style={StyleSheet.absoluteFill} aria-hidden>
+        <Defs>
+          <LinearGradient id={`left${id}`} x1="0" y1="0" x2="1" y2="0">
+            <Stop offset="0.02" stopColor={colors.vine} stopOpacity="1" />
+            <Stop offset="0.16" stopColor={colors.vine} stopOpacity="0.8" />
+            <Stop offset="0.42" stopColor={colors.vine} stopOpacity="0" />
+          </LinearGradient>
+          <LinearGradient id={`low${id}`} x1="0" y1="0" x2="0" y2="1">
+            <Stop offset="0.72" stopColor={colors.vine} stopOpacity="0" />
+            <Stop offset="0.98" stopColor={colors.vine} stopOpacity="1" />
+          </LinearGradient>
+        </Defs>
+        <Rect width="100%" height="100%" fill={`url(#left${id})`} />
+        <Rect width="100%" height="100%" fill={`url(#low${id})`} />
+      </Svg>
+    </View>
+  )
+}
+
 /**
  * A scrolling screen with a head over the full width, up to the top of the phone: a `photo` or another `scene` of `sceneHeight`,
- * else green fields. The title is on it, `head` is what comes under the title, and the first card lies half over its edge.
+ * else green fields, or a small photo in the `corner`. The title is on it, `head` is what comes under the title, and the first card lies half over its edge.
  * `shade` is how dark the bottom of the picture gets under the title.
  * `right` goes next to the back button, `foot` stays in view at the bottom. `query` adds pull-to-refresh, `tab` is for pages above the footer.
  */
-export function Page({ title, detail, back, right, photo, scene, sceneHeight = 330, shade = 0.76, titleSize = 34, head, foot, tab, query, children }) {
+export function Page({ title, detail, back, right, photo, scene, sceneHeight = 330, corner, shade = 0.76, titleSize = 34, head, foot, tab, query, children }) {
   const insets = useSafeAreaInsets()
   const router = useRouter()
   const { w } = useLang()
@@ -247,6 +275,8 @@ export function Page({ title, detail, back, right, photo, scene, sceneHeight = 3
               <Animated.View style={[StyleSheet.absoluteFill, behind]}>{scene ?? <Image source={photo} style={{ width: '100%', height: '100%' }} resizeMode="cover" aria-hidden />}</Animated.View>
               <Shade bottom={title || head ? shade : 0} from={head ? 0.3 : undefined} />
             </>
+          ) : corner ? (
+            <Corner photo={corner} />
           ) : (
             <Fields />
           )}
@@ -327,6 +357,8 @@ const styles = StyleSheet.create({
   card: { borderRadius: 24, padding: 18 },
   item: { minHeight: 78, flexDirection: 'row', alignItems: 'center', gap: 14, paddingVertical: 12, borderTopColor: colors.line },
   head: { overflow: 'hidden', backgroundColor: colors.vine },
+  corner: { position: 'absolute', top: 0, right: 0, bottom: 74, width: '74%', maxWidth: 290, overflow: 'hidden' },
+  cornerPhoto: { position: 'absolute', left: 2, right: 0, bottom: 2, aspectRatio: 1.2 },
   width: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 18 },
   foot: { width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 18, paddingTop: 14, gap: 8, backgroundColor: colors.white, borderTopLeftRadius: 24, borderTopRightRadius: 24, boxShadow: '0 -6px 20px rgba(16, 50, 32, 0.10)' },
   back: { width: 48, height: 48, borderRadius: 16, borderTopRightRadius: 4, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' },
