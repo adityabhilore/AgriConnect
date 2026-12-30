@@ -43,6 +43,7 @@ function Screens() {
         <Stack.Screen name="plot/[id]" />
         <Stack.Screen name="spray/[id]" />
         <Stack.Screen name="time/[date]" />
+        <Stack.Screen name="weather" />
         <Stack.Screen name="mix/[id]" />
         <Stack.Screen name="season/[plot]" />
         <Stack.Screen name="visit/[id]" />

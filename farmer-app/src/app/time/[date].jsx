@@ -1,7 +1,8 @@
 import { useLocalSearchParams } from 'expo-router'
-import { Linking, View } from 'react-native'
+import { View } from 'react-native'
 import { DayBar, Sign } from '../../components/Geometry'
 import { Card, Heading, Loaded, Page, Row, T } from '../../components/ui'
+import WeatherSource from '../../components/WeatherSource'
 import { day, number, today } from '../../lib/format'
 import { useLang } from '../../lib/lang'
 import { useWeather } from '../../lib/queries'
@@ -64,12 +65,7 @@ export default function SprayTime() {
                   <Hours key={part.from} part={part} first={i === 0} />
                 ))}
               </Card>
-              <T size={15} color={colors.soft}>
-                {w.weatherFor(time.place)}{' '}
-                <T size={15} color={colors.soft} accessibilityRole="link" style={{ textDecorationLine: 'underline' }} onPress={() => Linking.openURL('https://open-meteo.com/').catch(() => {})}>
-                  Open-Meteo.com
-                </T>
-              </T>
+              <WeatherSource place={time.place} />
             </>
           ) : (
             <Card>

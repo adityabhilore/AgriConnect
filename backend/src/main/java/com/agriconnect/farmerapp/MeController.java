@@ -90,9 +90,14 @@ class MeController {
         return sprays.mark(me.id(), id, body.done(), body.on());
     }
 
+    /** At the village, or where the phone is when the farmer allows that. A place outside India is not used. */
     @GetMapping("/weather")
-    Forecast weather(@AuthenticationPrincipal CurrentUser me) {
+    Forecast weather(@AuthenticationPrincipal CurrentUser me, @RequestParam(required = false) Double lat,
+            @RequestParam(required = false) Double lon) {
         FarmerDetail farmer = farmers.getByUser(me.id());
+        if (lat != null && lon != null && lat > 6 && lat < 37.5 && lon > 68 && lon < 97.5) {
+            return weather.near(lat, lon, farmer.villageName(), farmer.taluka(), farmer.district());
+        }
         return weather.at(farmer.villageName(), farmer.taluka(), farmer.district());
     }
 

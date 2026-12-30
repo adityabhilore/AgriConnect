@@ -7,15 +7,20 @@ import java.io.UncheckedIOException;
 import java.net.InetSocketAddress;
 import java.net.URLDecoder;
 import java.nio.charset.StandardCharsets;
+import java.util.Collections;
 import java.util.List;
+import java.util.concurrent.Callable;
 import java.util.concurrent.CopyOnWriteArrayList;
+import java.util.concurrent.ExecutorService;
+import java.util.concurrent.Executors;
+import java.util.concurrent.Future;
 
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 
 import com.sun.net.httpserver.HttpServer;
 
-/** The weather for the farmer's village. A small server on this computer stands in for the weather service. */
+/** The weather for the farmer. A small server on this computer stands in for WeatherAPI.com and answers in its way. */
 class WeatherTest extends ApiTestBase {
 
     static final List<String> ASKED = new CopyOnWriteArrayList<>();
@@ -25,39 +30,32 @@ class WeatherTest extends ApiTestBase {
     String consultant;
     long grapes;
 
-    private static String place(String name, String district, String taluka, double latitude) {
-        return """
-                {"name":"%s","latitude":%s,"longitude":74.1,"admin1":"Maharashtra","admin2":"%s","admin3":"%s"}"""
-                .formatted(name, latitude, district, taluka);
-    }
-
-    private static String answer(String query) {
-        if (query.contains("latitude=")) {
-            return """
-                    {"current":{"time":"2026-12-29T06:15","temperature_2m":18.4,"wind_speed_10m":3.2,"weather_code":2},
-                    "hourly":{"time":["2026-12-29T06:00","2026-12-29T07:00"],"temperature_2m":[18.1,null],
-                    "relative_humidity_2m":[78,80],"wind_speed_10m":[0.7,1.6],"precipitation":[0.2,0],
-                    "precipitation_probability":[null,10],"weather_code":[1,1]}}""";
-        }
-        if (query.contains("name=Pimpalgaon&")) {
-            return "{\"results\":[" + place("Pimpalgaon", "Yavatmal District", "Kalamb", 1) + ","
-                    + place("Pimpalgaon", "Nashik", "Malegaon", 2) + "," + place("Pimpalgaon", "Nashik", "Niphad", 3) + "]}";
-        }
-        if (query.contains("name=Barshi&")) {
-            return "{\"results\":[" + place("Barshi", "Shol\\u0101pur District", "B\\u0101rshi", 4) + "]}";
-        }
-        return "{}";
-    }
+    private static final String ANSWER = """
+                    {"location":{"name":"Dindori","region":"Maharashtra","country":"India","lat":20.2,"lon":73.8,
+                    "tz_id":"Asia/Kolkata","localtime":"2026-12-29 06:20"},
+                    "current":{"last_updated":"2026-12-29 06:15","temp_c":18.4,"humidity":71,"wind_kph":3.2,"gust_kph":7.5,
+                    "wind_degree":85,"wind_dir":"E","precip_mm":0.1,"condition":{"text":"Partly cloudy","code":1003}},
+                    "forecast":{"forecastday":[{"date":"2026-12-29","day":{"mintemp_c":15.1,"maxtemp_c":29.8,
+                    "maxwind_kph":14.4,"totalprecip_mm":0.4,"daily_chance_of_rain":60,"condition":{"code":1063}},
+                    "hour":[{"time":"2026-12-29 06:00","temp_c":18.1,"humidity":78,"wind_kph":0.7,"gust_kph":1.4,
+                    "wind_degree":360,"precip_mm":0.2,"condition":{"code":1183}},
+                    {"time":"2026-12-29 07:00","temp_c":null,"humidity":80,"wind_kph":1.6,"chance_of_rain":10,
+                    "condition":{"code":1000}}]}]}}""";
 
     private static String startStub() {
         try {
             HttpServer server = HttpServer.create(new InetSocketAddress("127.0.0.1", 0), 0);
+            server.setExecutor(Executors.newCachedThreadPool(task -> {
+                Thread thread = new Thread(task);
+                thread.setDaemon(true);
+                return thread;
+            }));
             server.createContext("/", exchange -> {
                 String query = URLDecoder.decode(exchange.getRequestURI().getRawQuery(), StandardCharsets.UTF_8);
                 ASKED.add(query);
-                byte[] body = answer(query).getBytes(StandardCharsets.UTF_8);
+                byte[] body = ANSWER.getBytes(StandardCharsets.UTF_8);
                 exchange.getResponseHeaders().add("Content-Type", "application/json");
-                exchange.sendResponseHeaders(broken ? 500 : 200, body.length);
+                exchange.sendResponseHeaders(broken ? 403 : 200, body.length);
                 exchange.getResponseBody().write(body);
                 exchange.close();
             });
@@ -84,24 +82,39 @@ class WeatherTest extends ApiTestBase {
         return loginToken(mobile, PASSWORD);
     }
 
+    static List<String> forecasts() {
+        return ASKED.stream().filter(query -> query.contains("&days=")).toList();
+    }
+
     @Test
-    void usesTheVillageInTheRightTalukaAndAsksOnce() {
+    void usesTheVillageNearItsTalukaAndAsksOnce() {
         String farmer = farmerIn("Pimpalgaon", "Niphad", "Nashik");
         Response weather = ok(get("/api/me/weather", farmer));
         assertThat(weather.<String>get("$.place")).isEqualTo("Pimpalgaon");
-        assertThat(ASKED).hasSize(2);
-        assertThat(ASKED.get(1)).contains("latitude=3.0").doesNotContain("Ramesh");
-        // an hour without a temperature is left out, a missing chance of rain counts as none
-        assertThat(weather.<List<Object>>get("$.hours")).hasSize(1);
-        assertThat(weather.number("$.hours[0].temperature")).isEqualTo(18.1);
+        assertThat(forecasts()).singleElement().asString().contains("q=20.17,73.992", "key=test-key").doesNotContain("Ramesh");
+
         assertThat(weather.<String>get("$.now.time")).isEqualTo("2026-12-29T06:15");
         assertThat(weather.number("$.now.temperature")).isEqualTo(18.4);
+        assertThat(weather.number("$.now.humidity")).isEqualTo(71);
+        assertThat(weather.number("$.now.rain")).isEqualTo(0.1);
         assertThat(weather.number("$.now.wind")).isEqualTo(3.2);
+        assertThat(weather.number("$.now.gust")).isEqualTo(7.5);
+        assertThat(weather.number("$.now.direction")).isEqualTo(85);
+        assertThat(weather.number("$.now.sky")).isEqualTo(2);
+        // an hour without a temperature is left out, a missing chance of rain counts as none
+        assertThat(weather.<List<Object>>get("$.hours")).hasSize(1);
+        assertThat(weather.<String>get("$.hours[0].time")).isEqualTo("2026-12-29T06:00");
+        assertThat(weather.number("$.hours[0].direction")).isZero();
         assertThat(weather.number("$.hours[0].rainChance")).isZero();
+        assertThat(weather.number("$.hours[0].sky")).isEqualTo(61);
+        assertThat(weather.<String>get("$.days[0].date")).isEqualTo("2026-12-29");
+        assertThat(weather.number("$.days[0].high")).isEqualTo(29.8);
+        assertThat(weather.number("$.days[0].rainChance")).isEqualTo(60);
 
+        int before = ASKED.size();
         broken = true;
         assertThat(get("/api/me/weather", farmer).status()).isEqualTo(200);
-        assertThat(ASKED).hasSize(2);
+        assertThat(ASKED).hasSize(before);
     }
 
     @Test
@@ -111,11 +124,44 @@ class WeatherTest extends ApiTestBase {
     }
 
     @Test
+    void usesThePlaceOfThePhone() {
+        String farmer = farmerIn("Newwadi", "", "Nashik");
+        // in the next field: the weather of the village
+        assertThat(ok(get("/api/me/weather?lat=20.03&lon=73.85", farmer)).<String>get("$.place")).isEqualTo("Nashik");
+        assertThat(forecasts()).hasSize(1);
+        // further away: the weather there, asked with a rounded place, and once for two who are close together
+        Response away = ok(get("/api/me/weather?lat=20.21234&lon=73.81234", farmer));
+        assertThat(away.<String>get("$.place")).isEqualTo("Dindori");
+        assertThat(forecasts().getLast()).contains("q=20.2,73.8&");
+        ok(get("/api/me/weather?lat=20.2001&lon=73.8012", farmer));
+        assertThat(forecasts()).hasSize(2);
+        // not in India, or not a place: the village
+        assertThat(ok(get("/api/me/weather?lat=51.5&lon=-0.1", farmer)).<String>get("$.place")).isEqualTo("Nashik");
+        assertThat(get("/api/me/weather?lat=x&lon=y", farmer).status()).isEqualTo(400);
+    }
+
+    @Test
+    void manyAtOnceAreOneQuestion() throws Exception {
+        String farmer = farmerIn("Chandori", "Niphad", "Nashik");
+        try (ExecutorService phones = Executors.newFixedThreadPool(30)) {
+            List<Callable<Integer>> all = Collections.nCopies(30, () -> get("/api/me/weather", farmer).status());
+            for (Future<Integer> answer : phones.invokeAll(all)) {
+                assertThat(answer.get()).isEqualTo(200);
+            }
+        }
+        assertThat(forecasts()).hasSize(1);
+    }
+
+    @Test
     void saysSoWhenThereIsNoWeather() {
         assertThat(get("/api/me/weather", farmerIn("Nowhere", "", "")).status()).isEqualTo(404);
         String farmer = farmerIn("Elsewhere", "Niphad", "Nashik");
         broken = true;
         assertThat(get("/api/me/weather", farmer).status()).isEqualTo(503);
+        // the next one is not sent there again at once
+        int before = ASKED.size();
+        assertThat(get("/api/me/weather", farmer).status()).isEqualTo(503);
+        assertThat(ASKED).hasSize(before);
         assertThat(get("/api/me/weather", consultant).status()).isEqualTo(403);
         assertThat(get("/api/me/weather", null).status()).isEqualTo(401);
     }

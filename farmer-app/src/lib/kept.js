@@ -3,14 +3,18 @@ import { files } from './files'
 
 const FILE = 'farm'
 const VERSION = 1 // raise it when the answers of the server change shape
-const elsewhere = ['bought', 'lastDoctor', 'reminders'] // have their own place on the phone
+const elsewhere = ['bought', 'lastDoctor', 'reminders', 'place'] // have their own place on the phone
+const HALF_DAY = 12 * 60 * 60_000
+const isWeather = (q) => q.queryKey[0] === 'weather'
+const worthIt = (q) => q.state.data !== undefined && !elsewhere.includes(q.queryKey[0]) && !(isWeather(q) && Date.now() - q.state.dataUpdatedAt > HALF_DAY)
 let stop = () => {}
 
 const answers = (client) =>
-  dehydrate(client, { shouldDehydrateQuery: (q) => q.state.data !== undefined && !elsewhere.includes(q.queryKey[0]) }).queries.map((q) => ({
+  dehydrate(client, { shouldDehydrateQuery: worthIt }).queries.map((q) => ({
     ...q,
     // Good to show, also when asking again has failed, but at the next start the server is asked again
-    state: { ...q.state, isInvalidated: true, status: 'success', error: null, fetchStatus: 'idle', fetchFailureCount: 0, fetchFailureReason: null },
+    // What was measured is only true for an hour, and may not be kept longer (terms of WeatherAPI.com)
+    state: { ...q.state, data: isWeather(q) ? { ...q.state.data, now: null } : q.state.data, isInvalidated: true, status: 'success', error: null, fetchStatus: 'idle', fetchFailureCount: 0, fetchFailureReason: null },
   }))
 
 /** Puts back what the server answered before the app was closed. */

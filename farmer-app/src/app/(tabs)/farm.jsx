@@ -6,7 +6,7 @@ import Doctor from '../../components/Doctor'
 import FarmScene from '../../components/FarmScene'
 import LanguagePicker from '../../components/LanguagePicker'
 import { plotDay, plotFacts, plotName } from '../../components/Plots'
-import { Button, Card, Dot, Item, List, Loaded, Note, Page, Part, Row, Shade, T } from '../../components/ui'
+import { Button, Card, Dot, Item, List, Loaded, Note, Page, Part, Row, Shade, T, Toggle } from '../../components/ui'
 import { useAuth } from '../../lib/auth'
 import { day, daysBetween, hoursText, number, today } from '../../lib/format'
 import { useLang } from '../../lib/lang'
@@ -46,13 +46,6 @@ function Plot({ plot, wide }) {
     </Card>
   )
 }
-
-/** Lime and to the right when it is on */
-const Toggle = ({ on }) => (
-  <View style={{ width: 62, height: 36, borderRadius: 13, borderTopRightRadius: 4, borderWidth: 2, borderColor: on ? colors.vine : colors.edge, backgroundColor: on ? colors.vine : colors.white, padding: 3, alignItems: on ? 'flex-end' : 'flex-start' }}>
-    <View style={{ width: 26, height: 26, borderRadius: 9, borderTopRightRadius: 3, backgroundColor: on ? colors.lime : colors.edge }} />
-  </View>
-)
 
 function Land({ farmer: f }) {
   const { w, lang } = useLang()

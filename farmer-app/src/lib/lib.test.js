@@ -9,7 +9,7 @@ import { remindersFor } from './reminders'
 import { season } from './season'
 import { shopping, tick } from './shopping'
 import { colors, contrast, pales, textOn, tones } from './theme'
-import { bestTime, dayParts, drying, mainReason, rate, skySign, sprayHours, weatherNow } from './weather'
+import { bestTime, compass, dayParts, drying, hoursOf, mainReason, rate, skySign, sprayHours, strongestGust, weatherNow } from './weather'
 import { words } from './words'
 
 const shape = (value) => {
@@ -340,5 +340,14 @@ describe('the weather now', () => {
     expect(weatherNow({ now: { ...now, time: '2026-12-29T09:00' }, hours }, '2026-12-29T14:30').temperature).toBe(29)
   })
   it('says nothing rather than something wrong', () => expect(weatherNow({ hours }, '2026-12-29T16:10')).toBeNull())
+  it('names the direction of the wind', () => {
+    expect([0, 22, 23, 90, 180, 337, 338, 360, 85 + 180, -90].map(compass)).toEqual([0, 0, 1, 2, 4, 7, 0, 0, 6, 6])
+  })
+  it('gives the hours of one day, by night too', () => {
+    const three = [{ time: '2026-12-29T23:00', gust: 9 }, { time: '2026-12-30T00:00', gust: null }, { time: '2026-12-30T21:00', gust: 14 }]
+    expect(hoursOf(three, '2026-12-30').map((h) => h.at)).toEqual([0, 21])
+    expect(hoursOf(three, '2026-12-30', 5).map((h) => h.at)).toEqual([21])
+    expect([strongestGust(three), strongestGust([three[1]]), strongestGust([])]).toEqual([14, undefined, undefined])
+  })
   it('knows the sky by day and by night', () => expect([skySign(0, 12), skySign(1, 22), skySign(2, 12), skySign(45, 7), skySign(63, 12), skySign(95, 12)]).toEqual(['sun', 'moon', 'cloudSun', 'fog', 'rain', 'storm']))
 })

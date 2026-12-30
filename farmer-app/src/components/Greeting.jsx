@@ -1,17 +1,16 @@
 import { useRouter } from 'expo-router'
-import { Clock, Cloud, CloudFog, CloudLightning, CloudMoon, CloudRain, CloudSun, Moon, Phone, Sun, Wind } from 'lucide-react-native'
+import { Clock, Phone, Wind } from 'lucide-react-native'
 import { useEffect, useState } from 'react'
 import { useWindowDimensions, View } from 'react-native'
 import { call, useDoctor } from '../lib/doctor'
 import { indiaTime, monthAndDay, number } from '../lib/format'
 import { useLang } from '../lib/lang'
-import { useWeather } from '../lib/queries'
+import { useWeatherHere } from '../lib/queries'
 import { colors } from '../lib/theme'
-import { skySign, weatherNow } from '../lib/weather'
+import { weatherNow } from '../lib/weather'
 import { Tap } from './motion'
+import { Sky } from './Sky'
 import { Row, T, Title } from './ui'
-
-const signs = { sun: Sun, moon: Moon, cloudSun: CloudSun, cloudMoon: CloudMoon, cloud: Cloud, fog: CloudFog, rain: CloudRain, storm: CloudLightning }
 
 /** The clock in India. It looks again every few seconds, and draws only when the minute is a new one. */
 function useClock() {
@@ -24,9 +23,9 @@ function useClock() {
 }
 
 /** One number of the weather, large, with its unit smaller after it, and with what it is under it */
-const Fact = ({ icon: Icon, value, unit, label, small }) => (
+const Fact = ({ icon, value, unit, label, small }) => (
   <Row style={{ flex: 1, gap: small ? 7 : 10 }}>
-    <Icon size={small ? 24 : 32} color={colors.lime} strokeWidth={2} />
+    {icon({ size: small ? 24 : 32, color: colors.lime })}
     <View style={{ flex: 1 }}>
       <T size={23} weight="big" color={colors.white} numberOfLines={1} adjustsFontSizeToFit style={{ lineHeight: 28 }}>
         {value}
@@ -39,12 +38,12 @@ const Fact = ({ icon: Icon, value, unit, label, small }) => (
   </Row>
 )
 
-/** The name of the farmer with a button to call the consultant, the time, and the weather at the farm now. A tap on the weather shows the hours of the day. */
+/** The name of the farmer with a button to call the consultant, the time, and the weather now. A tap on the weather opens all of it. */
 export default function Greeting({ name }) {
   const { w, lang } = useLang()
   const router = useRouter()
   const clock = useClock()
-  const weather = useWeather()
+  const weather = useWeatherHere()
   const doctor = useDoctor().data
   const [date, time] = clock.split('T')
   const [hour, minute] = time.split(':')
@@ -78,8 +77,7 @@ export default function Greeting({ name }) {
         </T>
       </Row>
       <Tap
-        disabled={!now}
-        onPress={() => router.push(`/time/${date}`)}
+        onPress={() => router.push('/weather')}
         accessibilityLabel={now ? `${weather.data.place}, ${temperature}, ${w.wind} ${wind}` : missing ? w.noWeather : w.loading}
         style={{ flexDirection: 'row', alignItems: 'center', minHeight: 68, marginTop: 10, paddingHorizontal: small ? 12 : 16, paddingVertical: 8, gap: small ? 10 : 14, borderRadius: 18, borderTopRightRadius: 6, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.25)', backgroundColor: 'rgba(7, 36, 21, 0.78)' }}
       >
@@ -89,9 +87,9 @@ export default function Greeting({ name }) {
           </T>
         ) : (
           <>
-            <Fact icon={signs[now ? skySign(now.sky, Number(hour)) : 'cloud']} value={temperature} label={weather.data?.place ?? w.loading} small={small} />
+            <Fact icon={(look) => <Sky code={now?.sky} hour={Number(hour)} {...look} />} value={temperature} label={weather.data?.place ?? w.loading} small={small} />
             <View style={{ width: 1, height: 40, backgroundColor: 'rgba(255, 255, 255, 0.3)' }} />
-            <Fact icon={Wind} value={speed} unit={unit} label={w.wind} small={small} />
+            <Fact icon={(look) => <Wind {...look} />} value={speed} unit={unit} label={w.wind} small={small} />
           </>
         )}
       </Tap>

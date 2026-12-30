@@ -166,6 +166,13 @@ export function Item({ first, photo, icon, color, title, detail, value, tone, on
   )
 }
 
+/** Lime and to the right when it is on */
+export const Toggle = ({ on }) => (
+  <View style={{ width: 62, height: 36, borderRadius: 13, borderTopRightRadius: 4, borderWidth: 2, borderColor: on ? colors.vine : colors.edge, backgroundColor: on ? colors.vine : colors.white, padding: 3, alignItems: on ? 'flex-end' : 'flex-start' }}>
+    <View style={{ width: 26, height: 26, borderRadius: 9, borderTopRightRadius: 3, backgroundColor: on ? colors.lime : colors.edge }} />
+  </View>
+)
+
 /** Lines in one white card */
 export const List = ({ style, ...props }) => <Card style={[{ paddingVertical: 4 }, style]} {...props} />
 
