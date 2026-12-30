@@ -268,9 +268,9 @@ export default function Home() {
   return (
     <Page
       tab
-      scene={<Farm height={height} />}
+      scene={<Farm height={height} ground={height * 0.34} />}
       sceneHeight={height}
-      shade={0.8}
+      shade={0.45}
       head={profile.data && <Greeting name={profile.data.fullName} />}
       query={{ refetch: () => Promise.all([profile.refetch(), sprays.refetch(), weather.refetch(), doctor.refetch(), visits.refetch()]) }}
     >
