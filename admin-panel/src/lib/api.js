@@ -34,7 +34,13 @@ async function call(method, path, body, read = (response) => response.json()) {
       body: body === undefined ? undefined : JSON.stringify(body),
     })
   } catch {
-    throw new ApiError(0, 'No connection to the server. Check your internet and try again.')
+    // What was sent may have arrived, only the answer got lost
+    throw new ApiError(
+      0,
+      method === 'GET'
+        ? 'No connection to the server. Check your internet and try again.'
+        : 'No connection to the server. Check your internet, and look if it was already saved before you try again.',
+    )
   }
   if (response.status === 204) return null
   if (response.ok) return read(response).catch(() => null)

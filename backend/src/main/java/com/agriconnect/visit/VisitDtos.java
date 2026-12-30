@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
+import com.agriconnect.common.SensibleDate;
 import com.agriconnect.product.Unit;
 
 import jakarta.validation.Valid;
@@ -28,13 +29,13 @@ public final class VisitDtos {
     public record VisitRequest(
             @NotNull Long farmerId,
             Long plotId,
-            @NotNull LocalDate visitDate,
+            @NotNull @SensibleDate LocalDate visitDate,
             LocalDate cycleStart,
             @Size(max = 100) String cropStage,
             @NotNull FarmCondition farmCondition,
             @Size(max = 4000) String problems,
             @Size(max = 4000) String observations,
-            LocalDate nextVisitDate,
+            @SensibleDate LocalDate nextVisitDate,
             LocalTime nextVisitFrom,
             LocalTime nextVisitTo,
             @NotNull @Size(max = 100) List<@Valid @NotNull SprayRequest> sprays,
@@ -46,7 +47,7 @@ public final class VisitDtos {
      *  @param doseLitres  the water each dose is for; 200 when empty */
     public record SprayRequest(
             Long id,
-            @NotNull LocalDate date,
+            @NotNull @SensibleDate LocalDate date,
             @Positive @Digits(integer = 8, fraction = 2) BigDecimal waterLitres,
             @Positive @Digits(integer = 8, fraction = 2) BigDecimal doseLitres,
             ApplicationMethod applicationMethod,

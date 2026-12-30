@@ -32,7 +32,11 @@ const showLast = (spray) => {
 export const useLast = () => useSyncExternalStore(subscribe, () => last, () => last)
 export const forgetLast = () => last && showLast(null)
 export const anyWaiting = () => marks.length > 0
-export const loadMarks = async () => show((await files.read(FILE).catch(() => null)) ?? [])
+/** A damaged file must not stop the later taps from being sent. */
+export const loadMarks = async () => {
+  const kept = await files.read(FILE).catch(() => null)
+  show(Array.isArray(kept) ? kept.filter((m) => m?.id) : [])
+}
 
 /** Sends the taps in their order. What cannot be sent now stays for the next time. */
 export async function sendMarks(client) {

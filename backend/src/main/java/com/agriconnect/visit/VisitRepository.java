@@ -31,6 +31,23 @@ public interface VisitRepository extends JpaRepository<Visit, Long> {
     @Query("select v from Visit v where v.farmer.user.id = :userId order by v.visitDate desc, v.id desc")
     Page<Visit> findByUser(Long userId, Pageable pageable);
 
+    @Query("select v.farmer.id from Visit v where v.id = :id and v.farmer.consultantId = :consultantId")
+    Optional<Long> farmerOf(Long id, Long consultantId);
+
+    /** The same visit, saved in the last ten minutes: sent again because the answer got lost on a bad connection. */
+    @Query(nativeQuery = true, value = """
+            select exists (select 1 from visits v
+                           where v.farmer_id = :farmerId and v.plot_id is not distinct from cast(:plotId as bigint)
+                             and v.visit_date = :visitDate and v.farm_condition = :condition
+                             and v.crop_stage is not distinct from cast(:stage as varchar)
+                             and v.problems is not distinct from cast(:problems as varchar)
+                             and v.observations is not distinct from cast(:observations as varchar)
+                             and (select count(*) from sprays s where s.visit_id = v.id) = :sprays
+                             and v.created_at > now() - interval '10 minutes')
+            """)
+    boolean justSaved(Long farmerId, Long plotId, LocalDate visitDate, String condition, String stage, String problems,
+            String observations, int sprays);
+
     boolean existsByPlotIdAndVisitDateGreaterThan(Long plotId, LocalDate date);
 
     /** The visit that plans the earliest date and time, among those of the farmer's latest day of visits. */

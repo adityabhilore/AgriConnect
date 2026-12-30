@@ -43,6 +43,9 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class FarmerService {
 
+    /** Of one crop on one farm; the same limit as for a number that is typed in. */
+    private static final int MOST_PLOTS = 99;
+
     private final FarmerRepository farmers;
     private final PlotRepository plots;
     private final FeeAgreementRepository agreements;
@@ -109,7 +112,7 @@ public class FarmerService {
     }
 
     public FarmerDetail update(Long consultantId, Long farmerId, UpdateFarmerRequest request) {
-        Farmer farmer = find(consultantId, farmerId);
+        Farmer farmer = lock(consultantId, farmerId);
         AppUser user = farmer.getUser();
         if (!user.getMobile().equals(request.mobile())) {
             requireFreeMobile(request.mobile());
@@ -196,7 +199,9 @@ public class FarmerService {
         Set<Integer> used = plots.findByFarmerIdAndCropIdAndActiveTrue(farmer.getId(), crop.getId()).stream()
                 .map(Plot::getPlotNumber).collect(Collectors.toSet());
         if (wanted == null) {
-            return IntStream.iterate(1, n -> n + 1).filter(n -> !used.contains(n)).findFirst().getAsInt();
+            return IntStream.rangeClosed(1, MOST_PLOTS).filter(n -> !used.contains(n)).findFirst()
+                    .orElseThrow(() -> ApiException.badRequest("A farmer can have at most " + MOST_PLOTS
+                            + " plots of " + crop.getName()));
         }
         if (used.contains(wanted)) {
             throw ApiException.conflict("This farmer already has " + crop.getName() + " " + wanted);

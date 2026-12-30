@@ -27,18 +27,15 @@ class LoginThrottle {
     private final Map<String, Failures> failures = new ConcurrentHashMap<>();
     private final Clock clock;
 
-    void check(String key) {
-        Failures f = failures.get(key);
-        if (f != null && !expired(f) && f.count() >= MAX_FAILURES) {
+    /** Counts the attempt before the password is checked, so many guesses in the same moment do not slip through. */
+    void attempt(String key) {
+        failures.values().removeIf(this::expired);
+        Failures f = failures.merge(key, new Failures(1, clock.instant()),
+                (old, first) -> new Failures(old.count() + 1, old.since()));
+        if (f.count() > MAX_FAILURES) {
             throw new ApiException(HttpStatus.TOO_MANY_REQUESTS,
                     "Too many wrong attempts. Please try again after 15 minutes.");
         }
-    }
-
-    void failed(String key) {
-        failures.values().removeIf(this::expired);
-        failures.merge(key, new Failures(1, clock.instant()),
-                (old, first) -> new Failures(old.count() + 1, old.since()));
     }
 
     void succeeded(String key) {

@@ -1,5 +1,8 @@
 package com.agriconnect.feedback;
 
+import java.time.Instant;
+import java.util.Optional;
+
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;
 import org.springframework.data.jpa.repository.EntityGraph;
@@ -18,4 +21,6 @@ public interface FeedbackRepository extends JpaRepository<Feedback, Long> {
 
     @EntityGraph(attributePaths = {"farmer.user", "farmer.village", "visit"})
     Page<Feedback> findByFarmerUserIdOrderByIdDesc(Long userId, Pageable pageable);
+
+    Optional<Feedback> findFirstByFarmerUserIdAndCreatedAtAfterOrderByIdDesc(Long userId, Instant since);
 }

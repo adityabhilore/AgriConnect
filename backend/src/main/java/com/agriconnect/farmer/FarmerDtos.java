@@ -5,6 +5,7 @@ import java.time.LocalDate;
 import java.time.LocalTime;
 import java.util.List;
 
+import com.agriconnect.common.SensibleDate;
 import com.agriconnect.payment.AccountDtos.PaymentRequest;
 
 import jakarta.validation.Valid;
@@ -35,7 +36,7 @@ public final class FarmerDtos {
             @NotNull Long villageId,
             @Size(max = 300) String address,
             @NotNull @Min(1) @Max(365) Integer visitIntervalDays,
-            LocalDate firstVisitDate,
+            @SensibleDate LocalDate firstVisitDate,
             @NotNull @Size(max = 50) List<@Valid @NotNull AddPlotRequest> plots,
             @Valid PaymentRequest firstPayment) {
     }
@@ -49,7 +50,7 @@ public final class FarmerDtos {
             @NotNull Long villageId,
             @Size(max = 300) String address,
             @NotNull @Min(1) @Max(365) Integer visitIntervalDays,
-            @NotNull LocalDate nextVisitDate,
+            @NotNull @SensibleDate LocalDate nextVisitDate,
             LocalTime nextVisitFrom,
             LocalTime nextVisitTo,
             @NotNull Boolean active) {
@@ -64,7 +65,7 @@ public final class FarmerDtos {
             @Size(max = 100) String name,
             @NotNull @Positive @Digits(integer = 5, fraction = 3) BigDecimal areaAcres,
             @PositiveOrZero @Digits(integer = 7, fraction = 2) BigDecimal feePerAcre,
-            LocalDate startDate,
+            @SensibleDate LocalDate startDate,
             @Size(max = 100) String variety,
             @Min(1) @Max(99) Integer plotNumber,
             LocalDate cycleStart) {
@@ -83,7 +84,7 @@ public final class FarmerDtos {
     /** @param startDate the day after the last agreement ends when empty */
     public record RenewRequest(
             @PositiveOrZero @Digits(integer = 7, fraction = 2) BigDecimal feePerAcre,
-            LocalDate startDate) {
+            @SensibleDate LocalDate startDate) {
     }
 
     public record ResetPasswordRequest(@NotBlank String password) {

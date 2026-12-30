@@ -1,9 +1,10 @@
 package com.agriconnect.common;
 
+import java.sql.SQLException;
 import java.util.LinkedHashMap;
 import java.util.Map;
 
-import org.springframework.dao.DataIntegrityViolationException;
+import org.springframework.dao.OptimisticLockingFailureException;
 import org.springframework.http.HttpHeaders;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.HttpStatusCode;
@@ -22,23 +23,49 @@ import lombok.extern.slf4j.Slf4j;
 @RestControllerAdvice
 public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
 
+    private static final String CHECK_VIOLATION = "23514";
+
     @ExceptionHandler(ApiException.class)
     ProblemDetail handleApi(ApiException ex) {
         return ProblemDetail.forStatusAndDetail(ex.getStatus(), ex.getMessage());
     }
 
-    @ExceptionHandler(DataIntegrityViolationException.class)
-    ProblemDetail handleIntegrity(DataIntegrityViolationException ex) {
-        log.warn("Data integrity violation: {}", ex.getMostSpecificCause().getMessage());
+    /** Two people changed the same record at the same moment, or one deleted what the other was saving. */
+    @ExceptionHandler(OptimisticLockingFailureException.class)
+    ProblemDetail handleChangedMeanwhile(OptimisticLockingFailureException ex) {
+        log.warn("Changed at the same moment: {}", ex.getMessage());
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
-                "This record already exists or is used by other records");
+                "Somebody else changed or deleted this a moment ago. Open it again and check.");
     }
 
     @ExceptionHandler(Exception.class)
     ProblemDetail handleUnexpected(Exception ex) {
+        SQLException refused = refusedByDatabase(ex);
+        if (refused != null) {
+            log.warn("Refused by the database: {}", refused.getMessage());
+            return refused.getSQLState().startsWith("23") && !refused.getSQLState().equals(CHECK_VIOLATION)
+                    ? ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
+                            "This record already exists or is used by other records")
+                    : ProblemDetail.forStatusAndDetail(HttpStatus.BAD_REQUEST,
+                            "One of the values cannot be saved. Check the dates, times, numbers and text.");
+        }
         log.error("Unexpected error", ex);
         return ProblemDetail.forStatusAndDetail(HttpStatus.INTERNAL_SERVER_ERROR,
                 "Something went wrong. Please try again.");
+    }
+
+    /**
+     * The database's own answer when it does not accept the data: a value it cannot store (class 22) or a broken
+     * rule (class 23). It arrives in different wrappers, depending on whether it came while saving or at the end.
+     */
+    private static SQLException refusedByDatabase(Throwable ex) {
+        for (Throwable t = ex; t != null; t = t.getCause()) {
+            if (t instanceof SQLException sql && sql.getSQLState() != null
+                    && (sql.getSQLState().startsWith("22") || sql.getSQLState().startsWith("23"))) {
+                return sql;
+            }
+        }
+        return null;
     }
 
     @Override

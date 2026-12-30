@@ -4,6 +4,7 @@ import java.math.BigDecimal;
 import java.time.LocalDate;
 import java.util.List;
 
+import com.agriconnect.common.SensibleDate;
 import com.agriconnect.farmer.Balance;
 
 import jakarta.validation.constraints.Digits;
@@ -20,7 +21,7 @@ public final class AccountDtos {
     /** @param photo a picture of the receipt or UPI screen as base64 text, if there is one */
     public record PaymentRequest(
             @NotNull @Positive @Digits(integer = 10, fraction = 2) BigDecimal amount,
-            @NotNull LocalDate paidOn,
+            @NotNull @SensibleDate LocalDate paidOn,
             @NotNull PaymentMethod method,
             @Size(max = 100) String reference,
             @Size(max = 300) String note,
