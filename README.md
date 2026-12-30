@@ -1,105 +1,302 @@
 # AgriConnect
 
-Digital farm consultancy management: a consultant panel and a farmer app on one REST API.
+AgriConnect connects a farm consultant with the farmers they advise. The consultant records farm visits in a web panel and writes which spray or drip fertilizer to give on which day. Each farmer sees that advice in a mobile app, in Marathi, Hindi or English, with the right amounts for their own plot, the weather at their village and the best time to spray.
 
-| Folder | What | Status |
-| --- | --- | --- |
-| `backend/` | Java 21, Spring Boot, PostgreSQL, JWT | Ready |
-| `admin-panel/` | React + Tailwind CSS, for the consultant | Ready |
-| `farmer-app/` | React Native (Expo), for farmers | Ready |
+![The farmer app: home, spray calendar, a visit, the weather and the stages of the vine](docs/farmer-app.webp)
 
-## Run the backend
+![The consultant panel: dashboard](docs/consultant-panel.webp)
+
+The names and numbers in the pictures are invented.
+
+**Contents:** [Features](#features) · [Technology](#technology) · [Project folders](#project-folders) · [Set up and run](#set-up-and-run) · [Settings](#settings) · [Tests](#tests) · [API](#api) · [Rules and limits](#rules-and-limits) · [How it works](#how-it-works) · [Going online](#going-online) · [Problems and answers](#problems-and-answers) · [Credits and licences](#credits-and-licences)
+
+## Features
+
+### Consultant panel (web)
+
+- **Dashboard:** farmers, acres, villages, crops, visits that are due or late, and the money received in a month, season, year or between any dates.
+- **Farmers:** register a farmer with village, plots, yearly fee, first payment and first password. Search by name or number, reset a password, or make a farmer inactive.
+- **Farmers from Excel:** download the sheet, fill it in, and choose the file. Every mistake is shown with its row number before anything is saved.
+- **Plots:** crop, variety, acres, an own name, and the pruning or planting date from which the days are counted. Yearly fee agreements can be corrected, renewed and cancelled.
+- **Visits:** crop stage, farm condition, problems and observations, with a day-by-day plan of sprays and drip fertilizer. Product names can also be spoken.
+- **Spray diary:** everything a farmer was told to give, and what the farmer marked as given. Each entry can be corrected.
+- **Next visits:** plan a day, and a time if needed, for one farmer, chosen farmers or a whole village.
+- **Payments:** instalments by cash, UPI and other ways, with a photo of the receipt, and what is paid and still open for every farmer and crop. A wrong payment is cancelled with a reason, never erased.
+- **Feedback:** the average rating and the comments of the farmers.
+- **Villages, crops and fees, products:** the consultant's own lists. The Villages page shows which villages have their own weather.
+
+### Farmer app (Android, with Expo)
+
+- **Home:** today's spray and drip fertilizer for all plots, new advice, the weather now, and a card for every plot.
+- **Sprays:** a month calendar, separate lists for spray and drip fertilizer, and a **Given** button that the consultant sees in the panel.
+- **Mix the tank:** how much of each product goes into each pump, drum or tractor tank.
+- **Weather and best time to spray:** now, each hour, and three days, with wind and rain, and a plain answer such as "Good time now, until 12 noon".
+- **Visits:** what the consultant saw, what to use, and when the next visit is.
+- **Fees:** the total, what is paid and what is left.
+- **Your vine now:** the stage of the grapes by days after pruning, with photos.
+- **Call or WhatsApp** the consultant with one tap.
+- **Reminders** the evening before and on the morning of a spray.
+- **Works without internet:** the last advice stays on the phone, and a spray marked as given is sent later.
+- **Listen:** the advice is read aloud.
+- **Three languages:** Marathi, Hindi and English.
+
+## Technology
+
+| Part | Built with |
+| --- | --- |
+| Backend | Java 21, Spring Boot 4, Spring Security with JWT, Spring Data JPA, Flyway, Maven |
+| Database | PostgreSQL |
+| Consultant panel | React 19, Vite 8, Tailwind CSS 4, TanStack Query, React Router |
+| Farmer app | React Native 0.88, Expo SDK 58, Expo Router, Reanimated, TanStack Query |
+| Weather | WeatherAPI.com (free plan) |
+
+## Project folders
+
+```
+AgriConnect/
+├── backend/        REST API, database tables and rules
+│   ├── src/main/java/com/agriconnect/      one package for each subject: farmer, visit, payment, weather ...
+│   ├── src/main/resources/db/migration/    database changes, run by Flyway
+│   ├── src/main/resources/places/          list of villages for the weather
+│   └── tools/                              script that makes the list of villages
+├── admin-panel/    consultant panel
+│   └── src/        pages, components and lib
+├── farmer-app/     mobile app for farmers
+│   └── src/        app (screens), components and lib
+└── docs/           pictures for this file
+```
+
+## Set up and run
+
+### What you need
+
+- Java 21 or newer
+- PostgreSQL. It is used and tested with version 18.
+- Node.js 22.13 or newer in version 22, or version 24.3 or newer in version 24
+- For a phone: the Expo Go app
+- Maven is not needed, because the project brings its own.
+
+The commands below are for Windows PowerShell. On Linux or macOS write `./mvnw` instead of `.\mvnw.cmd`.
+
+### 1. Backend
 
 1. Create an empty PostgreSQL database named `agriconnect`.
-2. Copy `backend/.env.example` to `backend/.env` and fill in the values.
-3. From the `backend` folder run `.\mvnw.cmd spring-boot:run`.
+2. Copy `backend/.env.example` to `backend/.env` and fill in the values. See [Settings](#settings).
+3. Start it:
 
-The tables and the first consultant login are created on the first start. When the code brings new tables, restarting the backend adds them and keeps your data. The API runs on http://localhost:8080.
+```powershell
+cd backend
+.\mvnw.cmd spring-boot:run
+```
 
-## Run the consultant panel
+The first start creates the tables and the consultant's login. Later starts add new tables and keep the data. The API runs on http://localhost:8080.
 
-Keep the backend running, then from the `admin-panel` folder:
+### 2. Consultant panel
 
-1. `npm install` (first time only)
-2. `npm run dev`
+Keep the backend running, and open a second terminal:
 
-Open http://localhost:5173 and log in with the consultant's mobile number and password.
+```powershell
+cd admin-panel
+npm install
+npm run dev
+```
 
-What the panel does:
+Open http://localhost:5173 and log in with the consultant's mobile number and password from `backend/.env`. `npm install` is needed only the first time and when packages change.
 
-- **Dashboard**: farmers (all, active, inactive), acres, villages, crops, visits, and payments for a month, season, year or any dates. Kharif is June to October, Rabi November to March, Summer April and May.
-- **Farmers**: register with village, plots (crop, variety, plot number, acres, pruning or planting date), fee, first payment and a photo of it. Several plots of one crop are shown as Grapes 1, Grapes 2. A plot can have a name of its own, which the farmer sees in the app.
-- **Add farmers from Excel**: download the sheet, fill one row for each plot, and choose the file (`admin-panel/src/pages/ImportFarmers.jsx`). Every mistake is shown with its row number before anything is saved, new villages are listed, and a missing crop can be added there. Farmers who are registered already are left out, so a corrected file can be used again. Each farmer gets a first password, in a list that is downloaded at the end; it cannot be seen again later. The file is read in the browser (`src/lib/farmersFile.js`, `src/lib/excel.js`) and never sent; the farmers go through the same `POST /api/farmers` as the form.
-- **Record visit**: choose the plot and its day, note the condition, and add a spray or a drip fertilizer for each coming day, each with a note for the farmer. Doses are written for 200 litres; the total for the plot's water is worked out. Drip fertilizer starts without water: write the full amount for the plot. The unit `ppm` is a strength, not an amount: it stays the same for any amount of water, and nothing works out the grams from it. The pruning or planting day is day 0.
-- **Past visits and spray diary**: every visit is a card with the farmer, the date, plot, day, condition and next visit. In a farmer's spray diary each product stands beside its quantity, and **Edit** corrects one spray or drip fertilizer, also of a day that has passed (`PUT /api/sprays/{id}`). The farmer's mark that it was given stays, and the app shows the change. A spray cannot be moved to before its visit, and a stopped one cannot be edited in the panel.
-- **My account**: choose the number farmers can call or write to on WhatsApp. Farmers see no number until one is saved here.
-- **Next visits**: plan a day for a village or chosen farmers, see who is covered, and move the others. Each visit can also have a time, for example 11 to 11:30 am. The farmer sees it in the app.
-- **Payments**: the farmers of each crop, and for every farmer the total fee, what is paid and what is left. A farmer with two crops counts in both, but the money is counted once.
-- **Feedback**: the average rating, how often each rating was given, and the comments.
-- **Villages, Crops and fees, Products**: the lists to choose from. A product category or grape variety can also be typed. The crop photos in `admin-panel/public/crops` are small copies of those in the farmer app.
+Then add villages, crops with their fee, and products. After that you can register the first farmer.
 
-Payment photos are made smaller in the browser and kept in the database.
+### 3. Farmer app
 
-The panel has the same green look as the farmer app. The colours are in `src/index.css`, the drawn vineyard rows in `src/components/Vineyard.jsx`. In every new browser tab it opens with the jumping bunch (`src/components/Opening.jsx`), as the farmer app does; a click ends it.
+Keep the backend running, and open a third terminal:
 
-Voice entry for product names needs Chrome or Edge, an internet connection and permission to use the microphone.
-Browsers allow the microphone only on `localhost` or an `https` address.
+```powershell
+cd farmer-app
+npm install --legacy-peer-deps
+npm start
+```
 
-Check the panel with `npm test` and `npm run lint`. `npm run build` creates the files to host in `dist/`;
-when the API is on another address, set `VITE_API_URL` for the build and `CORS_ALLOWED_ORIGINS` in the backend.
+1. Connect the phone to the same Wi-Fi as the computer.
+2. Scan the QR code with Expo Go.
+3. Log in with the farmer's mobile number and first password from the panel.
 
-## Run the farmer app
+`npm run web` shows a preview of the app in the browser at http://localhost:8081.
 
-Keep the backend running, then from the `farmer-app` folder:
+## Settings
 
-1. `npm install --legacy-peer-deps` (first time only)
-2. `npm run web` to see it in the browser at http://localhost:8081, or `npm start` to open it on a phone
+### Backend, in `backend/.env`
 
-A farmer logs in with the mobile number and first password the consultant entered in the panel, then chooses their own password. A farmer stays logged in for 90 days, the consultant in the panel for 7 (`JWT_FARMER_TTL` and `JWT_TTL` in `backend/.env`, for example `60d`). A new password from the consultant, or making the farmer inactive, ends the login at once.
+This file holds passwords. It is left out of Git and must stay that way.
 
-On a phone:
+| Name | Meaning | Needed |
+| --- | --- | --- |
+| `DB_URL` | Address of the database, for example `jdbc:postgresql://localhost:5432/agriconnect` | Yes |
+| `DB_USERNAME`, `DB_PASSWORD` | Login of the database | Yes |
+| `JWT_SECRET` | Random text of at least 32 characters that signs the logins | Yes |
+| `CONSULTANT_NAME`, `CONSULTANT_MOBILE`, `CONSULTANT_PASSWORD` | First consultant login, created once when there is none | First start |
+| `WEATHER_KEY` | Free key from [weatherapi.com/signup](https://www.weatherapi.com/signup). Without it the app works but shows no weather. | No |
+| `JWT_TTL`, `JWT_FARMER_TTL` | How long a login lasts: 7 days for the consultant, 90 days for farmers | No |
+| `SERVER_PORT` | Port of the API, 8080 when empty | No |
+| `CORS_ALLOWED_ORIGINS` | Web addresses that may use the API, separated by commas | When the panel has its own address |
 
-1. Install Expo Go, and connect the phone to the same Wi-Fi as the computer.
-2. Scan the QR code that `npm start` shows.
-3. If it does not load, the computer's firewall is blocking it. Ports 8080 (backend) and 8081 (app) must be allowed on your private network.
+### Panel and app, set before starting or building
 
-The app has one green theme, from the dark of a vine leaf to the lime of a green grape. Lime marks the one thing to do next, amber means today or careful, red means missed. The letters are Anek Devanagari, drawn for Marathi, Hindi and English together. Colours and fonts are in `src/lib/theme.js`, movement in `src/components/motion.jsx`, cards and the page head in `src/components/ui.jsx`. The drawings in `src/components/Geometry.jsx` are made from numbers, not pictures: fields with their crop rows and the hours of a day.
+| Name | Meaning |
+| --- | --- |
+| `VITE_API_URL` | Address of the API for a panel that is hosted elsewhere |
+| `BACKEND_URL` | Address of the backend for `npm run dev`, when it is not `http://localhost:8080` |
+| `EXPO_PUBLIC_API_URL` | Address of the API for the farmer app. During development the app finds the computer that runs `npm start`. |
 
-The app starts with a short opening (`src/components/Opening.jsx`): the bunch of the app icon jumps, lands on the hill, the sun comes up and the rows of the vineyard run out. It takes 2.5 seconds, a tap ends it, and it is left out when the phone is set to less motion. It begins as the same picture as the splash screen in `app.json`; Expo Go shows its own screen before it.
+## Tests
 
-The home screen opens on a real grape farm (`src/components/Farm.jsx`), the same for every crop. On it are the farmer's name, the time and date, and the temperature and wind at the village now (`src/components/Greeting.jsx`). Under it are today's sprays and drip fertilizer of all plots, or the next one, the best time to spray, a card for every plot, and the farmer's details. A plot opens on its own page (`src/app/plot/[id].jsx`) with two lists, Spray and Drip fertilizer: today, the coming days and the days before. For grapes, every spray that is given colours one berry of a bunch (`src/components/Bunch.jsx`). The top of My farm is drawn and moves (`src/components/FarmScene.jsx`): the farmer waves while a tractor sprays the vines, only while that screen is open. Everywhere else things move once and then stand still, and not at all when the phone is set to less motion. The Sprays tab has a month calendar for sprays (green) and one for drip fertilizer (blue), with a switch between them. A yellow dot on the switch means there is something to give today. Visits starts with the date of the next visit, then all visits by month. A visit shows first what the consultant saw, then what to use. The farmer can mark a spray as given, on its page, on Home, or with the Given button in every list (only for today and the days before), and the consultant sees that in the panel. After a tap in a list a bar says what was marked and takes it back for 8 seconds (`src/components/Undo.jsx`).
+| Part | Folder | Command |
+| --- | --- | --- |
+| Backend | `backend` | `.\mvnw.cmd test` |
+| Consultant panel | `admin-panel` | `npm test` and `npm run lint` |
+| Farmer app | `farmer-app` | `npm test` and `npm run lint` |
 
-- **Your farm doctor**: buttons to call the consultant or write on WhatsApp, on the home, spray, visit and My farm screens (`src/components/Doctor.jsx`). The phone remembers the number, so it is on the login screen after a logout too.
-- **Shopping list** (hidden for now, no screen leads to it; `src/components/ShoppingItem.jsx` brings it back): the products of all sprays still to be given in the next 7 or 15 days or later, added up over the plots (`src/lib/shopping.js`). The farmer ticks what is bought and sends the rest to the shop. The ticks stay on that phone. When the consultant changes an amount, that product has to be ticked again.
-- **New advice**: a card at the top of Home for every visit of the last 15 days that the farmer has not opened yet, with the plot and the number of sprays and drip fertilizers (`src/components/NewAdvice.jsx`). It goes away when the visit is opened, and the list of visits marks the same ones as New. Which visits were opened is kept on that phone only (`src/lib/useSeen.js`). It shows when the app is open; it is not a message to a closed app. A visit that is changed after it was opened does not come back.
-- **Reminders**: at 7 pm the evening before and at 6 am on the day of a spray or drip fertilizer that is not marked as given (`src/lib/reminders.js`). The phone keeps them itself, so they come without internet. A change of the consultant reaches them the next time the app is opened with internet. One switch in My farm turns them on or off. Android may show them some minutes late to save the battery.
-- **Without internet**: the app keeps the last answers of the server in a file only it can read (`src/lib/kept.js`), opens with them, and says from when they are. A spray marked as given waits on the phone with its date and is sent when the server can be reached (`src/lib/useMarks.js`). A forecast older than 12 hours is not shown. Logging in, feedback and changing the password need internet. At logout the kept answers are deleted; marks that wait are not. In Expo Go the app itself comes from the computer, so opening it with no connection at all works only in an installed app.
-- **Mix the tank**: the farmer picks the size of the pump, drum or tractor tank, and the app says how much of each product goes into each tank (`src/lib/mix.js`).
-- **Weather** (`src/app/weather.jsx`): now, wind with gusts and direction, three days, and each hour. Arrows show where the wind blows to. When the farmer allows it, the weather is from where the phone is, rounded to about 5 km before it leaves the phone; otherwise from the village. The best time to spray always uses the village, because the plots are there.
-- **Best time to spray**: from the hourly weather at the village (`src/lib/weather.js`). An hour is bad with rain in it or in the next three hours (60% chance), wind over 15 km/h, or air so hot and dry that drops dry up (Delta T over 10).
-- **Your vine now**: photos of the grape stages by days after the fruit pruning, August to December (`src/lib/season.js`). The days follow the [Indian Government guidelines for grapes](https://plantauthority.gov.in/sites/default/files/dgrapes_1.pdf) for Thompson Seedless at Pune; the consultant should confirm them.
-
-The backend gets the weather from [WeatherAPI.com](https://www.weatherapi.com/). Its [free plan](https://www.weatherapi.com/pricing) allows business use, gives 3 days and 100,000 questions a month, and needs a key: make one at [weatherapi.com/signup](https://www.weatherapi.com/signup), put it in `backend/.env` as `WEATHER_KEY`, and restart the backend. Without a key the app works, but shows no weather. Farmers near one place share an answer for 50 minutes, and only the place is sent, nothing about the farmer. Their [terms](https://www.weatherapi.com/terms.aspx) ask that the app names them, says that a forecast can be wrong (`WeatherSource.jsx`), and uses one key for one app only.
-
-Their search does not know many villages, so the backend finds the village itself, by village, taluka and district, in its own list: 90,000 villages and hamlets of Maharashtra, and the talukas and districts of all India (`backend/src/main/resources/places/india.tsv`, made by `backend/tools/make_places.py`). The list is from [GeoNames](https://www.geonames.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and from the [PMGSY Rural Connectivity Datasets](https://geosadak-pmgsy.nic.in/opendata/) 2022 of the Ministry of Rural Development, published under the [Government Open Data License - India](https://data.gov.in/government-open-data-license-india). Other ways to write a name are understood when only one village in the taluka fits: Vansagaon is Vanasgaon. A village that is not in the list gets the weather of its taluka, or else its district; the Villages page of the panel shows which ones, and offers names that are almost the same. Without taluka and district there is no weather for the village, because many villages share a name.
-
-The pictures in `farmer-app/assets/photos` and `season` are free to use under the [Pexels licence](https://www.pexels.com/license/). Three photos are not from there but were given for this project: `farm/vineyard.webp`, on the home and the login screen of the app (made larger from 580 x 344), `farm/spraying.webp`, on the Sprays tab (a part of a picture of 1000 x 901, with a Kubota tractor), and `admin-panel/public/farm.webp`, on the panel's login page (made larger from 738 x 414). Ask their photographers before the project is published, if they are not your own. `photos` holds the crops: [green grapes](https://www.pexels.com/photo/3987401/), [black grapes](https://www.pexels.com/photo/8627567/), [onion](https://www.pexels.com/photo/13982569/), [tomato](https://www.pexels.com/photo/11229095/), [chilli](https://www.pexels.com/photo/5505092/), [pomegranate](https://www.pexels.com/photo/7156059/), [mango](https://www.pexels.com/photo/7156058/), [citrus](https://www.pexels.com/photo/51958/), [banana](https://www.pexels.com/photo/5945846/), [corn](https://www.pexels.com/photo/5678107/), [cotton](https://www.pexels.com/photo/7784598/), [grain](https://www.pexels.com/photo/6054505/), [cane](https://www.pexels.com/photo/7457175/), [field](https://www.pexels.com/photo/31908568/) by Jonathan David. `season` holds the grape stages: [buds](https://www.pexels.com/photo/22845558/), [shoots](https://www.pexels.com/photo/4423759/), [flowers](https://www.pexels.com/photo/16254818/), [small berries](https://www.pexels.com/photo/38277675/), [green berries](https://www.pexels.com/photo/6489360/), [soft berries](https://www.pexels.com/photo/10613867/), [ripe berries](https://www.pexels.com/photo/39367396/), [berries taking colour](https://www.pexels.com/photo/37773071/), [black grapes](https://www.pexels.com/photo/39351/). The app picks the picture from the crop's name and variety (`src/lib/crops.js`); an unknown crop gets the green field. To use your own, replace the file and keep its name.
-
-The app finds the backend on the computer that runs `npm start`. For another address, set `EXPO_PUBLIC_API_URL` before starting.
-The Listen button uses the voices installed on the phone. When there is no Marathi voice, the Hindi one reads the Marathi text.
-
-Check the app with `npm test` and `npm run lint`.
-
-## Test the backend
-
-From the `backend` folder run `.\mvnw.cmd test`. Tests start their own temporary PostgreSQL and never use your database.
+The backend tests start their own temporary PostgreSQL and never use your database. They cover money, visits, permissions, the weather, database changes, strange input and two people working at the same moment.
 
 ## API
 
-Log in with `POST /api/auth/login`, then send `Authorization: Bearer <token>`.
+Log in with `POST /api/auth/login` and send the token with every other request: `Authorization: Bearer <token>`. Errors come as JSON with a `detail` that can be shown to the user.
 
-| Who | Paths |
+**Everyone**
+
+| Method and path | What it does |
 | --- | --- |
-| Everyone | `/api/auth/login`, `/api/auth/me`, `/api/auth/change-password` |
-| Consultant | `/api/dashboard`, `/api/villages`, `/api/crops`, `/api/products`, `/api/farmers`, `/api/farmers/{id}/plots`, `/api/farmers/{id}/account`, `/api/farmers/{id}/payments`, `/api/farmers/{id}/sprays`, `/api/accounts`, `/api/visits`, `/api/schedule`, `/api/feedback`, `/api/contact` |
-| Farmer | `/api/me/profile`, `/api/me/sprays`, `/api/me/visits`, `/api/me/account`, `/api/me/contact`, `/api/me/feedback` |
+| `POST /api/auth/login` | Log in with mobile number and password |
+| `GET /api/auth/me` | Who is logged in |
+| `POST /api/auth/change-password` | Change the own password. Other devices are logged out. |
+
+**Consultant**
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /api/dashboard` | All numbers, with `from` and `to` for payments |
+| `GET, POST /api/farmers` | List and search, register |
+| `POST /api/farmers/registered` | Which mobile numbers are registered already |
+| `GET, PUT /api/farmers/{id}` | One farmer |
+| `POST /api/farmers/{id}/reset-password` | New first password |
+| `POST /api/farmers/{id}/plots` | Add a plot |
+| `PUT, DELETE /api/farmers/{id}/plots/{plotId}` | Correct or remove a plot |
+| `POST /api/farmers/{id}/plots/{plotId}/renew` | Next yearly agreement |
+| `GET /api/accounts` | Fees and payments of all farmers |
+| `GET /api/farmers/{id}/account` | Agreements, payments and balance of one farmer |
+| `POST /api/farmers/{id}/payments` | Add a payment |
+| `POST /api/farmers/{id}/payments/{paymentId}/void` | Cancel a payment |
+| `GET /api/farmers/{id}/payments/{paymentId}/photo` | Photo of a payment |
+| `GET, POST /api/visits` | List and record visits |
+| `GET, PUT, DELETE /api/visits/{id}` | One visit |
+| `GET /api/farmers/{id}/sprays` | Spray diary |
+| `PUT /api/sprays/{id}` | Correct one spray |
+| `GET, POST /api/schedule` | Next visits: see and plan |
+| `GET, POST /api/villages` and `PUT, DELETE /api/villages/{id}` | Villages |
+| `GET /api/villages/similar` | Village names that are almost the same |
+| `GET, POST /api/crops` and `PUT /api/crops/{id}` | Crops, varieties and fees |
+| `GET, POST /api/products` and `PUT /api/products/{id}` | Products |
+| `GET /api/feedback` and `GET /api/feedback/summary` | Feedback |
+| `GET, PUT /api/contact` | Number that farmers can call |
+
+**Farmer**, only for their own farm
+
+| Method and path | What it does |
+| --- | --- |
+| `GET /api/me/profile` | Farmer, plots and next visit |
+| `GET /api/me/visits` and `GET /api/me/visits/{id}` | Visits |
+| `GET /api/me/sprays` | All sprays and drip fertilizer |
+| `PUT /api/me/sprays/{id}/done` | Mark as given or not given |
+| `GET /api/me/account` | Fees and payments |
+| `GET /api/me/weather` | Forecast for the village, or for `lat` and `lon` |
+| `GET /api/me/contact` | Number of the consultant |
+| `GET, POST /api/me/feedback` | Feedback |
+
+## Rules and limits
+
+**Advice**
+
+- The pruning or planting day is day 0.
+- Doses are written for 200 litres unless another amount is given, and the total for the plot's water is worked out. `ppm` is a strength, so it stays the same for any amount of water.
+- For drip fertilizer without water, the full amount for the plot is written.
+- A spray cannot be before its visit, and a farmer can mark it as given only on its day or later.
+
+**Money**
+
+- The fee is acres multiplied by the fee per acre, for one year. A new crop fee counts only for new agreements.
+- A payment cannot be more than what is still open, and not be dated in the future.
+- The same payment or visit sent twice within 10 minutes is saved once. If a farmer really pays the same amount again, write that in the note.
+
+**Safety**
+
+- Passwords are stored only as a hash. After 5 wrong tries a number is locked for 15 minutes.
+- A farmer sees only their own farm, and a consultant only their own farmers.
+- A new password, or making a farmer inactive, ends the login at once.
+- Dates more than 10 years back or 3 years ahead are refused, to catch a wrongly typed year. A farmer can have at most 99 plots of one crop.
+
+**Not there yet**
+
+- Messages to a phone while the app is closed
+- A photo of a problem, sent by the farmer
+- PDF reports and receipts
+- An installable app file (APK) and an online server
+
+## How it works
+
+### Farmer app
+
+- **Offline** (`src/lib/kept.js`, `src/lib/useMarks.js`): the app keeps the last answers of the server in a file only it can read, and says from when they are. A spray marked as given waits on the phone with its date until the server can be reached. A forecast older than 12 hours is not shown. Logging in, feedback and changing the password need internet. In Expo Go the app itself comes from the computer, so opening it with no connection at all works only in an installed app.
+- **Reminders** (`src/lib/reminders.js`): at 7 pm the evening before and at 6 am on the day, for what is not marked as given. The phone keeps them itself. A change by the consultant reaches them the next time the app is opened with internet. Android may show them some minutes late to save the battery.
+- **Best time to spray** (`src/lib/weather.js`): an hour is bad with rain in it or in the next three hours (60% chance), wind over 15 km/h, or air so hot and dry that drops dry up (Delta T over 10).
+- **Grape stages** (`src/lib/season.js`): the days after the fruit pruning, August to December, follow the [Indian Government guidelines for grapes](https://plantauthority.gov.in/sites/default/files/dgrapes_1.pdf) for Thompson Seedless at Pune. The consultant should confirm them.
+- **New advice** (`src/lib/useSeen.js`): which visits were opened is kept on that phone only. A visit that is changed after it was opened does not come back as new.
+- **Listen** uses the voices on the phone. When there is no Marathi voice, the Hindi one reads the Marathi text.
+- **Look:** colours and fonts are in `src/lib/theme.js`, movement in `src/components/motion.jsx`, and cards and the page head in `src/components/ui.jsx`. Things that move stand still when the phone is set to less motion.
+- **Crop photos:** The app picks the picture from the crop's name and variety (`src/lib/crops.js`); an unknown crop gets the green field. To use your own, replace the file and keep its name. The panel has small copies in `admin-panel/public/crops`.
+- **Shopping list:** built but hidden for now, so no screen leads to it (`src/lib/shopping.js`).
+
+### Consultant panel
+
+- **Excel import** (`src/pages/ImportFarmers.jsx`, `src/lib/farmersFile.js`): the file is read in the browser and never sent. The farmers go through the same `POST /api/farmers` as the form. Farmers who are registered already are left out, so a corrected file can be used again. The first passwords are in a list that is downloaded at the end and cannot be seen again later.
+- **Payment photos** are made smaller in the browser and kept in the database.
+- **Speaking product names** needs Chrome or Edge, internet and permission for the microphone. Browsers allow that only on `localhost` or an `https` address.
+- **Look:** the colours are in `src/index.css`.
+
+### Weather
+
+The backend asks [WeatherAPI.com](https://www.weatherapi.com/). Its [free plan](https://www.weatherapi.com/pricing) allows business use and gives 3 days and 100,000 questions a month. Farmers near one place share an answer for 50 minutes, and only the place is sent, nothing about the farmer. When the farmer allows it, the app uses the place of the phone, rounded to about 5 km. The best time to spray always uses the village, because the plots are there. Villages close to each other often get the same numbers.
+
+WeatherAPI.com does not know many villages, so the backend finds the place in its own list: 90,000 villages and hamlets of Maharashtra, and the talukas and districts of all India (`backend/src/main/resources/places/india.tsv`, made by `backend/tools/make_places.py`). Other ways to write a name are understood when only one village in the taluka fits. A village that is not in the list gets the weather of its taluka, or else of its district. Write the taluka and district of every village, because many villages share a name.
+
+### Database
+
+Flyway runs the files in `backend/src/main/resources/db/migration` in order. Never change a file that has already run. Add a new one with the next number instead.
+
+## Going online
+
+The project is not online yet. A server needs PostgreSQL, Java 21, an `https` address and a daily backup of the database.
+
+- **Backend:** `.\mvnw.cmd package` creates the program in `backend/target/`. Start it with `java -jar`, from the folder that holds `.env`. Use a new `JWT_SECRET` and strong passwords.
+- **Panel:** `npm run build` creates the files to host in `admin-panel/dist/`. When the API has another address, set `VITE_API_URL` for the build and `CORS_ALLOWED_ORIGINS` in the backend.
+- **App:** set `EXPO_PUBLIC_API_URL` to the `https` address of the API when the app is built.
+
+## Problems and answers
+
+| Problem | Answer |
+| --- | --- |
+| Port 8080 is already in use | The backend is already running in another terminal. Stop it there with `Ctrl + C`. |
+| The backend does not start and names the database | Check that PostgreSQL runs, that the database exists, and the three `DB_` values in `.env`. Write a backslash as `\\`. |
+| "No consultant exists yet" in the backend | Fill in the three `CONSULTANT_` values and restart. |
+| A page of the panel does not open after an update | Restart the backend, then load the page again. |
+| The phone does not load the app | Phone and computer must be on the same Wi-Fi. Allow ports 8080 and 8081 in the computer's firewall for private networks. |
+| `npm install` fails in `farmer-app` | Use `npm install --legacy-peer-deps`. |
+| The app shows no weather | Set `WEATHER_KEY` and restart the backend. Check the taluka and district of the village in the panel. |
+| "Too many wrong attempts" at login | Wait 15 minutes. |
+
+## Credits and licences
+
+**Weather:** forecasts are from [WeatherAPI.com](https://www.weatherapi.com/). Their [terms](https://www.weatherapi.com/terms.aspx) ask that the app names them, says that a forecast can be wrong (`WeatherSource.jsx`), and uses one key for one app only.
+
+**Villages:** the list is from [GeoNames](https://www.geonames.org/) ([CC BY 4.0](https://creativecommons.org/licenses/by/4.0/)) and from the [PMGSY Rural Connectivity Datasets](https://geosadak-pmgsy.nic.in/opendata/) 2022 of the Ministry of Rural Development, published under the [Government Open Data License - India](https://data.gov.in/government-open-data-license-india).
+
+**Photos:** The pictures in `farmer-app/assets/photos` and `season` are free to use under the [Pexels licence](https://www.pexels.com/license/). Three photos are not from there but were given for this project: `farm/vineyard.webp`, on the home and the login screen of the app (made larger from 580 x 344), `farm/spraying.webp`, on the Sprays tab (a part of a picture of 1000 x 901, with a Kubota tractor), and `admin-panel/public/farm.webp`, on the panel's login page (made larger from 738 x 414). If they are not your own, ask their photographers before the project is published. `photos` holds the crops: [green grapes](https://www.pexels.com/photo/3987401/), [black grapes](https://www.pexels.com/photo/8627567/), [onion](https://www.pexels.com/photo/13982569/), [tomato](https://www.pexels.com/photo/11229095/), [chilli](https://www.pexels.com/photo/5505092/), [pomegranate](https://www.pexels.com/photo/7156059/), [mango](https://www.pexels.com/photo/7156058/), [citrus](https://www.pexels.com/photo/51958/), [banana](https://www.pexels.com/photo/5945846/), [corn](https://www.pexels.com/photo/5678107/), [cotton](https://www.pexels.com/photo/7784598/), [grain](https://www.pexels.com/photo/6054505/), [cane](https://www.pexels.com/photo/7457175/), [field](https://www.pexels.com/photo/31908568/) by Jonathan David. `season` holds the grape stages: [buds](https://www.pexels.com/photo/22845558/), [shoots](https://www.pexels.com/photo/4423759/), [flowers](https://www.pexels.com/photo/16254818/), [small berries](https://www.pexels.com/photo/38277675/), [green berries](https://www.pexels.com/photo/6489360/), [soft berries](https://www.pexels.com/photo/10613867/), [ripe berries](https://www.pexels.com/photo/39367396/), [berries taking colour](https://www.pexels.com/photo/37773071/), [black grapes](https://www.pexels.com/photo/39351/).
+
+**This project:** no licence has been chosen yet, so all rights stay with its owner.
