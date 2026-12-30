@@ -2,9 +2,14 @@ package com.agriconnect;
 
 import static org.assertj.core.api.Assertions.assertThat;
 
+import java.nio.charset.StandardCharsets;
+import java.time.Instant;
+import java.util.Base64;
 import java.util.List;
 
 import org.junit.jupiter.api.Test;
+
+import com.jayway.jsonpath.JsonPath;
 
 class AccessControlTest extends ApiTestBase {
 
@@ -122,6 +127,27 @@ class AccessControlTest extends ApiTestBase {
                 .formatted(mobile, village, TODAY)));
         assertThat(get("/api/me/profile", token).status()).isEqualTo(401);
         assertThat(login(mobile, "again123").status()).isEqualTo(401);
+    }
+
+    @Test
+    void farmersStayLoggedInLongerThanConsultants() {
+        String consultant = newConsultant();
+        String mobile = newMobile();
+        ok(post("/api/farmers", consultant, farmerJson("Me", mobile, newVillage(consultant, "Ozar"))));
+        String farmer = loginToken(mobile, PASSWORD);
+        String afterNewPassword = ok(post("/api/auth/change-password", farmer,
+                "{\"currentPassword\":\"" + PASSWORD + "\",\"newPassword\":\"brandnew1\"}")).get("$.token");
+
+        assertThat(daysLeft(consultant)).isEqualTo(7);
+        assertThat(daysLeft(farmer)).isEqualTo(90);
+        assertThat(daysLeft(afterNewPassword)).isEqualTo(90);
+    }
+
+    /** Read from the token itself, because that is what the server checks later. */
+    private static long daysLeft(String token) {
+        String claims = new String(Base64.getUrlDecoder().decode(token.split("\\.")[1]), StandardCharsets.UTF_8);
+        long expires = JsonPath.<Number>read(claims, "$.exp").longValue();
+        return Math.round((expires - Instant.now().getEpochSecond()) / 86400.0);
     }
 
     @Test

@@ -61,7 +61,8 @@ abstract class ApiTestBase {
         registry.add("spring.datasource.username", () -> "postgres");
         registry.add("spring.datasource.password", () -> "postgres");
         registry.add("app.jwt.secret", () -> "test-secret-test-secret-test-secret-1234");
-        registry.add("app.jwt.ttl", () -> "1h");
+        registry.add("app.jwt.ttl", () -> "7d");
+        registry.add("app.jwt.farmer-ttl", () -> "90d");
         registry.add("app.weather.places-url", () -> WeatherTest.STUB + "/places");
         registry.add("app.weather.forecast-url", () -> WeatherTest.STUB + "/forecast");
         registry.add("app.weather.key", () -> "");
