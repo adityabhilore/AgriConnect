@@ -164,8 +164,8 @@ function GivenButton({ spray, wide }) {
 }
 
 /** A spray as a ticket: its date on the coloured stub, and what is given on it. `behind` is the colour the ticket lies on.
- * `sorted` is for lists of one kind, which need no "Drip fertilizer" on every ticket. */
-export function Ticket({ spray, behind = colors.page, sorted, onPress }) {
+ * `sorted` is for lists of one kind, which need no "Drip fertilizer" on every ticket. `plain` is without the button to mark it as given. */
+export function Ticket({ spray, behind = colors.page, sorted, plain, onPress }) {
   const { w, lang } = useLang()
   const narrow = useWindowDimensions().width < 380
   const drip = isDrip(spray)
@@ -210,7 +210,7 @@ export function Ticket({ spray, behind = colors.page, sorted, onPress }) {
           </View>
         )}
       </Tap>
-      {(state === 'today' || state === 'missed') && <GivenButton spray={spray} wide={narrow} />}
+      {!plain && (state === 'today' || state === 'missed') && <GivenButton spray={spray} wide={narrow} />}
     </View>
   )
 }

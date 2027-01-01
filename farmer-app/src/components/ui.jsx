@@ -1,8 +1,8 @@
-import { useFocusEffect, useRouter } from 'expo-router'
+import { useFocusEffect, usePathname, useRouter } from 'expo-router'
 import { setStatusBarStyle } from 'expo-status-bar'
 import { ArrowLeft, ChevronRight, CircleCheck, Info, TriangleAlert } from 'lucide-react-native'
 import { useCallback, useId, useState } from 'react'
-import { ActivityIndicator, Image, Pressable, RefreshControl, StyleSheet, TextInput, View } from 'react-native'
+import { ActivityIndicator, Image, KeyboardAvoidingView, Pressable, RefreshControl, StyleSheet, TextInput, View } from 'react-native'
 import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Svg, { Defs, LinearGradient, Rect, Stop } from 'react-native-svg'
@@ -38,7 +38,7 @@ export function Button({ quiet, busy, icon: Icon, children, style, ...props }) {
   )
 }
 
-export function Input({ label, hint, style, ...props }) {
+export function Input({ label, hint, style, onBlur, ...props }) {
   const [focused, setFocused] = useState(false)
   return (
     <View style={{ gap: 6 }}>
@@ -46,7 +46,10 @@ export function Input({ label, hint, style, ...props }) {
       <TextInput
         accessibilityLabel={label}
         onFocus={() => setFocused(true)}
-        onBlur={() => setFocused(false)}
+        onBlur={() => {
+          setFocused(false)
+          onBlur?.()
+        }}
         style={[styles.input, focused && { borderColor: colors.vine, borderWidth: 2.5, paddingHorizontal: 16.5, backgroundColor: colors.white }, style]}
         {...props}
       />
@@ -240,10 +243,12 @@ function Corner({ photo }) {
  * else green fields, or a small photo in the `corner`. The title is on it, `head` is what comes under the title, and the first card lies half over its edge.
  * `shade` is how dark the bottom of the picture gets under the title.
  * `right` goes next to the back button, `foot` stays in view at the bottom. `query` adds pull-to-refresh, `tab` is for pages above the footer.
+ * `onBack` is for a page with steps of its own. `typing` keeps the fields of a long form above the keyboard.
  */
-export function Page({ title, detail, back, right, photo, scene, sceneHeight = 330, corner, shade = 0.76, titleSize = 34, head, foot, tab, query, children }) {
+export function Page({ title, detail, back, right, photo, scene, sceneHeight = 330, corner, shade = 0.76, titleSize = 34, head, foot, tab, query, onBack, typing, children }) {
   const insets = useSafeAreaInsets()
   const router = useRouter()
+  const home = usePathname().startsWith('/doctor') ? '/doctor' : '/'
   const { w } = useLang()
   const [refreshing, setRefreshing] = useState(false)
   const pictured = Boolean(photo || scene)
@@ -260,7 +265,7 @@ export function Page({ title, detail, back, right, photo, scene, sceneHeight = 3
     setRefreshing(false)
   }
   return (
-    <View style={{ flex: 1, backgroundColor: colors.page }}>
+    <KeyboardAvoidingView enabled={Boolean(typing)} behavior="padding" style={{ flex: 1, backgroundColor: colors.page }}>
       <Animated.ScrollView
         onScroll={scroll}
         scrollEventThrottle={16}
@@ -286,7 +291,7 @@ export function Page({ title, detail, back, right, photo, scene, sceneHeight = 3
             {(back || right) && (
               <Row style={{ justifyContent: 'space-between', minHeight: 50 }} pointerEvents="box-none">
                 {back && (
-                  <Tap accessibilityLabel={w.back} onPress={() => (router.canGoBack() ? router.back() : router.replace('/'))} style={styles.back}>
+                  <Tap accessibilityLabel={w.back} onPress={() => (onBack ? onBack() : router.canGoBack() ? router.back() : router.replace(home))} style={styles.back}>
                     <ArrowLeft size={27} color={colors.ink} strokeWidth={2.3} />
                   </Tap>
                 )}
@@ -312,7 +317,7 @@ export function Page({ title, detail, back, right, photo, scene, sceneHeight = 3
         <View style={[styles.width, { marginTop: -34, gap: 18, paddingBottom: tab || foot ? 28 : insets.bottom + 36 }]}>{children}</View>
       </Animated.ScrollView>
       {foot && <View style={[styles.foot, { paddingBottom: insets.bottom + 14 }]}>{foot}</View>}
-    </View>
+    </KeyboardAvoidingView>
   )
 }
 

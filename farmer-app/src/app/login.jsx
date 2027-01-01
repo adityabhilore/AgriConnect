@@ -4,7 +4,7 @@ import { View } from 'react-native'
 import Gate, { Enter, Field } from '../components/Gate'
 import { Tap } from '../components/motion'
 import { Note, Row, T } from '../components/ui'
-import { NotAFarmer, useAuth } from '../lib/auth'
+import { useAuth } from '../lib/auth'
 import { call, useLastDoctor, whatsapp } from '../lib/doctor'
 import { cleanMobile } from '../lib/format'
 import { errorText, useLang } from '../lib/lang'
@@ -62,7 +62,7 @@ export default function Login() {
     }
   }
   // Kept as an error, not text, so it follows a change of language
-  const message = error && (error instanceof NotAFarmer ? w.onlyFarmers : [400, 401].includes(error.status) ? w.wrongLogin : errorText(error, w))
+  const message = error && ([400, 401].includes(error.status) ? w.wrongLogin : errorText(error, w))
   return (
     <Gate title="AgriConnect" size={42} detail={w.tagline}>
       <View style={{ gap: 14 }}>

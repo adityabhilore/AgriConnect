@@ -48,7 +48,7 @@ export function OfflineLine() {
   const { w, lang } = useLang()
   const client = useQueryClient()
   const online = useOnline()
-  const at = client.getQueryState(['sprays'])?.dataUpdatedAt
+  const at = (client.getQueryState(['sprays']) ?? client.getQueryState(['doctor', 'schedule']))?.dataUpdatedAt
   if (online || !at) return null
   const [date, time] = indiaTime(at).split('T')
   const [hour, minute] = time.split(':')
