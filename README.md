@@ -169,6 +169,10 @@ This file holds passwords. It is left out of Git and must stay that way.
 
 The backend tests start their own temporary PostgreSQL and never use your database. They cover money, visits, permissions, the weather, database changes, strange input and two people working at the same moment.
 
+### Automatic tests on GitHub
+
+GitHub runs all of these by itself after every push, on every branch, and also builds the three parts (`.github/workflows/tests.yml`). The result is on the **Actions** page of the repository and on the pull request. Merge only when all three checks are green. No passwords or keys are needed for it.
+
 ## API
 
 Log in with `POST /api/auth/login` and send the token with every other request: `Authorization: Bearer <token>`. Errors come as JSON with a `detail` that can be shown to the user.

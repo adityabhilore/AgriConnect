@@ -1,0 +1,96 @@
+# Runs by itself on GitHub for every push, on every branch.
+# It needs no passwords or keys: the backend tests start their own temporary database.
+name: Tests
+
+on:
+  push:
+  workflow_dispatch: # the "Run workflow" button on the Actions page
+
+permissions:
+  contents: read
+
+# A newer push to the same branch stops the older run. On main every run finishes.
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: ${{ github.ref != 'refs/heads/main' }}
+
+jobs:
+  backend:
+    name: Backend
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: backend
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 21
+          cache: maven
+      - name: Test and build
+        run: ./mvnw --batch-mode --no-transfer-progress verify
+      - name: Keep the test reports when something failed
+        if: failure()
+        uses: actions/upload-artifact@v7
+        with:
+          name: backend-test-reports
+          path: backend/target/surefire-reports
+          if-no-files-found: ignore
+          retention-days: 7
+
+  panel:
+    name: Consultant panel
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: admin-panel
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: admin-panel/package-lock.json
+      - name: Install
+        run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Check the code
+        run: npm run lint
+      - name: Test
+        run: npm test
+      - name: Build
+        run: npm run build
+
+  app:
+    name: Farmer app
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    defaults:
+      run:
+        working-directory: farmer-app
+    env:
+      EXPO_NO_TELEMETRY: 1
+      EXPO_PUBLIC_API_URL: https://api.example.com # never called, the build only needs an address
+    steps:
+      - uses: actions/checkout@v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: farmer-app/package-lock.json
+      - name: Install
+        run: npm ci --legacy-peer-deps --ignore-scripts --no-audit --no-fund
+      - name: Check the code
+        run: npm run lint
+      - name: Test
+        run: npm test
+      - name: Build for Android and the browser preview
+        run: npx expo export --platform android --platform web
