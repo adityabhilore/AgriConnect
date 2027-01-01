@@ -2,8 +2,10 @@ import { useQuery, useQueryClient } from '@tanstack/react-query'
 import { useEffect } from 'react'
 import { today } from './format'
 import { allVisits, useVisits } from './queries'
+import { unreadIds } from './messages'
 import { unseen, withSeen } from './seen'
 import { storage } from './storage'
+import { useMessages, useRead } from './useMessages'
 
 const KEY = 'agriconnect.seen'
 const seen = {
@@ -19,9 +21,14 @@ export function useNewVisits() {
   return visits && opened ? unseen(allVisits(visits), opened, today()) : []
 }
 
-/** Remembers that this visit was opened */
+/** Remembers that this visit was opened. The messages about it are read then too. */
 export function useOpened(id) {
   const client = useQueryClient()
+  const messages = useMessages().data
+  const read = useRead()
+  useEffect(() => {
+    if (id !== undefined && messages) read(unreadIds(messages, id))
+  }, [id, messages, read])
   useEffect(() => {
     if (id === undefined) return
     client.ensureQueryData(seen).then((before) => {

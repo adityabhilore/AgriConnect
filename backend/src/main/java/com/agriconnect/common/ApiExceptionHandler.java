@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RestControllerAdvice;
 import org.springframework.web.context.request.WebRequest;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
 
+import jakarta.persistence.EntityNotFoundException;
 import lombok.extern.slf4j.Slf4j;
 
 /** Every error leaves the API as a ProblemDetail; clients show its "detail". */
@@ -31,8 +32,8 @@ public class ApiExceptionHandler extends ResponseEntityExceptionHandler {
     }
 
     /** Two people changed the same record at the same moment, or one deleted what the other was saving. */
-    @ExceptionHandler(OptimisticLockingFailureException.class)
-    ProblemDetail handleChangedMeanwhile(OptimisticLockingFailureException ex) {
+    @ExceptionHandler({OptimisticLockingFailureException.class, EntityNotFoundException.class})
+    ProblemDetail handleChangedMeanwhile(RuntimeException ex) {
         log.warn("Changed at the same moment: {}", ex.getMessage());
         return ProblemDetail.forStatusAndDetail(HttpStatus.CONFLICT,
                 "Somebody else changed or deleted this a moment ago. Open it again and check.");

@@ -27,6 +27,7 @@ import com.agriconnect.farmer.FarmerDtos.PlotDto;
 import com.agriconnect.farmer.FarmerDtos.RenewRequest;
 import com.agriconnect.farmer.FarmerDtos.UpdateFarmerRequest;
 import com.agriconnect.farmer.FarmerDtos.UpdatePlotRequest;
+import com.agriconnect.message.MessageService;
 import com.agriconnect.payment.AccountService;
 import com.agriconnect.user.AppUser;
 import com.agriconnect.user.PasswordService;
@@ -55,6 +56,7 @@ public class FarmerService {
     private final PasswordService passwords;
     private final BalanceReader balances;
     private final AccountService accounts;
+    private final MessageService messages;
     private final PlotLabels labels;
     private final PlotSeason season;
     private final Clock clock;
@@ -123,7 +125,11 @@ public class FarmerService {
         farmer.setVillage(findVillage(consultantId, request.villageId()));
         farmer.setAddress(Text.clean(request.address()));
         farmer.setVisitIntervalDays(request.visitIntervalDays());
+        Farmer.Plan before = farmer.plan();
         farmer.planVisit(request.nextVisitDate(), request.nextVisitFrom(), request.nextVisitTo());
+        if (!before.equals(farmer.plan())) {
+            messages.aboutNextVisit(List.of(farmerId));
+        }
         return detail(farmer);
     }
 

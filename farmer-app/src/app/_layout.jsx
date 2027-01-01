@@ -10,6 +10,7 @@ import { useEffect } from 'react'
 import { SafeAreaProvider } from 'react-native-safe-area-context'
 import { Keeper } from '../components/Offline'
 import Opening from '../components/Opening'
+import Popup from '../components/Popup'
 import Undo from '../components/Undo'
 import { AuthProvider, useAuth } from '../lib/auth'
 import { LangProvider } from '../lib/lang'
@@ -39,6 +40,7 @@ function Screens() {
       <Stack.Protected guard={state === 'in'}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="visits" />
+        <Stack.Screen name="messages" />
         <Stack.Screen name="shopping" />
         <Stack.Screen name="plot/[id]" />
         <Stack.Screen name="spray/[id]" />
@@ -58,6 +60,7 @@ function Screens() {
       </Stack.Protected>
     </Stack>
     {state === 'in' && <Undo />}
+    {state === 'in' && <Popup />}
     <Opening />
     </>
   )

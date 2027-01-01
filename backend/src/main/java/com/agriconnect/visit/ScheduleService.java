@@ -1,11 +1,14 @@
 package com.agriconnect.visit;
 
+import java.sql.ResultSet;
 import java.sql.Types;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.time.LocalTime;
 import java.time.temporal.ChronoUnit;
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.Set;
 
 import org.springframework.jdbc.core.simple.JdbcClient;
@@ -14,6 +17,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import com.agriconnect.common.ApiException;
 import com.agriconnect.farmer.Farmer;
+import com.agriconnect.farmer.Farmer.Plan;
+import com.agriconnect.message.MessageService;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.RequiredArgsConstructor;
@@ -38,6 +43,7 @@ class ScheduleService {
     }
 
     private final JdbcClient jdbc;
+    private final MessageService messages;
     private final Clock clock;
 
     /** Everything overdue or due within the given number of days, earliest first. */
@@ -91,6 +97,17 @@ class ScheduleService {
             }
             Farmer.requireSensibleTime(time.from(), time.to());
         }
+        Map<Long, Plan> before = new HashMap<>();
+        jdbc.sql("""
+                select id, next_visit_date, next_visit_from, next_visit_to from farmers
+                where consultant_id = :consultantId and id in (:ids) order by id for update
+                """)
+                .param("consultantId", consultantId).param("ids", ids)
+                .query((ResultSet rs) -> {
+                    before.put(rs.getLong("id"), new Plan(rs.getObject("next_visit_date", LocalDate.class),
+                            rs.getObject("next_visit_from", LocalTime.class),
+                            rs.getObject("next_visit_to", LocalTime.class)));
+                });
         int planned = jdbc.sql("""
                 update farmers set next_visit_date = :date, next_visit_from = null, next_visit_to = null
                 where consultant_id = :consultantId and id in (:ids)
@@ -101,11 +118,15 @@ class ScheduleService {
         if (planned != ids.size()) {
             throw ApiException.notFound("Farmer"); // and nobody's visit is changed
         }
+        Map<Long, Plan> after = new HashMap<>();
+        ids.forEach(id -> after.put(id, new Plan(date, null, null)));
         for (VisitTime time : times) {
+            after.put(time.farmerId(), new Plan(date, time.from(), time.to()));
             jdbc.sql("update farmers set next_visit_from = :from, next_visit_to = :to where id = :id")
                     .param("from", time.from()).param("to", time.to(), Types.TIME).param("id", time.farmerId())
                     .update();
         }
+        messages.aboutNextVisit(ids.stream().filter(id -> !after.get(id).equals(before.get(id))).toList());
     }
 
     private static Status statusOf(LocalDate next, LocalDate today) {

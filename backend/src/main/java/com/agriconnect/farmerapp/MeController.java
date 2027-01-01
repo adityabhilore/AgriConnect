@@ -21,6 +21,8 @@ import com.agriconnect.farmer.FarmerService;
 import com.agriconnect.feedback.FeedbackService;
 import com.agriconnect.feedback.FeedbackService.FeedbackDto;
 import com.agriconnect.feedback.FeedbackService.FeedbackRequest;
+import com.agriconnect.message.MessageService;
+import com.agriconnect.message.MessageService.MessageDto;
 import com.agriconnect.payment.AccountDtos.AccountDto;
 import com.agriconnect.payment.AccountService;
 import com.agriconnect.security.CurrentUser;
@@ -36,7 +38,9 @@ import com.agriconnect.weather.WeatherService.Forecast;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;
+import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.Size;
 import lombok.RequiredArgsConstructor;
 
 /** Everything the farmer app needs. It only ever returns the logged-in farmer's own records. */
@@ -52,6 +56,7 @@ class MeController {
     private final FeedbackService feedback;
     private final WeatherService weather;
     private final ContactService contact;
+    private final MessageService messages;
 
     @GetMapping("/profile")
     FarmerDetail profile(@AuthenticationPrincipal CurrentUser me) {
@@ -88,6 +93,20 @@ class MeController {
     SprayDto markSpray(@AuthenticationPrincipal CurrentUser me, @PathVariable Long id,
             @Valid @RequestBody DoneRequest body) {
         return sprays.mark(me.id(), id, body.done(), body.on());
+    }
+
+    record ReadRequest(@NotEmpty @Size(max = 100) List<@NotNull Long> ids) {
+    }
+
+    @GetMapping("/messages")
+    List<MessageDto> messages(@AuthenticationPrincipal CurrentUser me) {
+        return messages.listByUser(me.id());
+    }
+
+    @PutMapping("/messages/read")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void readMessages(@AuthenticationPrincipal CurrentUser me, @Valid @RequestBody ReadRequest body) {
+        messages.read(me.id(), body.ids());
     }
 
     /** At the village, or where the phone is when the farmer allows that. A place outside India is not used. */
