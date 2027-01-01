@@ -84,6 +84,15 @@ const en = {
   bought: 'Bought',
   sendToShop: 'Send to the shop',
 
+  messages: 'Messages',
+  newMessages: (n) => `${n} new ${n === 1 ? 'message' : 'messages'}`,
+  noMessages: 'No messages yet',
+  noMessagesWhy: 'When your farm doctor saves a visit or plans the next one, you see it here.',
+  visitSaved: 'New advice from your farm doctor',
+  visitChanged: 'Your farm doctor changed the advice',
+  visitPlanned: "Your farm doctor's next visit",
+  close: 'Close',
+
   nextVisit: 'Next visit',
   visitIn: (n) => (n === 0 ? 'Today' : n === 1 ? 'Tomorrow' : `In ${n} days`),
   visitLate: (n) => `${n} ${n === 1 ? 'day' : 'days'} late`,
@@ -324,6 +333,15 @@ const mr = {
   bought: 'खरेदी झाली',
   sendToShop: 'दुकानाला पाठवा',
 
+  messages: 'संदेश',
+  newMessages: (n) => `${n} ${n === 1 ? 'नवीन संदेश' : 'नवीन संदेश आले'}`,
+  noMessages: 'अजून संदेश नाहीत',
+  noMessagesWhy: 'डॉक्टरांनी भेटीची नोंद केली किंवा पुढील भेट ठरवली की ते येथे दिसेल.',
+  visitSaved: 'शेती डॉक्टरांचा नवीन सल्ला',
+  visitChanged: 'शेती डॉक्टरांनी सल्ला बदलला',
+  visitPlanned: 'शेती डॉक्टरांची पुढील भेट',
+  close: 'बंद करा',
+
   nextVisit: 'पुढील भेट',
   visitIn: (n) => (n === 0 ? 'आज' : n === 1 ? 'उद्या' : `${n} दिवसांनी`),
   visitLate: (n) => `${n} दिवस उशीर`,
@@ -563,6 +581,15 @@ const hi = {
   tickBought: 'दवा या खाद लेने के बाद उस पर दबाएँ',
   bought: 'खरीद लिया',
   sendToShop: 'दुकान को भेजें',
+
+  messages: 'संदेश',
+  newMessages: (n) => `${n} ${n === 1 ? 'नया संदेश' : 'नए संदेश'}`,
+  noMessages: 'अभी कोई संदेश नहीं',
+  noMessagesWhy: 'डॉक्टर विज़िट दर्ज करेंगे या अगली विज़िट तय करेंगे तो यहाँ दिखेगा।',
+  visitSaved: 'खेती डॉक्टर की नई सलाह',
+  visitChanged: 'खेती डॉक्टर ने सलाह बदली',
+  visitPlanned: 'खेती डॉक्टर की अगली विज़िट',
+  close: 'बंद करें',
 
   nextVisit: 'अगली विज़िट',
   visitIn: (n) => (n === 0 ? 'आज' : n === 1 ? 'कल' : `${n} दिन बाद`),

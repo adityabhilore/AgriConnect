@@ -51,6 +51,13 @@ public class Farmer {
     private LocalTime nextVisitFrom;
     private LocalTime nextVisitTo;
 
+    public record Plan(LocalDate date, LocalTime from, LocalTime to) {
+    }
+
+    public Plan plan() {
+        return new Plan(nextVisitDate, nextVisitFrom, nextVisitTo);
+    }
+
     public void planVisit(LocalDate date, LocalTime from, LocalTime to) {
         requireSensibleTime(from, to);
         nextVisitDate = date;

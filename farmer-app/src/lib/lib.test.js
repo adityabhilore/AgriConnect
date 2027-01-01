@@ -4,6 +4,7 @@ import { cropKind } from './crops'
 import { addDays, cleanMobile, day, daysBetween, hoursText, indiaTime, money, monthAndDay, number, today, weekday } from './format'
 import { amount, canMix, dueToday, forPlot, groupsOf, nextToGive, nowAndNext, ofKind, sprayDay, typeName } from './sprays'
 import { marked, tryLater, withMark } from './marks'
+import { messageText, toShow, unreadIds } from './messages'
 import { fills, share, usualTank } from './mix'
 import { remindersFor } from './reminders'
 import { season } from './season'
@@ -366,5 +367,29 @@ describe('new advice', () => {
     expect(withSeen([1, 2], 3)).toEqual([1, 2, 3])
     expect(withSeen(many, 5)).toBe(many)
     expect(withSeen(many, 99)).toEqual([...many.slice(1), 99])
+  })
+})
+
+describe('messages', () => {
+  const text = (m, lang) => JSON.parse(JSON.stringify(messageText(m, lang)).replaceAll('\u00a0', ' '))
+  const year = today().slice(0, 4)
+  const visit = { id: 7, kind: 'VISIT_NEW', visitId: 3, visitDate: `${year}-01-05`, plotLabel: 'Grapes 1', variety: 'Sonaka', plotName: 'River field', nextVisitDate: '2027-01-14', nextVisitFrom: '11:00:00', nextVisitTo: '11:30:00', read: false }
+  it('tells a visit with its plot and the next day', () => {
+    const { title, lines, open } = text(visit, 'en')
+    expect([title, lines[0], open]).toEqual(['New advice from your farm doctor', 'River field, Sonaka, Visit on 5 Jan', '/visit/3'])
+    expect(lines[1]).toMatch(/^Next visit: Thu, 14 Jan.*, 11 to 11:30 am$/)
+    expect(text({ ...visit, kind: 'VISIT_CHANGED', nextVisitDate: null }, 'en')).toMatchObject({ title: 'Your farm doctor changed the advice', lines: [lines[0]] })
+  })
+  it('tells a planned visit, also without a time', () => {
+    const plan = { id: 8, kind: 'NEXT_VISIT', visitId: null, nextVisitDate: '2027-01-14', nextVisitFrom: null, nextVisitTo: null, read: false }
+    expect(text(plan, 'en')).toMatchObject({ open: '/visits' })
+    expect(text(plan, 'en').lines[0]).toMatch(/^Thu, 14 Jan/)
+    expect(text({ ...plan, nextVisitFrom: '16:00:00' }, 'mr').lines[0]).toContain('संध्याकाळी 4')
+  })
+  it('pops up what is unread and newer than the last one', () => {
+    const list = [{ id: 9, read: false }, { id: 8, read: true }, { id: 7, read: false, visitId: 3 }, { id: 2, read: false }]
+    expect(toShow(list, 2).map((m) => m.id)).toEqual([9, 7])
+    expect(unreadIds(list)).toEqual([9, 7, 2])
+    expect(unreadIds(list, 3)).toEqual([7])
   })
 })

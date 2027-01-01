@@ -4,9 +4,13 @@ import java.math.BigDecimal;
 import java.time.Clock;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.HashSet;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import java.util.Optional;
+import java.util.Set;
 import java.util.stream.Collectors;
 
 import org.springframework.data.domain.Page;
@@ -22,6 +26,7 @@ import com.agriconnect.farmer.FarmerRepository;
 import com.agriconnect.farmer.Plot;
 import com.agriconnect.farmer.PlotRepository;
 import com.agriconnect.farmer.PlotSeason;
+import com.agriconnect.message.MessageService;
 import com.agriconnect.product.Product;
 import com.agriconnect.product.ProductRepository;
 import com.agriconnect.visit.VisitDtos.SprayDto;
@@ -41,6 +46,8 @@ public class VisitService {
     private static final LocalDate EARLIEST = LocalDate.of(1900, 1, 1);
     private static final LocalDate LATEST = LocalDate.of(2999, 12, 31);
     private static final BigDecimal USUAL_DOSE_LITRES = BigDecimal.valueOf(200);
+    /** An older visit without anything left to give is only put on record: no message for the farmer. */
+    private static final int NEWS_DAYS = 15;
 
     private final VisitRepository visits;
     private final FarmerRepository farmers;
@@ -48,6 +55,7 @@ public class VisitService {
     private final ProductRepository products;
     private final SprayRepository sprays;
     private final PlotSeason season;
+    private final MessageService messages;
     private final VisitMapper mapper;
     private final Clock clock;
 
@@ -99,16 +107,24 @@ public class VisitService {
         Spray spray = sprays.findByIdAndVisitFarmerConsultantId(sprayId, consultantId)
                 .orElseThrow(() -> ApiException.notFound("Spray"));
         lockFarmer(consultantId, spray.getVisit().getFarmer().getId());
+        List<Object> before = advice(spray);
+        boolean toGive = toGive(spray);
         fill(consultantId, spray, request);
         sprays.saveAndFlush(spray);
+        if ((toGive || toGive(spray)) && !before.equals(advice(spray))) {
+            messages.aboutVisit(spray.getVisit().getFarmer().getId(), spray.getVisit().getId(), false, false);
+        }
         return mapper.sprays(List.of(spray)).getFirst();
     }
 
     /** For a visit saved by mistake. */
     public void delete(Long consultantId, Long visitId) {
         Farmer farmer = lockFarmerOf(consultantId, visitId);
+        Farmer.Plan before = farmer.plan();
         visits.delete(find(consultantId, visitId));
-        reschedule(farmer);
+        if (reschedule(farmer) && !before.equals(farmer.plan())) {
+            messages.aboutNextVisit(List.of(farmer.getId()));
+        }
     }
 
     private VisitDto save(Long consultantId, Visit visit, VisitRequest request) {
@@ -127,6 +143,9 @@ public class VisitService {
                 || !Objects.equals(request.nextVisitFrom(), visit.getNextVisitFrom())
                 || !Objects.equals(request.nextVisitTo(), visit.getNextVisitTo())
                 || !request.visitDate().equals(visit.getVisitDate());
+        boolean isNew = visit.getId() == null;
+        List<Object> adviceBefore = isNew ? List.of() : advice(visit);
+        Farmer.Plan planBefore = farmer.plan();
         Plot plot = plotFor(visit, farmer, request.plotId());
         startSeason(visit, plot, request, today);
         visit.setPlot(plot);
@@ -141,11 +160,44 @@ public class VisitService {
         visit.setNextVisitTo(request.nextVisitTo());
         setSprays(consultantId, visit, request.sprays());
         visits.saveAndFlush(visit);
-        stopSprays(visit, request.stopSprayIds() == null ? List.of() : request.stopSprayIds());
+        boolean stopped = stopSprays(visit, request.stopSprayIds() == null ? List.of() : request.stopSprayIds());
         if (planChanged) { // correcting a note must not undo a date chosen on the planning page
             reschedule(farmer);
         }
+        boolean planMoved = !planBefore.equals(farmer.plan());
+        boolean news = !visit.getVisitDate().isBefore(today.minusDays(NEWS_DAYS))
+                || visit.getSprays().stream().anyMatch(this::toGive);
+        if (news && (isNew || stopped || !adviceBefore.equals(advice(visit)))) {
+            messages.aboutVisit(farmer.getId(), visit.getId(), isNew, isNew || planMoved);
+        } else if (planMoved) {
+            messages.aboutNextVisit(List.of(farmer.getId()));
+        }
         return mapper.visit(visit, false);
+    }
+
+    /** What the farmer reads of a visit, to see whether a correction is worth a message. */
+    private static List<Object> advice(Visit v) {
+        List<Object> all = new ArrayList<>(Arrays.asList(v.getPlot() == null ? null : v.getPlot().getId(),
+                v.getVisitDate(), v.getCycleStart(), v.getCropStage(), v.getFarmCondition(), v.getProblems(),
+                v.getObservations()));
+        v.getSprays().forEach(s -> all.add(advice(s)));
+        return all;
+    }
+
+    private static List<Object> advice(Spray s) {
+        return Arrays.asList(s.getSprayDate(), plain(s.getWaterLitres()), plain(s.getDoseLitres()),
+                s.getApplicationMethod(), s.getInstructions(), s.getProducts().stream()
+                        .map(p -> List.of(p.getProductName(), plain(p.getDose()), p.getUnit())).toList());
+    }
+
+    /** 2 and 2.00 are the same amount */
+    private static BigDecimal plain(BigDecimal value) {
+        return value == null ? null : value.stripTrailingZeros();
+    }
+
+    private boolean toGive(Spray s) {
+        return s.getDoneOn() == null && s.getStoppedByVisitId() == null
+                && !s.getSprayDate().isBefore(LocalDate.now(clock));
     }
 
     /** The consultant can set the pruning date while visiting. Changing an older visit leaves the plot alone. */
@@ -214,14 +266,18 @@ public class VisitService {
         return item;
     }
 
-    /** Calls off sprays of earlier visits. Leaving one out of the list brings it back. */
-    private void stopSprays(Visit visit, List<Long> ids) {
-        sprays.findByStoppedByVisitId(visit.getId()).forEach(s -> s.setStoppedByVisitId(null));
+    /** Calls off sprays of earlier visits. Leaving one out of the list brings it back. Answers whether any changed. */
+    private boolean stopSprays(Visit visit, List<Long> ids) {
+        List<Spray> before = sprays.findByStoppedByVisitId(visit.getId());
+        before.forEach(s -> s.setStoppedByVisitId(null));
+        Set<Long> stopped = new HashSet<>();
         for (Spray spray : sprays.findByIdInAndVisitFarmerId(ids, visit.getFarmer().getId())) {
             if (!spray.getVisit().getId().equals(visit.getId()) && spray.getDoneOn() == null) {
                 spray.setStoppedByVisitId(visit.getId());
+                stopped.add(spray.getId());
             }
         }
+        return !stopped.equals(before.stream().map(Spray::getId).collect(Collectors.toSet()));
     }
 
     /** An old visit may keep its plot even after that plot was removed from the farm. */
@@ -241,10 +297,13 @@ public class VisitService {
                 found.getTotalElements(), found.getTotalPages());
     }
 
-    private void reschedule(Farmer farmer) {
-        visits.latestPlan(farmer.getId()).ifPresentOrElse(
+    /** Answers false when no visit is left to plan from. */
+    private boolean reschedule(Farmer farmer) {
+        Optional<Visit> latest = visits.latestPlan(farmer.getId());
+        latest.ifPresentOrElse(
                 v -> farmer.planVisit(v.getNextVisitDate(), v.getNextVisitFrom(), v.getNextVisitTo()),
                 () -> farmer.planVisit(LocalDate.now(clock), null, null));
+        return latest.isPresent();
     }
 
     private Visit find(Long consultantId, Long visitId) {

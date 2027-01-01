@@ -28,6 +28,7 @@ The names and numbers in the pictures are invented.
 ### Farmer app (Android, with Expo)
 
 - **Home:** today's spray and drip fertilizer for all plots, new advice, the weather now, and a card for every plot.
+- **Messages:** a pop-up when the consultant saves a visit, changes the advice or plans the next visit. The bell on Home shows how many are new and opens the list.
 - **Sprays:** a month calendar, separate lists for spray and drip fertilizer, and a **Given** button that the consultant sees in the panel.
 - **Mix the tank:** how much of each product goes into each pump, drum or tractor tank.
 - **Weather and best time to spray:** now, each hour, and three days, with wind and rain, and a plain answer such as "Good time now, until 12 noon".
@@ -207,6 +208,8 @@ Log in with `POST /api/auth/login` and send the token with every other request: 
 | `PUT /api/me/sprays/{id}/done` | Mark as given or not given |
 | `GET /api/me/account` | Fees and payments |
 | `GET /api/me/weather` | Forecast for the village, or for `lat` and `lon` |
+| `GET /api/me/messages` | The newest 30 messages |
+| `PUT /api/me/messages/read` | Mark messages as read |
 | `GET /api/me/contact` | Number of the consultant |
 | `GET, POST /api/me/feedback` | Feedback |
 
@@ -247,7 +250,8 @@ Log in with `POST /api/auth/login` and send the token with every other request: 
 - **Reminders** (`src/lib/reminders.js`): at 7 pm the evening before and at 6 am on the day, for what is not marked as given. The phone keeps them itself. A change by the consultant reaches them the next time the app is opened with internet. Android may show them some minutes late to save the battery.
 - **Best time to spray** (`src/lib/weather.js`): an hour is bad with rain in it or in the next three hours (60% chance), wind over 15 km/h, or air so hot and dry that drops dry up (Delta T over 10).
 - **Grape stages** (`src/lib/season.js`): the days after the fruit pruning, August to December, follow the [Indian Government guidelines for grapes](https://plantauthority.gov.in/sites/default/files/dgrapes_1.pdf) for Thompson Seedless at Pune. The consultant should confirm them.
-- **New advice** (`src/lib/useSeen.js`): which visits were opened is kept on that phone only. A visit that is changed after it was opened does not come back as new.
+- **Messages** (`src/lib/useMessages.js`, `src/components/Popup.jsx`): the app asks for them every half minute while it is open. While it is closed nothing arrives, and the pop-up comes when it is opened again. The backend writes them in `MessageService` together with the change they are about. Saving without a real change, and putting old visits on record, makes none. A message that is not read yet is replaced by a newer one about the same thing.
+- **New advice** (`src/lib/useSeen.js`): which visits were opened is kept on that phone only. A visit that is changed after it was opened does not come back in this card, but there is a message about it.
 - **Listen** uses the voices on the phone. When there is no Marathi voice, the Hindi one reads the Marathi text.
 - **Look:** colours and fonts are in `src/lib/theme.js`, movement in `src/components/motion.jsx`, and cards and the page head in `src/components/ui.jsx`. Things that move stand still when the phone is set to less motion.
 - **Crop photos:** The app picks the picture from the crop's name and variety (`src/lib/crops.js`); an unknown crop gets the green field. To use your own, replace the file and keep its name. The panel has small copies in `admin-panel/public/crops`.

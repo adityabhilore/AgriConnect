@@ -1,6 +1,7 @@
 import { useRouter } from 'expo-router'
 import { ArrowRight, Check, ChevronRight, Droplet, MapPin, Phone, SprayCan, StickyNote, Waves } from 'lucide-react-native'
 import { useWindowDimensions, View } from 'react-native'
+import Bell from '../../components/Bell'
 import BestTime from '../../components/BestTime'
 import Doctor from '../../components/Doctor'
 import Farm from '../../components/Farm'
@@ -18,6 +19,7 @@ import { useProfile, useSprays, useVisits, useWeatherHere } from '../../lib/quer
 import { amount, forPlot, groupsOf, isDrip, nextToGive, ofKind, sprayDay } from '../../lib/sprays'
 import { colors } from '../../lib/theme'
 import { useMark } from '../../lib/useMarks'
+import { useMessages } from '../../lib/useMessages'
 import { useNewVisits } from '../../lib/useSeen'
 import { useSprayTime } from '../../lib/useSprayTime'
 
@@ -264,6 +266,7 @@ export default function Home() {
   const weather = useWeatherHere()
   const doctor = useDoctor()
   const visits = useVisits()
+  const messages = useMessages()
   const height = Math.round(Math.min(480, Math.max(370, phone * 0.49)))
   return (
     <Page
@@ -271,8 +274,9 @@ export default function Home() {
       scene={<Farm height={height} ground={height * 0.34} />}
       sceneHeight={height}
       shade={0.45}
+      right={<Bell />}
       head={profile.data && <Greeting name={profile.data.fullName} />}
-      query={{ refetch: () => Promise.all([profile.refetch(), sprays.refetch(), weather.refetch(), doctor.refetch(), visits.refetch()]) }}
+      query={{ refetch: () => Promise.all([profile.refetch(), sprays.refetch(), weather.refetch(), doctor.refetch(), visits.refetch(), messages.refetch()]) }}
     >
       <Loaded query={profile}>{(farmer) => <Loaded query={sprays}>{(list) => <Cards farmer={farmer} sprays={list} />}</Loaded>}</Loaded>
     </Page>

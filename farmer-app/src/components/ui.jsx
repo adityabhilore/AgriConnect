@@ -319,7 +319,7 @@ export function Page({ title, detail, back, right, photo, scene, sceneHeight = 3
 /** Shows loading and errors of a query, then the content. */
 export function Loaded({ query, children }) {
   const { w } = useLang()
-  if (query.data !== undefined) return children(query.data)
+  if (query.data != null) return children(query.data)
   if (query.isError) {
     return (
       <Card style={{ gap: 16 }}>

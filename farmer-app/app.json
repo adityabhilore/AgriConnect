@@ -9,6 +9,7 @@
     "icon": "./assets/icon.png",
     "android": {
       "package": "com.agriconnect.farmer",
+      "permissions": ["android.permission.VIBRATE"],
       "adaptiveIcon": { "foregroundImage": "./assets/icon-foreground.png", "backgroundColor": "#ffffff" }
     },
     "ios": { "bundleIdentifier": "com.agriconnect.farmer" },
