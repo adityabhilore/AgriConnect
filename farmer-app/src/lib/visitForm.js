@@ -10,18 +10,18 @@ import { isDrip, isStrength } from './sprays'
 export const DOSE_LITRES = 200
 export const waterChoices = [200, 400, 600, 800, 1000]
 export const cropStages = ['After pruning', 'Sprouting', 'Vegetative growth', 'Flowering', 'Fruit setting', 'Fruit growth', 'Ripening', 'Ready to harvest', 'After harvest']
-export const STEPS = ['Farm', 'Spray', 'Drip', 'Next visit']
-const [FARM, SPRAY, DRIP, NEXT] = [0, 1, 2, 3]
+export const STEPS = ['Farm', 'Spray', 'Drip']
+const [FARM, SPRAY, DRIP] = [0, 1, 2]
+export const LONGEST = 1000 // days from pruning or planting
 
-/** The pruning or planting day is day 0. Null when days are not counted, or before day 0. */
-export function dayNumber(start, date) {
-  if (!start || !date) return null
-  const days = daysBetween(start, date)
-  return days < 0 ? null : days
-}
+/** Day 45 of the plot as a date, and the pruning day when `date` is known to be day 45 */
+export const dateOfDay = (start, n) => addDays(start, n - 1)
+export const startFrom = (date, n) => addDays(date, 1 - n)
 
 /** Grape growers count from the pruning, others from planting. */
-export const startLabel = (cropName) => (/grape|द्राक्ष|अंगूर/i.test(cropName ?? '') ? 'Pruning date' : 'Planting date')
+const isGrape = (cropName) => /grape|द्राक्ष|अंगूर/i.test(cropName ?? '')
+export const startLabel = (cropName) => (isGrape(cropName) ? 'Pruning (chatani) date' : 'Planting date')
+export const startName = (cropName) => (isGrape(cropName) ? 'chatani' : 'planting')
 
 /** What was typed as a number: "1.5", "1,5", "1,500" or "५००". NaN for anything else, and for nothing. */
 export function typed(text) {
@@ -56,6 +56,13 @@ export function nextSpray(form, drip) {
     products: [],
   }
 }
+/** Nothing was written in it. It was added by a tap too many, and is left out. */
+export const isBlank = (spray) => spray.id === null && !spray.products.length && !spray.instructions.trim()
+/** Without the blank ones. Forms that an older version kept on the phone have a next visit that nobody chose. */
+export const tidy = (form) => {
+  const { nextChosen, ...rest } = form
+  return { ...rest, ...(nextChosen === false && { nextVisitDate: null, from: '', to: '' }), sprays: form.sprays.filter((s) => !isBlank(s)) }
+}
 export const copySpray = (spray) => ({ ...spray, key: newKey(), id: null, date: addDays(spray.date, 1) })
 export const withProducts = (spray, added) => ({ products: [...spray.products, ...added.map((p) => ({ productId: p.id, productName: p.name, dose: '', unit: p.defaultUnit ?? '' }))] })
 
@@ -76,8 +83,7 @@ export function emptyVisit(farmer) {
     farmCondition: 'GOOD',
     problems: '',
     observations: '',
-    nextVisitDate: addDays(today(), farmer.visitIntervalDays),
-    nextChosen: false, // until then the next visit follows the visit date
+    nextVisitDate: null, // it is planned later, on the page Next visits
     from: '',
     to: '',
     sprays: [],
@@ -105,8 +111,7 @@ export const editVisit = (visit, all) => ({
   farmCondition: visit.farmCondition,
   problems: visit.problems ?? '',
   observations: visit.observations ?? '',
-  nextVisitDate: visit.nextVisitDate,
-  nextChosen: true,
+  nextVisitDate: visit.nextVisitDate ?? null, // not in the form, but kept as the web panel wrote it
   from: visit.nextVisitFrom?.slice(0, 5) ?? '',
   to: visit.nextVisitTo?.slice(0, 5) ?? '',
   sprays: visit.sprays.map(editable),
@@ -142,16 +147,20 @@ export function firstProblem(form) {
       if (!p.unit) return say(`choose the unit of ${p.productName}`)
     }
   }
-  if (form.nextVisitDate <= form.visitDate) return on(NEXT, 'The next visit must be after this visit')
-  if (form.to && !form.from) return on(NEXT, 'Choose from what time')
-  if (form.to && form.to <= form.from) return on(NEXT, 'The end time must be after the start')
   return null
+}
+
+/** A next visit that is not after the corrected date of this one has no meaning any more */
+function nextVisit({ nextVisitDate: date, visitDate, from, to }) {
+  const stays = date !== null && date > visitDate
+  return { nextVisitDate: stays ? date : null, nextVisitFrom: (stays && from) || null, nextVisitTo: (stays && to) || null }
 }
 
 const upTo = (value, decimals) => Math.round(value * 10 ** decimals) / 10 ** decimals
 
 /** As the server wants it */
 export const visitBody = (form, farmerId, earlier) => ({
+  ...nextVisit(form),
   farmerId,
   plotId: form.plotId,
   visitDate: form.visitDate,
@@ -160,9 +169,6 @@ export const visitBody = (form, farmerId, earlier) => ({
   farmCondition: form.farmCondition,
   problems: form.problems,
   observations: form.observations,
-  nextVisitDate: form.nextVisitDate,
-  nextVisitFrom: form.from || null,
-  nextVisitTo: form.to || null,
   sprays: form.sprays.map((s) => ({
     id: s.id,
     date: s.date,
@@ -199,6 +205,7 @@ const MOST = 30
 /** The farmers the consultant is most likely to visit now. All about them is fetched in advance, for a village without internet. */
 export const likelyNow = (schedule) =>
   schedule
+    .filter((s) => s.nextVisitDate)
     .map((s) => ({ id: s.farmerId, far: daysBetween(today(), s.nextVisitDate) }))
     .filter((s) => s.far <= SOON)
     .sort((a, b) => Math.abs(a.far) - Math.abs(b.far))

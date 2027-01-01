@@ -3,7 +3,7 @@ import { Check, ChevronDown, ChevronRight, SprayCan, Waves } from 'lucide-react-
 import { createContext, useContext, useState } from 'react'
 import { Image, Modal, Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { daysBetween, number, today } from '../lib/format'
+import { dayNumber, daysBetween, number, today } from '../lib/format'
 import { useLang } from '../lib/lang'
 import { cropPhoto } from '../lib/photos'
 import { useProfile, useSprays } from '../lib/queries'
@@ -19,8 +19,8 @@ export function PlotProvider({ children }) {
   return <Picked value={picked}>{children}</Picked>
 }
 
-/** Days since pruning or planting, or -1 when that is not known */
-export const plotDay = (plot) => (plot?.cycleStart ? daysBetween(plot.cycleStart, today()) : -1)
+/** Which day of the plot it is today, or -1 when that is not known */
+export const plotDay = (plot) => dayNumber(plot?.cycleStart, today()) ?? -1
 
 /** The chosen plot and its sprays. Opens with the plot that has the next spray to give. */
 export function usePlot() {

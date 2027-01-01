@@ -194,13 +194,14 @@ function EditFarmerForm({ farmer, villages }) {
   const saved = useSaved()
   const [resetting, setResetting] = useState(false)
   const [time, setTime] = useState(visitTime(farmer))
-  const { fullName, mobile, villageId, address, visitIntervalDays, nextVisitDate, active } = farmer
-  const form = useForm({ fullName, mobile, villageId, address, visitIntervalDays, nextVisitDate, active }, async (v) => {
+  const { fullName, mobile, villageId, address, visitIntervalDays, active } = farmer
+  const form = useForm({ fullName, mobile, villageId, address, visitIntervalDays, nextVisitDate: farmer.nextVisitDate ?? '', active }, async (v) => {
     await api.put(`/farmers/${farmer.id}`, {
       ...v,
       mobile: cleanMobile(v.mobile),
       villageId: Number(v.villageId),
       visitIntervalDays: Number(v.visitIntervalDays),
+      nextVisitDate: v.nextVisitDate || null,
       nextVisitFrom: time.from || null,
       nextVisitTo: time.to || null,
     })
@@ -214,7 +215,7 @@ function EditFarmerForm({ farmer, villages }) {
           <PersonFields form={form} villages={villages} />
           <div className="grid gap-4 sm:grid-cols-2">
             <Input label="Visit every how many days" {...intervalProps} {...form.bind('visitIntervalDays')} />
-            <Input label="Next visit on" type="date" {...form.bind('nextVisitDate')} />
+            <Input label="Next visit on" optional type="date" {...form.bind('nextVisitDate')} />
             <TimeFields value={time} onChange={setTime} />
             <Select
               label="Status"

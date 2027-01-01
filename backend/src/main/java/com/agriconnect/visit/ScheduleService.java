@@ -29,10 +29,11 @@ import lombok.RequiredArgsConstructor;
 class ScheduleService {
 
     enum Status {
-        OVERDUE, TODAY, UPCOMING
+        OVERDUE, TODAY, UPCOMING, UNPLANNED
     }
 
-    /** @param daysOverdue 0 unless overdue */
+    /** @param nextVisitDate empty when unplanned
+     *  @param daysOverdue   0 unless overdue */
     record ScheduledVisit(Long farmerId, String fullName, String mobile, Long villageId, String villageName,
             String crops, LocalDate lastVisitDate, LocalDate nextVisitDate, LocalTime nextVisitFrom,
             LocalTime nextVisitTo, Status status, long daysOverdue) {
@@ -46,7 +47,7 @@ class ScheduleService {
     private final MessageService messages;
     private final Clock clock;
 
-    /** Everything overdue or due within the given number of days, earliest first. */
+    /** Everything overdue or due within the given number of days, earliest first, and then the farmers without a date. */
     List<ScheduledVisit> list(Long consultantId, Long villageId, Status status, int days) {
         LocalDate today = LocalDate.now(clock);
         return jdbc.sql("""
@@ -60,8 +61,8 @@ class ScheduleService {
                 join villages v on v.id = f.village_id
                 where f.consultant_id = :consultantId and u.active
                   and (cast(:villageId as bigint) is null or f.village_id = :villageId)
-                  and f.next_visit_date <= :until
-                order by f.next_visit_date, f.next_visit_from nulls last, lower(v.name), lower(u.full_name)
+                  and (f.next_visit_date <= :until or f.next_visit_date is null)
+                order by f.next_visit_date nulls last, f.next_visit_from nulls last, lower(v.name), lower(u.full_name)
                 """)
                 .param("consultantId", consultantId)
                 .param("villageId", villageId)
@@ -73,7 +74,7 @@ class ScheduleService {
                             rs.getObject("last_visit_date", LocalDate.class), next,
                             rs.getObject("next_visit_from", LocalTime.class),
                             rs.getObject("next_visit_to", LocalTime.class), statusOf(next, today),
-                            Math.max(0, ChronoUnit.DAYS.between(next, today)));
+                            next == null ? 0 : Math.max(0, ChronoUnit.DAYS.between(next, today)));
                 })
                 .list().stream()
                 .filter(v -> status == null || v.status() == status)
@@ -130,6 +131,9 @@ class ScheduleService {
     }
 
     private static Status statusOf(LocalDate next, LocalDate today) {
+        if (next == null) {
+            return Status.UNPLANNED;
+        }
         if (next.isBefore(today)) {
             return Status.OVERDUE;
         }

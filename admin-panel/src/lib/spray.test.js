@@ -1,13 +1,14 @@
 import { expect, it } from 'vitest'
-import { amount, dateOfDay, dayNumber, startLabel, stillPlanned, titleOf, totalFor } from './spray'
+import { amount, dateOfDay, dayNumber, startFrom, startLabel, stillPlanned, titleOf, totalFor } from './spray'
 
-it('counts the pruning day as day 0', () => {
-  expect(dayNumber('2026-09-01', '2026-09-01')).toBe(0)
-  expect(dayNumber('2026-09-01', '2026-09-02')).toBe(1)
-  expect(dayNumber('2026-09-01', '2026-09-26')).toBe(25)
+it('counts the pruning day as day 1, as growers do', () => {
+  expect(dayNumber('2026-09-01', '2026-09-01')).toBe(1)
+  expect(dayNumber('2026-09-01', '2026-09-02')).toBe(2)
+  expect(dayNumber('2026-12-01', '2027-01-01')).toBe(32)
   expect(dayNumber('2026-09-01', '2026-08-31')).toBeNull()
   expect(dayNumber(null, '2026-09-26')).toBeNull()
-  expect(dateOfDay('2026-09-01', '25')).toBe('2026-09-26')
+  expect(dateOfDay('2026-12-01', '32')).toBe('2027-01-01')
+  expect(startFrom('2027-01-01', '32')).toBe('2026-12-01')
 })
 
 it('numbers sprays and drip fertilizer apart', () => {

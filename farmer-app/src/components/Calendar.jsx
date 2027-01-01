@@ -1,6 +1,6 @@
 import { Check, ChevronLeft, ChevronRight } from 'lucide-react-native'
 import { Pressable, View } from 'react-native'
-import { addDays, day, daysBetween, monthName, today, weekday } from '../lib/format'
+import { addDays, day, dayNumber, daysBetween, monthName, today, weekday } from '../lib/format'
 import { useLang } from '../lib/lang'
 import { colors } from '../lib/theme'
 import { Pop, Tap } from './motion'
@@ -33,13 +33,13 @@ function Square({ date, sprays, drip, chosen, onChoose, start, off }) {
   const selected = date === chosen
   const isToday = date === today()
   const state = dayState(sprays, date)
-  const count = start ? daysBetween(start, date) : -1
+  const count = dayNumber(start, date)
   const { main, fills, marks } = looks[drip ? 'drip' : 'spray']
   const color = selected ? colors.white : off ? colors.edge : state ? marks[state] : colors.ink
   return (
     <Pressable
       accessibilityRole="button"
-      accessibilityLabel={[isToday && w.visitIn(0), day(date, lang), count >= 0 && w.plotDay(count), state && (drip ? w.dripStates : w.dayStates)[state]].filter(Boolean).join(', ')}
+      accessibilityLabel={[isToday && w.visitIn(0), day(date, lang), count !== null && w.plotDay(count), state && (drip ? w.dripStates : w.dayStates)[state]].filter(Boolean).join(', ')}
       accessibilityState={{ selected, disabled: off }}
       disabled={off}
       onPress={() => onChoose(date)}

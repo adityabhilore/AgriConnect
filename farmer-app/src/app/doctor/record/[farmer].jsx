@@ -3,27 +3,27 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
 import { Check, Plus } from 'lucide-react-native'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BackHandler, Pressable, View } from 'react-native'
-import { Chips, DateField, DayInput, dayText, TimeFields } from '../../../components/doctor/Fields'
+import { Chips, DateField, DayInput, firm } from '../../../components/doctor/Fields'
+import { NoteField } from '../../../components/doctor/Full'
 import { say } from '../../../components/doctor/Notice'
 import SprayCard from '../../../components/doctor/SprayCard'
 import { plotFacts, plotName } from '../../../components/Plots'
-import { Button, Card, Heading, Input, Loaded, Note, Page, Row, T } from '../../../components/ui'
+import { Button, Card, Heading, Loaded, Note, Page, Row, T } from '../../../components/ui'
 import { useAuth } from '../../../lib/auth'
 import { useDoctorVisit, useFarmer, useFarmerSprays, useProducts } from '../../../lib/doctorQueries'
-import { addDays, day, hoursText, today } from '../../../lib/format'
+import { day, dayNumber, today } from '../../../lib/format'
 import { useLang } from '../../../lib/lang'
 import { useOnline } from '../../../lib/net'
 import { isDrip, sprayDay } from '../../../lib/sprays'
 import { colors, tones } from '../../../lib/theme'
 import { draftOf, dropDraft, keepDraft } from '../../../lib/useDrafts'
 import { dropVisit, inOutbox, saveVisit } from '../../../lib/useOutbox'
-import { copySpray, cropStages, dayNumber, editVisit, emptyVisit, firstProblem, nextSpray, startLabel, STEPS, stillPlanned, titleOf, visitBody } from '../../../lib/visitForm'
+import { copySpray, cropStages, editVisit, emptyVisit, firstProblem, isBlank, nextSpray, startFrom, startLabel, startName, STEPS, stillPlanned, tidy, titleOf, visitBody } from '../../../lib/visitForm'
 
 const LONG = 5000
-const note = { minHeight: 96, textAlignVertical: 'top' }
 const conditionFill = { EXCELLENT: tones.good, GOOD: tones.good, AVERAGE: tones.care, POOR: tones.bad, CRITICAL: tones.bad }
 
-/** The four parts of a visit, in the order of the work on the farm. Each can be opened at any time. */
+/** The parts of a visit, in the order of the work on the farm. Each can be opened at any time. */
 function Steps({ at, onChange }) {
   return (
     <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 6, marginTop: 14 }}>
@@ -45,28 +45,24 @@ function FarmStep({ farmer, visit, form, change }) {
   const plots = farmer.plots.map((p) => [p.id, [plotName(p), plotFacts(p, w)].filter(Boolean).join(', ')])
   // An old visit can be about a plot that has since been removed from the farm
   if (visit?.plotId && !farmer.plots.some((p) => p.id === visit.plotId)) plots.push([visit.plotId, `${visit.plotLabel} (removed plot)`])
-  const label = startLabel(plot?.cropName ?? visit?.cropName)
-  const changeDate = (visitDate) => change({ visitDate, ...(!form.nextChosen && { nextVisitDate: addDays(visitDate, farmer.visitIntervalDays) }) })
+  const cropName = plot?.cropName ?? visit?.cropName
   return (
     <>
       <Card leaf style={{ gap: 20 }}>
         <Chips label="Plot" options={[...plots, [null, w.wholeFarm]]} value={form.plotId} onChange={(plotId) => change({ plotId, cycleStart: farmer.plots.find((p) => p.id === plotId)?.cycleStart ?? '' })} />
-        <DateField label="Visit date" value={form.visitDate} onChange={changeDate} max={today()} />
+        <DateField label="Visit date" value={form.visitDate} onChange={(visitDate) => change({ visitDate })} max={today()} />
         {form.plotId ? (
           <>
-            <DateField label={label} value={form.cycleStart} none="Not known" max={form.visitDate} onChange={(cycleStart) => change({ cycleStart })} />
-            <DayInput label={`Day of the plot, counted from the ${label.toLowerCase()}`} value={dayNumber(form.cycleStart, form.visitDate)} onDay={(n) => change({ cycleStart: addDays(form.visitDate, -n) })} />
+            <DateField label={startLabel(cropName)} value={form.cycleStart} none="Not known" max={form.visitDate} onChange={(cycleStart) => change({ cycleStart })} />
+            <DayInput label="Day of the plot" about={`The ${startName(cropName)} day is day 1`} value={dayNumber(form.cycleStart, form.visitDate)} onDay={(n) => change({ cycleStart: startFrom(form.visitDate, n) })} />
           </>
         ) : null}
       </Card>
       <Card style={{ gap: 20 }}>
         <Chips label={w.cropCondition} options={Object.entries(w.conditions)} value={form.farmCondition} onChange={(farmCondition) => change({ farmCondition })} fills={conditionFill} />
-        <Input label={`${w.problems} (optional)`} multiline maxLength={4000} value={form.problems} onChangeText={(problems) => change({ problems })} style={note} />
-        <Input label="Other observations (optional)" multiline maxLength={4000} value={form.observations} onChangeText={(observations) => change({ observations })} style={note} />
-        <View style={{ gap: 10 }}>
-          <Input label={`${w.stage} (optional)`} maxLength={100} value={form.cropStage} onChangeText={(cropStage) => change({ cropStage })} />
-          <Chips small options={cropStages.map((s) => [s, s])} value={form.cropStage} onChange={(s) => change({ cropStage: s === form.cropStage ? '' : s })} />
-        </View>
+        <NoteField optional label={w.problems} maxLength={4000} value={form.problems} onChange={(problems) => change({ problems })} />
+        <NoteField optional label="Other observations" maxLength={4000} value={form.observations} onChange={(observations) => change({ observations })} />
+        <NoteField line optional label={w.stage} empty="Tap to choose or write" maxLength={100} choices={cropStages} value={form.cropStage} onChange={(cropStage) => change({ cropStage })} />
       </Card>
     </>
   )
@@ -99,7 +95,46 @@ function Earlier({ sprays, stopped, toggle }) {
   )
 }
 
-function PlanStep({ drip, form, change, products, earlier, open, setOpen }) {
+/** Which day of the plot it is, and the pruning day it is counted from. It can be written here when it is missing. */
+function Count({ form, cropName, change }) {
+  const { w } = useLang()
+  const [open, setOpen] = useState(false)
+  const count = dayNumber(form.cycleStart, form.visitDate)
+  const name = startName(cropName)
+  if (!form.plotId) return <T color={colors.soft}>This visit is for the whole farm, so no days are counted. Choose a plot under Farm to count them.</T>
+  const field = <DateField label={startLabel(cropName)} value={form.cycleStart} none="Choose the date" max={form.visitDate} onChange={(cycleStart) => change({ cycleStart })} />
+  if (count === null) {
+    return (
+      <View style={{ gap: 12, borderRadius: 18, borderTopRightRadius: 5, backgroundColor: colors.sunPale, padding: 14 }}>
+        <T weight="medium">{`Choose the ${name} date. Then every spray shows its day.`}</T>
+        {field}
+      </View>
+    )
+  }
+  return (
+    <View style={{ gap: 12 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${w.plotDay(count)}, ${name} ${day(form.cycleStart)}. Change`} accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ borderRadius: 18, borderTopRightRadius: 5, backgroundColor: colors.mint, paddingVertical: 10, paddingHorizontal: 14 }}>
+        <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
+          <T size={31} weight="big" color={colors.vine} style={{ lineHeight: 40 }}>
+            {firm(w.plotDay(count))}
+          </T>
+          <T size={17} style={{ flex: 1, lineHeight: 23 }}>
+            {form.visitDate === today() ? 'today' : `on ${firm(day(form.visitDate))}`}
+          </T>
+          <T size={17} weight="bold" color={colors.vine} style={{ textDecorationLine: 'underline' }}>
+            {open ? 'Close' : 'Change'}
+          </T>
+        </View>
+        <T size={17} weight="medium" style={{ lineHeight: 24 }}>
+          {`${name[0].toUpperCase()}${name.slice(1)} on ${firm(day(form.cycleStart))}`}
+        </T>
+      </Pressable>
+      {open && field}
+    </View>
+  )
+}
+
+function PlanStep({ drip, form, change, cropName, products, earlier, open, setOpen }) {
   const own = form.sprays.filter((s) => isDrip(s) === drip)
   const start = form.plotId ? form.cycleStart : ''
   const edit = (key, update) => change((old) => ({ sprays: old.sprays.map((s) => (s.key === key ? { ...s, ...update } : s)) }))
@@ -110,13 +145,17 @@ function PlanStep({ drip, form, change, products, earlier, open, setOpen }) {
     })
     setOpen(spray.key)
   }
+  // One that is still blank is used first, so that no second blank one comes under it
+  const addNew = () => {
+    const blank = own.find(isBlank)
+    if (blank) setOpen(blank.key)
+    else add(nextSpray(form, drip))
+  }
   return (
     <>
-      <Card leaf style={{ gap: 4 }}>
-        <Heading>{drip ? 'Drip fertilizer until the next visit' : 'Sprays until the next visit'}</Heading>
-        <T size={17} color={colors.soft}>
-          {drip ? 'One for each day it is given through the drip.' : 'One for each day of spraying.'}
-        </T>
+      <Card leaf style={{ gap: 12 }}>
+        <Heading>{drip ? 'Drip schedule' : 'Spray schedule'}</Heading>
+        <Count form={form} cropName={cropName} change={change} />
       </Card>
       <Earlier sprays={earlier.filter((s) => isDrip(s) === drip)} stopped={form.stopped} toggle={(id) => change((old) => ({ stopped: old.stopped.includes(id) ? old.stopped.filter((x) => x !== id) : [...old.stopped, id] }))} />
       {own.map((s) => (
@@ -134,43 +173,9 @@ function PlanStep({ drip, form, change, products, earlier, open, setOpen }) {
           copy={() => add(copySpray(s), s.key)}
         />
       ))}
-      <Button quiet={own.length > 0} icon={Plus} onPress={() => add(nextSpray(form, drip))}>
-        {drip ? (own.length ? 'Add the next drip fertilizer' : 'Add drip fertilizer') : own.length ? 'Add the next spray' : 'Add a spray'}
+      <Button quiet={own.length > 0} icon={Plus} onPress={addNew}>
+        {drip ? (own.length ? 'Add another drip fertilizer' : 'Add drip fertilizer') : own.length ? 'Add another spray' : 'Add a spray'}
       </Button>
-    </>
-  )
-}
-
-function NextStep({ farmer, form, change, goTo }) {
-  const { w } = useLang()
-  const start = form.plotId ? form.cycleStart : ''
-  const byDay = [...form.sprays].sort((a, b) => a.date.localeCompare(b.date))
-  return (
-    <>
-      <Card leaf style={{ gap: 20 }}>
-        <DateField label="Next visit" value={form.nextVisitDate} start={start} min={addDays(form.visitDate, 1)} max={addDays(form.visitDate, 365)} onChange={(nextVisitDate) => change({ nextVisitDate, nextChosen: true })} />
-        <TimeFields from={form.from} to={form.to} onChange={change} />
-      </Card>
-      <Card style={{ gap: 12 }}>
-        <Heading>{`What ${farmer.fullName} gets`}</Heading>
-        {!byDay.length && <T color={colors.soft}>No spray and no drip fertilizer</T>}
-        {byDay.map((s) => (
-          <Pressable key={s.key} accessibilityRole="button" onPress={() => goTo(isDrip(s) ? 2 : 1, s.key)} style={{ flexDirection: 'row', gap: 12, minHeight: 48 }}>
-            <View style={{ width: 7, borderRadius: 4, backgroundColor: isDrip(s) ? colors.drip : colors.vine }} />
-            <View style={{ flex: 1 }}>
-              <T weight="bold" style={{ lineHeight: 25 }}>
-                {[titleOf(form.sprays, s), dayText(s.date, w), dayNumber(start, s.date) !== null && w.plotDay(dayNumber(start, s.date)).toLowerCase()].filter(Boolean).join(', ')}
-              </T>
-              <T size={17} color={s.products.length ? colors.soft : colors.red} style={{ lineHeight: 23 }}>
-                {s.products.map((p) => p.productName).join(', ') || 'No products yet'}
-              </T>
-            </View>
-          </Pressable>
-        ))}
-        <T weight="medium" color={colors.leaf}>
-          {`Next visit: ${[dayText(form.nextVisitDate, w), hoursText(form.from, form.to)].filter(Boolean).join(', ')}`}
-        </T>
-      </Card>
     </>
   )
 }
@@ -185,7 +190,7 @@ function Form({ farmer, products, sprays, visit, from }) {
   const [opened] = useState(() => {
     const sent = inOutbox(key.current, me)
     const draft = draftOf(key.current, me) ?? sent
-    return { form: draft?.form ?? fresh(), at: draft?.at, sent, problem: sent?.problem }
+    return { form: draft ? tidy(draft.form) : fresh(), at: draft?.at, sent, problem: sent?.problem }
   })
   const [form, setForm] = useState(opened.form)
   const [again, setAgain] = useState(Boolean(opened.at)) // says that an unfinished visit was opened
@@ -202,6 +207,7 @@ function Form({ farmer, products, sprays, visit, from }) {
     setProblem(null)
   }, [])
   const goTo = (next, spray) => {
+    if (form.sprays.some(isBlank)) setForm(tidy)
     setStep(next)
     setOpen(spray ?? null)
   }
@@ -230,7 +236,8 @@ function Form({ farmer, products, sprays, visit, from }) {
     goTo(0)
   }
   const save = async () => {
-    const wrong = firstProblem(form)
+    const full = tidy(form)
+    const wrong = firstProblem(full)
     if (wrong) {
       goTo(wrong.step, wrong.spray)
       return setProblem(wrong.text)
@@ -240,7 +247,7 @@ function Form({ farmer, products, sprays, visit, from }) {
     const old = key.current
     if (!visitId && !inOutbox(old, me)) key.current = `new-${farmer.id}-${Date.now()}` // the next visit to this farmer is another one
     try {
-      const result = await saveVisit(client, { ...about, key: key.current, body: visitBody(form, farmer.id, earlier), at: Date.now(), tries: inOutbox(key.current, me)?.tries ?? [] })
+      const result = await saveVisit(client, { ...about, key: key.current, form: full, body: visitBody(full, farmer.id, earlier), at: Date.now(), tries: inOutbox(key.current, me)?.tries ?? [] })
       dropDraft(old)
       if (result.state === 'refused') {
         setProblem(result.problem)
@@ -262,7 +269,6 @@ function Form({ farmer, products, sprays, visit, from }) {
     <Page
       key={step}
       back
-      typing
       titleSize={28}
       title={farmer.fullName}
       detail={visit ? `Correct the visit of ${day(visit.visitDate)}` : `New visit, ${farmer.villageName}`}
@@ -302,8 +308,7 @@ function Form({ farmer, products, sprays, visit, from }) {
         </Card>
       )}
       {step === 0 && <FarmStep farmer={farmer} visit={visit} form={form} change={change} />}
-      {(step === 1 || step === 2) && <PlanStep drip={step === 2} form={form} change={change} products={products} earlier={earlier} open={open} setOpen={setOpen} />}
-      {step === 3 && <NextStep farmer={farmer} form={form} change={change} goTo={goTo} />}
+      {step > 0 && <PlanStep key={step} drip={step === 2} cropName={farmer.plots.find((p) => p.id === form.plotId)?.cropName ?? visit?.cropName} form={form} change={change} products={products} earlier={earlier} open={open} setOpen={setOpen} />}
     </Page>
   )
 }

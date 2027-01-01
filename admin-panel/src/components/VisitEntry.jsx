@@ -69,7 +69,7 @@ export default function VisitEntry({ visit: v, showFarmer }) {
             {condition.label}
           </Fact>
           <Fact label="Next visit planned" className="bg-lilac" more={timeText(v.nextVisitFrom, v.nextVisitTo)}>
-            {weekday(v.nextVisitDate)}
+            {v.nextVisitDate ? weekday(v.nextVisitDate) : 'No date yet'}
           </Fact>
         </dl>
         {(v.problems || v.observations) && (

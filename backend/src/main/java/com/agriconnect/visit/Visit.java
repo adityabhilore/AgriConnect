@@ -46,7 +46,7 @@ public class Visit {
     private Plot plot;
 
     private LocalDate visitDate;
-    /** The plot's day 0 as it was at this visit. */
+    /** The plot's day 1 as it was at this visit. */
     private LocalDate cycleStart;
     private String cropStage;
 

@@ -170,11 +170,12 @@ abstract class ApiTestBase {
                 .formatted(name, mobile, PASSWORD, villageId, String.join(",", plots));
     }
 
+    /** The next visit is ten days later. */
     static String visitJson(long farmerId, LocalDate date, String sprays) {
         return """
                 {"farmerId":%d,"visitDate":"%s","cropStage":"Flowering","farmCondition":"GOOD",
-                 "observations":"Healthy growth","sprays":[%s]}"""
-                .formatted(farmerId, date, sprays);
+                 "observations":"Healthy growth","nextVisitDate":"%s","sprays":[%s]}"""
+                .formatted(farmerId, date, date.plusDays(10), sprays);
     }
 
     static String sprayJson(LocalDate date, String more, String... products) {

@@ -50,7 +50,7 @@ public final class FarmerDtos {
             @NotNull Long villageId,
             @Size(max = 300) String address,
             @NotNull @Min(1) @Max(365) Integer visitIntervalDays,
-            @NotNull @SensibleDate LocalDate nextVisitDate,
+            @SensibleDate LocalDate nextVisitDate,
             LocalTime nextVisitFrom,
             LocalTime nextVisitTo,
             @NotNull Boolean active) {
@@ -59,7 +59,7 @@ public final class FarmerDtos {
     /** @param feePerAcre leave empty to use the crop's current fee
      *  @param startDate  first day of the yearly agreement; today when empty
      *  @param plotNumber the next free number for this crop when empty
-     *  @param cycleStart pruning or planting date, day 0 of the season */
+     *  @param cycleStart pruning or planting date, day 1 of the season */
     public record AddPlotRequest(
             @NotNull Long cropId,
             @Size(max = 100) String name,

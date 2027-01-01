@@ -212,7 +212,8 @@ function GettingStarted({ d }) {
 }
 
 function ToVisit() {
-  const due = useApi('/schedule', { days: 0 })
+  const schedule = useApi('/schedule', { days: 0 })
+  const due = { ...schedule, data: schedule.data?.filter((v) => v.status !== 'UNPLANNED') }
   return (
     <Loaded queries={due}>
       {(visits) => (

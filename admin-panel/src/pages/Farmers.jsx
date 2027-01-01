@@ -97,10 +97,10 @@ export default function Farmers() {
                           {f.crops.length ? `${f.crops.join(', ')}, ${acres(f.totalAcres)}` : <span className="text-soft">No crops added</span>}
                         </span>
                         <span className="order-4 text-right lg:order-none lg:text-left">
-                          {f.active && daysBetween(f.nextVisitDate, today()) > 0 ? (
+                          {f.active && f.nextVisitDate && daysBetween(f.nextVisitDate, today()) > 0 ? (
                             <Tag tone="pomegranate">Visit late</Tag>
                           ) : (
-                            <span className="text-soft">Visit {day(f.nextVisitDate)}</span>
+                            <span className="text-soft">{f.nextVisitDate ? `Visit ${day(f.nextVisitDate)}` : 'No visit planned'}</span>
                           )}
                         </span>
                         <span className="text-right">

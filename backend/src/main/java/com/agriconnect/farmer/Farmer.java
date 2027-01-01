@@ -45,7 +45,7 @@ public class Farmer {
     private String address;
     private int visitIntervalDays;
 
-    /** Kept in step with the latest visit; drives the visit schedule. */
+    /** Drives the visit schedule. Empty when the next visit is not planned yet. */
     private LocalDate nextVisitDate;
     /** The time is optional, and so is its end. */
     private LocalTime nextVisitFrom;
@@ -61,8 +61,8 @@ public class Farmer {
     public void planVisit(LocalDate date, LocalTime from, LocalTime to) {
         requireSensibleTime(from, to);
         nextVisitDate = date;
-        nextVisitFrom = from;
-        nextVisitTo = to;
+        nextVisitFrom = date == null ? null : from;
+        nextVisitTo = date == null ? null : to;
     }
 
     public static void requireSensibleTime(LocalTime from, LocalTime to) {

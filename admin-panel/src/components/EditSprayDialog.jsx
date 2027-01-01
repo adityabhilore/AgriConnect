@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { api } from '../lib/api'
-import { addDays, day } from '../lib/format'
+import { day } from '../lib/format'
 import { useProducts, useSaved } from '../lib/queries'
-import { kindName } from '../lib/spray'
+import { kindName, startFrom } from '../lib/spray'
 import { useForm } from '../lib/useForm'
 import { editSpray, SprayCard, sprayBody } from './SprayEditor'
 import { FormDialog, Loaded } from './ui'
@@ -32,7 +32,7 @@ export default function EditSprayDialog({ spray: saved, onClose }) {
             title={kind}
             path=""
             products={list}
-            start={saved.day === null ? '' : addDays(saved.date, -saved.day)}
+            start={saved.day === null ? '' : startFrom(saved.date, saved.day)}
             minDate={saved.visitDate}
             error={form.fieldError}
             change={(update) => setSpray((old) => ({ ...old, ...update }))}

@@ -121,8 +121,11 @@ public class VisitService {
     public void delete(Long consultantId, Long visitId) {
         Farmer farmer = lockFarmerOf(consultantId, visitId);
         Farmer.Plan before = farmer.plan();
-        visits.delete(find(consultantId, visitId));
-        if (reschedule(farmer) && !before.equals(farmer.plan())) {
+        Visit visit = find(consultantId, visitId);
+        LocalDate said = visit.getNextVisitDate();
+        visits.delete(visit);
+        boolean plannedElsewhere = said == null && before.date() != null;
+        if (!plannedElsewhere && reschedule(farmer, said) && !before.equals(farmer.plan())) {
             messages.aboutNextVisit(List.of(farmer.getId()));
         }
     }
@@ -133,13 +136,13 @@ public class VisitService {
         if (request.visitDate().isAfter(today)) {
             throw ApiException.badRequest("Visit date cannot be in the future");
         }
-        LocalDate next = request.nextVisitDate() != null ? request.nextVisitDate()
-                : request.visitDate().plusDays(farmer.getVisitIntervalDays());
-        if (!next.isAfter(request.visitDate())) {
+        LocalDate next = request.nextVisitDate();
+        if (next != null && !next.isAfter(request.visitDate())) {
             throw ApiException.badRequest("Next visit must be after the visit date");
         }
         Farmer.requireSensibleTime(request.nextVisitFrom(), request.nextVisitTo());
-        boolean planChanged = !next.equals(visit.getNextVisitDate())
+        LocalDate saidBefore = visit.getNextVisitDate();
+        boolean planChanged = !Objects.equals(next, saidBefore)
                 || !Objects.equals(request.nextVisitFrom(), visit.getNextVisitFrom())
                 || !Objects.equals(request.nextVisitTo(), visit.getNextVisitTo())
                 || !request.visitDate().equals(visit.getVisitDate());
@@ -156,13 +159,15 @@ public class VisitService {
         visit.setProblems(Text.cleanNote(request.problems()));
         visit.setObservations(Text.cleanNote(request.observations()));
         visit.setNextVisitDate(next);
-        visit.setNextVisitFrom(request.nextVisitFrom());
-        visit.setNextVisitTo(request.nextVisitTo());
+        visit.setNextVisitFrom(next == null ? null : request.nextVisitFrom());
+        visit.setNextVisitTo(next == null ? null : request.nextVisitTo());
         setSprays(consultantId, visit, request.sprays());
         visits.saveAndFlush(visit);
         boolean stopped = stopSprays(visit, request.stopSprayIds() == null ? List.of() : request.stopSprayIds());
-        if (planChanged) { // correcting a note must not undo a date chosen on the planning page
-            reschedule(farmer);
+        if (next == null && saidBefore == null) {
+            forgetPassed(farmer, visit.getVisitDate());
+        } else if (planChanged) { // correcting a note must not undo a date chosen on the planning page
+            reschedule(farmer, saidBefore);
         }
         boolean planMoved = !planBefore.equals(farmer.plan());
         boolean news = !visit.getVisitDate().isBefore(today.minusDays(NEWS_DAYS))
@@ -297,13 +302,34 @@ public class VisitService {
                 found.getTotalElements(), found.getTotalPages());
     }
 
-    /** Answers false when no visit is left to plan from. */
-    private boolean reschedule(Farmer farmer) {
+    /**
+     * Plans what the latest visit says. When it says nothing, a day that was planned in another way stays.
+     * Answers false when no visit is left to plan from.
+     *
+     * @param said the day that the changed or deleted visit had planned until now
+     */
+    private boolean reschedule(Farmer farmer, LocalDate said) {
         Optional<Visit> latest = visits.latestPlan(farmer.getId());
-        latest.ifPresentOrElse(
-                v -> farmer.planVisit(v.getNextVisitDate(), v.getNextVisitFrom(), v.getNextVisitTo()),
-                () -> farmer.planVisit(LocalDate.now(clock), null, null));
-        return latest.isPresent();
+        if (latest.isEmpty()) {
+            farmer.planVisit(LocalDate.now(clock), null, null);
+            return false;
+        }
+        Visit v = latest.get();
+        if (v.getNextVisitDate() != null) {
+            farmer.planVisit(v.getNextVisitDate(), v.getNextVisitFrom(), v.getNextVisitTo());
+        } else if (said != null && said.equals(farmer.getNextVisitDate())) {
+            farmer.planVisit(null, null, null);
+        } else {
+            forgetPassed(farmer, v.getVisitDate());
+        }
+        return true;
+    }
+
+    /** The planned visit has taken place, and when the next one is, is not known yet. */
+    private static void forgetPassed(Farmer farmer, LocalDate visited) {
+        if (farmer.getNextVisitDate() != null && !farmer.getNextVisitDate().isAfter(visited)) {
+            farmer.planVisit(null, null, null);
+        }
     }
 
     private Visit find(Long consultantId, Long visitId) {

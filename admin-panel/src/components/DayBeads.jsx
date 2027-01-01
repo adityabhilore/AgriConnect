@@ -7,7 +7,7 @@ const MAX_BEADS = 24
  * are filled, days still to go are empty, and every late day adds a red one.
  */
 export default function DayBeads({ last, next }) {
-  if (!last) return null
+  if (!last || !next) return null
   const cycle = daysBetween(last, next)
   const passed = Math.max(0, daysBetween(last, today()))
   const total = Math.max(cycle, passed)

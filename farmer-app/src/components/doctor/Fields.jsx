@@ -1,16 +1,15 @@
 import { ChevronDown, Clock, Minus, Plus, X } from 'lucide-react-native'
 import { useState } from 'react'
-import { KeyboardAvoidingView, Modal, Pressable, ScrollView, TextInput, View } from 'react-native'
+import { KeyboardAvoidingView, Modal, Pressable, ScrollView, View } from 'react-native'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
-import { addDays, day, hoursText, today, weekday } from '../../lib/format'
+import { addDays, day, dayNumber, hoursText, number, today, weekday } from '../../lib/format'
 import { useLang } from '../../lib/lang'
-import { colors, fonts, MAX_WIDTH } from '../../lib/theme'
-import { dayNumber, typed } from '../../lib/visitForm'
+import { colors, MAX_WIDTH } from '../../lib/theme'
+import { dateOfDay, LONGEST, typed } from '../../lib/visitForm'
 import Month from '../Calendar'
 import { Tap } from '../motion'
-import { Heading, Input, Row, T } from '../ui'
-
-const LONGEST = 1000 // days from pruning or planting
+import { Heading, Row, T } from '../ui'
+import { Field, Full, NumberPage } from './Full'
 
 /** Keeps "5 Jan" or "day 45" together on one line */
 export const firm = (text) => text.replace(/ /g, '\u00a0')
@@ -84,47 +83,32 @@ export function Pick({ label, options, value, none, onChange }) {
   )
 }
 
-/** A number inside a line, without a label above it */
-export function NumberField({ label, style, ...props }) {
-  const [focused, setFocused] = useState(false)
-  return (
-    <TextInput
-      accessibilityLabel={label}
-      keyboardType="decimal-pad"
-      maxLength={12}
-      selectTextOnFocus
-      placeholderTextColor={colors.soft}
-      onFocus={() => setFocused(true)}
-      onBlur={() => setFocused(false)}
-      style={[{ minHeight: 54, borderRadius: 14, borderWidth: focused ? 2.5 : 1.5, borderColor: focused ? colors.vine : colors.edge, backgroundColor: colors.white, paddingHorizontal: 14, fontFamily: fonts.medium, fontSize: 20, color: colors.ink, outlineStyle: 'none' }, style]}
-      {...props}
-    />
-  )
-}
-
 const Step = ({ icon: Icon, label, off, onPress }) => (
   <Tap accessibilityLabel={label} disabled={off} accessibilityState={{ disabled: off }} onPress={onPress} style={{ width: 54, minHeight: 62, borderRadius: 16, borderTopRightRadius: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.mint, opacity: off ? 0.4 : 1 }}>
     <Icon size={25} color={colors.vine} strokeWidth={2.8} />
   </Tap>
 )
 
-/** The day of the plot as a number to type. It is another way to write a date. */
-export function DayInput({ value, onDay, label = 'Day of the plot', hint }) {
+/** The day of the plot as a number. It is another way to write a date. */
+export function DayInput({ value, onDay, label = 'Day of the plot', about }) {
   const [text, setText] = useState(null) // what is being typed, null when nobody types
+  const n = typed(text)
+  const good = Number.isInteger(n) && n >= 1 && n <= LONGEST
+  const close = () => setText(null)
+  const save = () => {
+    onDay(n)
+    close()
+  }
   return (
-    <Input
-      label={label}
-      hint={hint}
-      keyboardType="number-pad"
-      maxLength={4}
-      value={text ?? (value === null ? '' : String(value))}
-      onChangeText={(next) => {
-        setText(next)
-        const n = typed(next)
-        if (Number.isInteger(n) && n <= LONGEST) onDay(n)
-      }}
-      onBlur={() => setText(null)}
-    />
+    <View style={{ gap: 8 }}>
+      <Label>{label}</Label>
+      <Field strong label={label} text={value === null ? '' : `Day ${value}`} empty="Type the day" open={text !== null} onPress={() => setText(value === null ? '' : String(value))} />
+      {text !== null && (
+        <Full onClose={close}>
+          <NumberPage whole title={label} about={about} value={text} onChange={setText} unit={n === 1 ? 'day' : 'days'} next={[good ? 'Save' : `Type a day from 1 to ${number(LONGEST)}`, save, !good]} onClose={close} />
+        </Full>
+      )}
+    </View>
   )
 }
 
@@ -166,7 +150,7 @@ export function DateField({ label, value, onChange, start, min, max, none }) {
       </Row>
       {open && (
         <View style={{ gap: 14, borderRadius: 18, backgroundColor: colors.page, padding: 14 }}>
-          {start ? <DayInput value={count} onDay={(n) => set(addDays(start, n))} /> : null}
+          {start ? <DayInput value={count} onDay={(n) => set(dateOfDay(start, n))} /> : null}
           <Month
             min={min}
             max={max}

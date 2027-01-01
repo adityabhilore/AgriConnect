@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
-import { addDays, today } from './format'
-import { copySpray, dayNumber, editVisit, emptyVisit, findFarmers, firstProblem, isSameVisit, likelyNow, nextSpray, startLabel, stillPlanned, titleOf, totalOf, typed, visitBody, withProducts } from './visitForm'
+import { addDays, dayNumber, today } from './format'
+import { copySpray, dateOfDay, editVisit, emptyVisit, findFarmers, firstProblem, isBlank, isSameVisit, likelyNow, nextSpray, startFrom, startLabel, startName, stillPlanned, tidy, titleOf, totalOf, typed, visitBody, withProducts } from './visitForm'
 
 const kept = vi.hoisted(() => ({}))
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn() }))
@@ -20,7 +20,7 @@ const filled = (form = emptyVisit(farmer), dose = '500') => {
 
 describe('visit form', () => {
   it('starts with the only plot, and asks when there are several', () => {
-    expect(emptyVisit(farmer)).toMatchObject({ plotId: 7, cycleStart: grapes.cycleStart, nextVisitDate: addDays(today(), 15) })
+    expect(emptyVisit(farmer)).toMatchObject({ plotId: 7, cycleStart: grapes.cycleStart, nextVisitDate: null })
     expect(emptyVisit({ ...farmer, plots: [grapes, { id: 8 }] }).plotId).toBeUndefined()
     expect(emptyVisit({ ...farmer, plots: [] }).plotId).toBeNull()
   })
@@ -49,9 +49,27 @@ describe('visit form', () => {
     expect(list.map((s) => titleOf(list, s))).toEqual(['Spray 1', 'Drip fertilizer 1', 'Spray 2', 'Drip fertilizer 2'])
   })
   it('counts days from pruning or planting', () => {
-    expect(dayNumber(grapes.cycleStart, today())).toBe(25)
-    expect(dayNumber(today(), addDays(today(), -1))).toBeNull()
-    expect([startLabel('Grapes'), startLabel('Onion')]).toEqual(['Pruning date', 'Planting date'])
+    expect(dayNumber('2026-12-01', '2027-01-01')).toBe(32) // as growers say it: the day of the cut is day 1
+    expect(dayNumber(today(), today())).toBe(1)
+    expect([dayNumber(today(), addDays(today(), -1)), dayNumber('', today()), dayNumber(null, today())]).toEqual([null, null, null])
+    expect([dateOfDay('2026-12-01', 32), startFrom('2027-01-01', 32)]).toEqual(['2027-01-01', '2026-12-01'])
+    expect([startLabel('Grapes'), startLabel('Onion')]).toEqual(['Pruning (chatani) date', 'Planting date'])
+    expect([startName('Grapes'), startName('Onion')]).toEqual(['chatani', 'planting'])
+  })
+  it('leaves out a spray that was added by a tap too many', () => {
+    const form = filled()
+    const blank = nextSpray(form, false)
+    const noted = { ...blank, key: 'n', instructions: 'Stop if it rains' }
+    const emptied = { ...blank, key: 'e', id: 8 }
+    expect([isBlank(form.sprays[0]), isBlank(blank), isBlank(noted), isBlank(emptied)]).toEqual([false, true, false, false])
+    expect(tidy({ ...form, sprays: [...form.sprays, blank] }).sprays).toEqual(form.sprays)
+    expect(firstProblem(tidy({ ...form, sprays: [...form.sprays, noted] })).text).toMatch(/^Spray 2: add products/)
+  })
+  it('opens what an older version kept, without the next visit that nobody chose', () => {
+    const old = { ...filled(), nextVisitDate: addDays(today(), 15) }
+    expect(tidy({ ...old, nextChosen: false }).nextVisitDate).toBeNull()
+    expect(tidy({ ...old, nextChosen: true }).nextVisitDate).toBe(old.nextVisitDate)
+    expect(tidy(old)).toEqual(old)
   })
   it('says what is missing, and where', () => {
     const form = filled()
@@ -66,22 +84,21 @@ describe('visit form', () => {
     expect(firstProblem(spray({ products: [{ ...form.sprays[0].products[0], unit: '' }] })).text).toMatch(/unit/)
     expect(firstProblem(spray({ waterLitres: 'x' })).text).toMatch(/water/)
     expect(firstProblem(spray({ date: addDays(today(), -1) })).text).toMatch(/before the visit/)
-    expect(firstProblem({ ...form, nextVisitDate: today() })).toMatchObject({ step: 3 })
-    expect(firstProblem({ ...form, from: '11:00', to: '10:00' })).toMatchObject({ step: 3 })
-    expect(firstProblem({ ...form, from: '11:00', to: '' })).toBeNull()
   })
   it('sends what the server wants', () => {
-    const body = visitBody({ ...filled(), from: '11:00', stopped: [1, 2] }, 3, [{ id: 2 }])
-    expect(body).toMatchObject({ farmerId: 3, plotId: 7, cycleStart: grapes.cycleStart, nextVisitFrom: '11:00', nextVisitTo: null, stopSprayIds: [2] })
+    const body = visitBody({ ...filled(), stopped: [1, 2] }, 3, [{ id: 2 }])
+    expect(body).toMatchObject({ farmerId: 3, plotId: 7, cycleStart: grapes.cycleStart, nextVisitDate: null, nextVisitFrom: null, nextVisitTo: null, stopSprayIds: [2] })
     expect(body.sprays[0]).toMatchObject({ id: null, waterLitres: 600, doseLitres: 200, products: [{ productId: 11, dose: 500, unit: 'GRAM' }] })
-    expect(body).not.toHaveProperty('nextChosen')
     expect(visitBody({ ...emptyVisit(farmer), plotId: null }, 3, []).cycleStart).toBeNull()
   })
   it('opens a saved visit and sends the same back', () => {
     const saved = { id: 9, plotId: 7, visitDate: today(), cycleStart: null, farmCondition: 'POOR', problems: 'Mites', nextVisitDate: addDays(today(), 9), nextVisitFrom: '16:00:00', nextVisitTo: null, sprays: [{ id: 4, date: today(), waterLitres: null, doseLitres: null, applicationMethod: 'DRIP', products: [{ productId: 11, productName: 'Calcium Nitrate', dose: 2.5, unit: 'KG' }] }] }
     const form = editVisit(saved, [{ id: 1, stoppedByVisitId: 9 }, { id: 2, stoppedByVisitId: null }])
-    expect(form).toMatchObject({ from: '16:00', to: '', stopped: [1], nextChosen: true })
-    expect(visitBody(form, 3, [{ id: 1 }])).toMatchObject({ problems: 'Mites', stopSprayIds: [1], sprays: [{ id: 4, waterLitres: null, products: [{ dose: 2.5 }] }] })
+    expect(form).toMatchObject({ from: '16:00', to: '', stopped: [1] })
+    expect(visitBody(form, 3, [{ id: 1 }])).toMatchObject({ problems: 'Mites', nextVisitDate: addDays(today(), 9), nextVisitFrom: '16:00', stopSprayIds: [1], sprays: [{ id: 4, waterLitres: null, products: [{ dose: 2.5 }] }] })
+    // Moved to after its own next visit: that plan has no meaning any more
+    expect(visitBody({ ...form, visitDate: addDays(today(), 9) }, 3, [])).toMatchObject({ nextVisitDate: null, nextVisitFrom: null })
+    expect(editVisit({ ...saved, nextVisitDate: null, nextVisitFrom: null }, []).nextVisitDate).toBeNull()
   })
   it('knows what is still planned for the plot', () => {
     const base = { visitId: 1, plotId: 7, date: today(), doneOn: null, stoppedByVisitId: null }
@@ -99,7 +116,7 @@ describe('visit form', () => {
   })
   it('fetches the farmers who are due first', () => {
     const at = (farmerId, days) => ({ farmerId, nextVisitDate: addDays(today(), days) })
-    expect(likelyNow([at(1, -40), at(2, 0), at(3, 2), at(4, 9)])).toEqual([2, 3, 1])
+    expect(likelyNow([at(1, -40), at(2, 0), at(3, 2), at(4, 9), { farmerId: 5, nextVisitDate: null }])).toEqual([2, 3, 1])
   })
 })
 

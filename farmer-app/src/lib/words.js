@@ -194,6 +194,7 @@ const en = {
 
   totalLand: 'Total land',
   visitEvery: (n) => `A visit every ${n} days`,
+  visitOpen: 'Your farm doctor will tell you the day',
   language: 'Language',
   reminders: 'Reminders',
   remindersWhen: '7 pm the evening before, 6 am on the day',
@@ -442,6 +443,7 @@ const mr = {
 
   totalLand: 'एकूण जमीन',
   visitEvery: (n) => `दर ${n} दिवसांनी भेट`,
+  visitOpen: 'तारीख तुमचे शेती डॉक्टर कळवतील',
   language: 'भाषा',
   reminders: 'आठवण',
   remindersWhen: 'आदल्या संध्याकाळी 7 वाजता, त्या दिवशी सकाळी 6 वाजता',
@@ -690,6 +692,7 @@ const hi = {
 
   totalLand: 'कुल ज़मीन',
   visitEvery: (n) => `हर ${n} दिन में विज़िट`,
+  visitOpen: 'तारीख आपके खेत के डॉक्टर बताएँगे',
   language: 'भाषा',
   reminders: 'याद दिलाना',
   remindersWhen: 'पिछली शाम 7 बजे, उस दिन सुबह 6 बजे',

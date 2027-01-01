@@ -51,7 +51,7 @@ function Land({ farmer: f }) {
   const { w, lang } = useLang()
   const router = useRouter()
   const total = f.plots.reduce((sum, p) => sum + p.areaAcres, 0)
-  const days = daysBetween(today(), f.nextVisitDate)
+  const days = f.nextVisitDate && daysBetween(today(), f.nextVisitDate)
   return (
     <>
       <Card leaf onPress={() => router.push('/visits')}>
@@ -59,9 +59,9 @@ function Land({ farmer: f }) {
           <Dot icon={CalendarDays} color={colors.lime} size={56} />
           <View style={{ flex: 1 }}>
             <T size={22} weight="big" style={{ lineHeight: 32 }}>
-              {`${w.nextVisit}: ${days < 0 ? w.visitLate(-days) : w.visitIn(days)}`}
+              {`${w.nextVisit}${days === null ? '' : `: ${days < 0 ? w.visitLate(-days) : w.visitIn(days)}`}`}
             </T>
-            <T size={17}>{`${[day(f.nextVisitDate, lang), hoursText(f.nextVisitFrom, f.nextVisitTo, lang)].filter(Boolean).join(', ')}. ${w.visitEvery(f.visitIntervalDays)}`}</T>
+            <T size={17}>{days === null ? w.visitOpen : `${[day(f.nextVisitDate, lang), hoursText(f.nextVisitFrom, f.nextVisitTo, lang)].filter(Boolean).join(', ')}. ${w.visitEvery(f.visitIntervalDays)}`}</T>
           </View>
         </Row>
       </Card>

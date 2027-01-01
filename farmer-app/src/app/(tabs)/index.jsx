@@ -148,12 +148,12 @@ function Farmer({ farmer: f }) {
   const { w } = useLang()
   const router = useRouter()
   const total = f.plots.reduce((sum, p) => sum + p.areaAcres, 0)
-  const days = daysBetween(today(), f.nextVisitDate)
+  const days = f.nextVisitDate && daysBetween(today(), f.nextVisitDate)
   const place = [f.address, f.villageName, f.taluka, f.district].filter(Boolean).join(', ')
   const facts = [
     [w.totalLand, w.acres(total, number(total))],
     [w.plots, String(f.plots.length)],
-    [w.nextVisit, days < 0 ? w.visitLate(-days) : w.visitIn(days), days < 0],
+    [w.nextVisit, days === null ? w.notPlanned : days < 0 ? w.visitLate(-days) : w.visitIn(days), days !== null && days < 0],
   ]
   return (
     <Card leaf onPress={() => router.navigate('/farm')} accessibilityLabel={[f.fullName, f.mobile, place, ...facts.map(([name, value]) => `${name}: ${value}`)].join(', ')} style={{ padding: 0, overflow: 'hidden' }}>
