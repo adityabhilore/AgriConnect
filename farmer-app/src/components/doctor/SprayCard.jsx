@@ -1,4 +1,4 @@
-import { Check, ChevronDown, CopyPlus, Plus, Trash2, X } from 'lucide-react-native'
+import { CalendarDays, ChevronDown, CopyPlus, Plus, Trash2, X } from 'lucide-react-native'
 import { useState } from 'react'
 import { Pressable, View } from 'react-native'
 import { addDays, day, dayNumber, number, weekday } from '../../lib/format'
@@ -77,7 +77,7 @@ export default function SprayCard({ spray, title, start, visitDate, products, op
   const count = dayNumber(start, spray.date)
   const water = typed(spray.waterLitres)
   const [date, month] = day(spray.date).split(' ')
-  const when = [count !== null && w.plotDay(count), w.weekdays[weekday(spray.date)]].filter(Boolean).join(', ')
+  const when = spray.date ? [count !== null && w.plotDay(count), w.weekdays[weekday(spray.date)]].filter(Boolean).join(', ') : 'Choose the day'
   const detail = spray.products.length ? spray.products.map((p) => p.productName).join(', ') : 'No products yet'
   const changeProduct = (id, update) => change({ products: spray.products.map((p) => (p.productId === id ? { ...p, ...update } : p)) })
   const product = page?.dose && spray.products.find((p) => p.productId === page.dose)
@@ -85,20 +85,26 @@ export default function SprayCard({ spray, title, start, visitDate, products, op
   const nextEmpty = product && spray.products.find((p) => p.productId !== product.productId && !ready(p))
   return (
     <Card style={{ padding: 0, overflow: 'hidden' }}>
-      <Tap accessibilityLabel={`${title}, ${day(spray.date)}, ${when}, ${detail}`} accessibilityState={{ expanded: open }} onPress={onOpen} style={{ flexDirection: 'row', minHeight: 92 }}>
+      <Tap accessibilityLabel={[title, day(spray.date), when, detail].filter(Boolean).join(', ')} accessibilityState={{ expanded: open }} onPress={onOpen} style={{ flexDirection: 'row', minHeight: 92 }}>
         <View style={{ width: 74, alignItems: 'center', justifyContent: 'center', backgroundColor: drip ? colors.drip : colors.vine }}>
-          <T size={29} weight="big" color={colors.white} style={{ lineHeight: 35 }}>
-            {date}
-          </T>
-          <T size={16} weight="medium" color={colors.white} style={{ lineHeight: 21 }}>
-            {month}
-          </T>
+          {spray.date ? (
+            <>
+              <T size={29} weight="big" color={colors.white} style={{ lineHeight: 35 }}>
+                {date}
+              </T>
+              <T size={16} weight="medium" color={colors.white} style={{ lineHeight: 21 }}>
+                {month}
+              </T>
+            </>
+          ) : (
+            <CalendarDays size={30} color={colors.white} strokeWidth={2} />
+          )}
         </View>
         <View style={{ flex: 1, justifyContent: 'center', paddingLeft: 15, paddingVertical: 10 }}>
           <T size={20} weight="bold" style={{ lineHeight: 27 }}>
             {title}
           </T>
-          <T size={19} weight="bold" color={drip ? colors.drip : colors.leaf} style={{ lineHeight: 26 }}>
+          <T size={19} weight="bold" color={!spray.date ? colors.sunDeep : drip ? colors.drip : colors.leaf} style={{ lineHeight: 26 }}>
             {when}
           </T>
           {!open && (
@@ -113,7 +119,7 @@ export default function SprayCard({ spray, title, start, visitDate, products, op
       </Tap>
       {open && (
         <View style={{ padding: 16, gap: 20 }}>
-          <DateField label="Day to give it" value={spray.date} onChange={(next) => change({ date: next })} start={start} min={visitDate} max={addDays(visitDate, 365)} />
+          <DateField ask label="Day to give it" none="Choose the day" value={spray.date} onChange={(next) => change({ date: next })} start={start} min={visitDate} max={addDays(visitDate, 365)} />
           <View style={{ gap: 10 }}>
             <Label optional={drip}>Water for the plot</Label>
             <Field strong label="Water for the plot" text={water > 0 ? `${number(water)} litres` : ''} empty={drip ? 'No water' : 'Write the litres'} onPress={() => setPage({ water: true })} />
@@ -133,19 +139,14 @@ export default function SprayCard({ spray, title, start, visitDate, products, op
             <Label optional>Note for the farmer</Label>
             <Field label="Note for the farmer" text={spray.instructions.trim()} empty="Tap to write a note" onPress={() => setPage({ note: true })} />
           </View>
-          <View style={{ gap: 10 }}>
-            <Row style={{ gap: 10 }}>
-              <Button quiet icon={CopyPlus} onPress={copy} accessibilityLabel={`Copy ${title} to the next day`} style={{ flex: 1, paddingHorizontal: 10 }}>
-                Copy
-              </Button>
-              <Button quiet icon={Trash2} onPress={remove} accessibilityLabel={`Remove ${title}`} style={{ flex: 1, paddingHorizontal: 10 }}>
-                Remove
-              </Button>
-            </Row>
-            <Button icon={Check} onPress={onOpen} accessibilityLabel={`${title} is ready`}>
-              {`${title} is ready`}
+          <Row style={{ gap: 10 }}>
+            <Button quiet icon={CopyPlus} onPress={copy} accessibilityLabel={`Copy ${title} to another day`} style={{ flex: 1, paddingHorizontal: 10 }}>
+              Copy
             </Button>
-          </View>
+            <Button quiet icon={Trash2} onPress={remove} accessibilityLabel={`Remove ${title}`} style={{ flex: 1, paddingHorizontal: 10 }}>
+              Remove
+            </Button>
+          </Row>
         </View>
       )}
       {page && (

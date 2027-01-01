@@ -238,10 +238,10 @@ function VisitForm({ farmer, products, allSprays, visit }) {
 
         <Sheet>
           <div className="px-4 pt-4 pb-3 sm:px-6 sm:pt-6">
-            <h2>Spray and drip schedule until the next visit</h2>
+            <h2>Spray and drip fertilizer</h2>
             <p className="text-soft mt-1">
-              Add one spray or drip fertilizer for each day.
-              {nextVisitDate && ` The next visit is on ${nextDay === null ? '' : `day ${nextDay}, `}${day(nextVisitDate)}${time.from ? `, ${timeText(time.from, time.to)}` : ''}.`} The farmer sees both, day by day, in the app.
+              Add only what is needed: a spray, a drip fertilizer, both or nothing. Each has its own day.
+              {nextVisitDate && ` The next visit is on ${nextDay === null ? '' : `day ${nextDay}, `}${day(nextVisitDate)}${time.from ? `, ${timeText(time.from, time.to)}` : ''}.`} The farmer sees it in the app.
             </p>
           </div>
           <EarlierSprays

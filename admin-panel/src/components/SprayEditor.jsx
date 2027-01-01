@@ -1,6 +1,6 @@
 import { CopyPlus, Plus, Trash2 } from 'lucide-react'
 import { useState } from 'react'
-import { addDays, num, weekday } from '../lib/format'
+import { num, weekday } from '../lib/format'
 import { applicationMethods, typeLabel, units } from '../lib/labels'
 import { amount, dateOfDay, DOSE_LITRES, dayNumber, isDrip, isStrength, titleOf, totalFor, waterChoices } from '../lib/spray'
 import ProductChooser from './ProductChooser'
@@ -225,7 +225,8 @@ export function SprayCard({ spray, title, path, products, start, minDate, error,
 /** The day-wise schedule until the next visit. `start` is the plot's day 1, if days are counted. */
 export default function SprayEditor({ sprays, onChange, products, start, visitDate, error }) {
   const last = (drip) => sprays.findLast((s) => isDrip(s) === drip)
-  const nextDate = (spray) => (spray?.date ? addDays(spray.date, 1) : visitDate)
+  // Neither is given every day. The first one is for the day of the visit, for another one the consultant chooses the day.
+  const dayFor = (drip) => (last(drip) ? '' : visitDate)
   return (
     <>
       <div className="divide-line border-line divide-y border-t empty:hidden">
@@ -244,7 +245,7 @@ export default function SprayEditor({ sprays, onChange, products, start, visitDa
             copy={() =>
               onChange((old) => [
                 ...old.slice(0, index + 1),
-                { ...spray, key: newKey(), id: null, date: addDays(spray.date || visitDate, 1), products: spray.products.map((p) => ({ ...p, isFirstNew: false })) },
+                { ...spray, key: newKey(), id: null, date: '', products: spray.products.map((p) => ({ ...p, isFirstNew: false })) },
                 ...old.slice(index + 1),
               ])
             }
@@ -252,11 +253,11 @@ export default function SprayEditor({ sprays, onChange, products, start, visitDa
         ))}
       </div>
       <div className="border-line flex flex-wrap gap-2 border-t px-4 py-4 sm:px-6">
-        <Button look="quiet" onClick={() => onChange((old) => [...old, newSpray(nextDate(last(false)), last(false)?.waterLitres)])}>
-          <Plus size={19} aria-hidden /> {last(false) ? 'Add the next spray' : 'Add a spray'}
+        <Button look="quiet" onClick={() => onChange((old) => [...old, newSpray(dayFor(false), last(false)?.waterLitres)])}>
+          <Plus size={19} aria-hidden /> {last(false) ? 'Add another spray' : 'Add a spray'}
         </Button>
-        <Button look="quiet" onClick={() => onChange((old) => [...old, newDrip(nextDate(last(true)))])}>
-          <Plus size={19} aria-hidden /> {last(true) ? 'Add the next drip fertilizer' : 'Add drip fertilizer'}
+        <Button look="quiet" onClick={() => onChange((old) => [...old, newDrip(dayFor(true))])}>
+          <Plus size={19} aria-hidden /> {last(true) ? 'Add another drip fertilizer' : 'Add drip fertilizer'}
         </Button>
       </div>
     </>

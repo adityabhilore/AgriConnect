@@ -93,6 +93,11 @@ class HardCasesTest extends ApiTestBase {
         ok(post("/api/visits", doctor, visitJson(farmer, TODAY, spray)));
         assertThat(post("/api/visits", doctor, visitJson(farmer, TODAY, spray)).status()).isEqualTo(409);
         ok(post("/api/visits", doctor, visitJson(farmer, TODAY, spray + "," + spray)));
+        // The doctor saves a spray and right after it a drip fertilizer: these are two, also with the same product
+        String drip = sprayJson(TODAY, "\"applicationMethod\":\"DRIP\",", dose(product, 2, "KG"));
+        ok(post("/api/visits", doctor, visitJson(farmer, TODAY, drip)));
+        assertThat(post("/api/visits", doctor, visitJson(farmer, TODAY, drip)).status()).isEqualTo(409);
+        ok(post("/api/visits", doctor, visitJson(farmer, TODAY, sprayJson(TODAY, "", dose(product, 3, "KG")))));
 
         String phone = loginToken(mobile, PASSWORD);
         String good = """
