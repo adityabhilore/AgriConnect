@@ -65,8 +65,8 @@ class SprayPlanTest extends ApiTestBase {
         long plotId = farmer.<Integer>get("$.plots[0].id");
         Response visit = ok(post("/api/visits", consultant,
                 visit(farmer.id(), plotId, TODAY, cut, "", spray(TODAY), spray(TODAY.plusDays(3)))));
-        assertThat(visit.<Integer>get("$.day")).isEqualTo(25);
-        assertThat(visit.<List<Integer>>get("$.sprays[*].day")).containsExactly(25, 28);
+        assertThat(visit.<Integer>get("$.day")).isEqualTo(26); // the day of the cut is day 1
+        assertThat(visit.<List<Integer>>get("$.sprays[*].day")).containsExactly(26, 29);
         assertThat(get("/api/dashboard", consultant).number("$.spraysToday")).isEqualTo(1);
 
         String token = loginToken(mobile, PASSWORD);
@@ -86,7 +86,7 @@ class SprayPlanTest extends ApiTestBase {
                 visit(farmer.id(), plotId, TODAY, cut, "\"problems\":\"Mildew\",", kept, spray(TODAY.plusDays(5)))));
         assertThat(edited.<Integer>get("$.sprays[0].id")).isEqualTo(today);
         assertThat(edited.<String>get("$.sprays[0].doneOn")).isEqualTo(TODAY.toString());
-        assertThat(edited.<List<Integer>>get("$.sprays[*].day")).containsExactly(25, 30);
+        assertThat(edited.<List<Integer>>get("$.sprays[*].day")).containsExactly(26, 31);
     }
 
     @Test
@@ -105,7 +105,7 @@ class SprayPlanTest extends ApiTestBase {
         String changed = sprayJson(TODAY.minusDays(5), "\"waterLitres\":600,\"instructions\":\"In the evening\",",
                 dose(sulphur, 300, "GRAM"));
         Response saved = ok(put("/api/sprays/" + first, consultant, changed));
-        assertThat(saved.<Integer>get("$.day")).isEqualTo(20);
+        assertThat(saved.<Integer>get("$.day")).isEqualTo(21);
         assertThat(saved.number("$.products[0].total")).isEqualTo(900);
 
         Response list = ok(get("/api/me/sprays", token));
@@ -178,12 +178,12 @@ class SprayPlanTest extends ApiTestBase {
                 visit(farmer.id(), plotId, TODAY, cut, stop, spray(TODAY.plusDays(3)))));
 
         String token = loginToken(mobile, PASSWORD);
-        assertThat(get("/api/me/sprays", token).<List<Integer>>get("$[*].day")).containsExactly(42, 43);
+        assertThat(get("/api/me/sprays", token).<List<Integer>>get("$[*].day")).containsExactly(43, 44);
         assertThat(get("/api/me/visits/" + first.id(), token).<List<?>>get("$.sprays")).hasSize(1);
         assertThat(get("/api/farmers/" + farmer.id() + "/sprays", consultant).<List<?>>get("$")).hasSize(3);
 
         assertThat(delete("/api/visits/" + second.id(), consultant).status()).isEqualTo(204);
-        assertThat(get("/api/me/sprays", token).<List<Integer>>get("$[*].day")).containsExactly(41, 42);
+        assertThat(get("/api/me/sprays", token).<List<Integer>>get("$[*].day")).containsExactly(42, 43);
     }
 
     @Test
@@ -202,8 +202,8 @@ class SprayPlanTest extends ApiTestBase {
 
         assertThat(get("/api/farmers/" + farmer.id(), consultant).<String>get("$.plots[0].cycleStart"))
                 .isEqualTo(newCut.toString());
-        assertThat(get("/api/visits/" + old, consultant).<Integer>get("$.sprays[0].day")).isEqualTo(101);
-        assertThat(get("/api/visits/" + recent, consultant).<Integer>get("$.day")).isEqualTo(7);
+        assertThat(get("/api/visits/" + old, consultant).<Integer>get("$.sprays[0].day")).isEqualTo(102);
+        assertThat(get("/api/visits/" + recent, consultant).<Integer>get("$.day")).isEqualTo(8);
 
         // Correcting an old visit does not turn the plot back to the old season
         ok(put("/api/visits/" + old, consultant,
@@ -269,6 +269,50 @@ class SprayPlanTest extends ApiTestBase {
         ok(put("/api/visits/" + visit.id(), consultant, body.replace("Healthy", "Very healthy")));
         assertThat(get("/api/farmers/" + aditya, consultant).<String>get("$.nextVisitFrom")).isEqualTo("08:00:00");
         assertThat(post("/api/visits", consultant, body.replace("nextVisitFrom", "nextVisitTo")).status()).isEqualTo(400);
+    }
+
+    @Test
+    void aVisitCanLeaveTheNextOneOpen() {
+        String mobile = newMobile();
+        long farmer = ok(post("/api/farmers", consultant, farmerJson("A", mobile, village, plot(grapes, 1)))).id();
+        String open = "\"nextVisitDate\":null,";
+        String body = visitJson(farmer, TODAY, "").replaceFirst("\"nextVisitDate\":\"[^\"]*\",", open);
+        String yesterday = body.replace("\"visitDate\":\"" + TODAY, "\"visitDate\":\"" + TODAY.minusDays(1));
+
+        // Due today. A visit of yesterday that is put on record does not change that, the one of today does
+        ok(post("/api/visits", consultant, yesterday));
+        assertThat(nextVisits()).containsExactly(TODAY.toString());
+        Response visit = ok(post("/api/visits", consultant, body));
+        assertThat(visit.<String>get("$.nextVisitDate")).isNull();
+        assertThat(nextVisits()).containsExactly((String) null);
+        assertThat(get("/api/schedule?days=0", consultant).<List<String>>get("$[*].status")).containsExactly("UNPLANNED");
+        assertThat(get("/api/dashboard", consultant).number("$.overdueVisits")).isZero();
+        String token = loginToken(mobile, PASSWORD);
+        assertThat(get("/api/me/profile", token).<String>get("$.nextVisitDate")).isNull();
+        assertThat(get("/api/me/messages", token).<String>get("$[0].nextVisitDate")).isNull();
+
+        // Planned later. Neither a correction nor another visit before that day takes it away
+        LocalDate day = TODAY.plusDays(6);
+        ok(plan(day, farmer));
+        ok(put("/api/visits/" + visit.id(), consultant, body.replace("Healthy", "Very healthy")));
+        long extra = ok(post("/api/visits", consultant, body.replace("Healthy", "Less healthy"))).id();
+        assertThat(nextVisits()).containsExactly(day.toString());
+        assertThat(delete("/api/visits/" + extra, consultant).status()).isEqualTo(204);
+        assertThat(nextVisits()).containsExactly(day.toString());
+
+        // A day that the visit itself had planned goes away with it
+        String dated = body.replace(open, "\"nextVisitDate\":\"" + TODAY.plusDays(3) + "\",\"nextVisitFrom\":\"10:00\",");
+        ok(put("/api/visits/" + visit.id(), consultant, dated));
+        assertThat(nextVisits()).containsExactly(TODAY.plusDays(3).toString());
+        Response opened = ok(put("/api/visits/" + visit.id(), consultant, dated.replaceFirst("\"nextVisitDate\":\"[^\"]*\",", open)));
+        assertThat(opened.<String>get("$.nextVisitFrom")).isNull();
+        assertThat(nextVisits()).containsExactly((String) null);
+
+        // And the farmer's own page can leave it open too
+        ok(put("/api/farmers/" + farmer, consultant, """
+                {"fullName":"A","mobile":"%s","villageId":%d,"visitIntervalDays":10,"active":true}"""
+                .formatted(mobile, village)));
+        assertThat(nextVisits()).containsExactly((String) null);
     }
 
     static String time(long farmer, String from, String to) {

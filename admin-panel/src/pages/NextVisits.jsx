@@ -30,14 +30,14 @@ function MoveDialog({ visits, onClose }) {
     const times = one ? { [one.farmerId]: time } : Object.fromEntries(visits.map((v) => [v.farmerId, visitTime(v)]))
     await api.post('/schedule', { date, farmerIds: visits.map((v) => v.farmerId), times: timesBody(times) })
     const when = [day(date), one && timeText(time.from, time.to)].filter(Boolean).join(', ')
-    saved(date === one?.nextVisitDate ? `Visit to ${one.fullName}: ${when}` : `${plural(visits.length, 'visit')} moved to ${when}`)
+    saved(one && (date === one.nextVisitDate || !one.nextVisitDate) ? `Visit to ${one.fullName}: ${when}` : `${plural(visits.length, 'visit')} moved to ${when}`)
     onClose()
   })
-  const title = one ? `Visit to ${one.fullName}` : `Move ${visits.length} visits`
+  const title = one ? `Visit to ${one.fullName}` : `${visits[0].nextVisitDate ? 'Move' : 'Plan'} ${visits.length} visits`
   return (
-    <FormDialog title={title} form={form} action={form.values.date === one?.nextVisitDate ? 'Save' : 'Move'} onClose={onClose}>
+    <FormDialog title={title} form={form} action={form.values.date === one?.nextVisitDate || !visits[0].nextVisitDate ? 'Save' : 'Move'} onClose={onClose}>
       {!one && <p>{visits.map((v) => v.fullName).join(', ')}</p>}
-      <Input label="New date" type="date" min={today()} max={addDays(today(), 365)} {...form.bind('date')} />
+      <Input label={visits[0].nextVisitDate ? 'New date' : 'Date'} type="date" min={today()} max={addDays(today(), 365)} {...form.bind('date')} />
       {one ? <TimeFields value={time} onChange={setTime} /> : visits.some((v) => v.nextVisitFrom) && <p className="text-soft">Every farmer keeps the time you gave.</p>}
     </FormDialog>
   )
@@ -53,7 +53,7 @@ function DaySheet({ title, note, visits, onMove, children }) {
         </div>
         {visits.length > 1 && (
           <Button look="text" className="px-3 max-sm:-ml-3" onClick={() => onMove(visits)}>
-            Move all {visits.length}
+            {visits[0].nextVisitDate ? 'Move' : 'Plan'} all {visits.length}
           </Button>
         )}
       </div>
@@ -102,6 +102,7 @@ export default function NextVisits() {
         {(visits, covered) => {
           const late = visits.filter((v) => v.status === 'OVERDUE')
           const now = visits.filter((v) => v.status === 'TODAY')
+          const open = visits.filter((v) => v.status === 'UNPLANNED')
           const days = Map.groupBy(visits.filter((v) => v.status === 'UPCOMING'), (v) => v.nextVisitDate)
           return (
             <div className="grid gap-5">
@@ -118,6 +119,7 @@ export default function NextVisits() {
                   <Covered visits={covered.items} />
                 </DaySheet>
               )}
+              {open.length > 0 && <DaySheet title="No date yet" note={`${plural(open.length, 'farmer')} in ${names(open)}. Choose the day of the next visit.`} visits={open} onMove={setMoving} />}
               {[...days].map(([date, list]) => (
                 <DaySheet key={date} title={weekday(date)} note={`${dueText(date)}, ${plural(list.length, 'farmer')} in ${names(list)}`} visits={list} onMove={setMoving} />
               ))}
@@ -183,8 +185,8 @@ function PlanForm({ farmers }) {
                       <span className="text-soft">{[f.villageName, f.crops].filter(Boolean).join(', ')}</span>
                     </span>
                     <span className={`text-right ${f.status === 'OVERDUE' ? 'text-pomegranate font-medium' : 'text-soft'}`}>
-                      now {day(f.nextVisitDate)}
-                      <span className="block text-[0.95rem]">{dueText(f.nextVisitDate)}</span>
+                      {f.nextVisitDate ? `now ${day(f.nextVisitDate)}` : 'no date yet'}
+                      {f.nextVisitDate && <span className="block text-[0.95rem]">{dueText(f.nextVisitDate)}</span>}
                       {f.nextVisitFrom && <span className="block text-[0.95rem]">{timeText(f.nextVisitFrom, f.nextVisitTo)}</span>}
                     </span>
                   </label>

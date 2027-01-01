@@ -22,7 +22,7 @@ public final class VisitDtos {
 
     /** @param plotId        empty when the visit covers the whole farm
      *  @param cycleStart    pruning or planting date; also becomes the plot's when this is its latest visit
-     *  @param nextVisitDate visit date plus the farmer's interval when empty
+     *  @param nextVisitDate empty when it is not known yet; a later day that is planned already stays
      *  @param nextVisitFrom the time is optional, and so is its end
      *  @param sprays        may be empty: a visit can be saved without any
      *  @param stopSprayIds  sprays from earlier visits to this plot that are called off */
@@ -68,7 +68,7 @@ public final class VisitDtos {
             BigDecimal dose, Unit unit, BigDecimal total) {
     }
 
-    /** @param day days since pruning or planting; empty when they are not counted */
+    /** @param day day of the plot, the pruning or planting day is 1; empty when they are not counted */
     public record SprayDto(Long id, Long visitId, LocalDate visitDate, Long plotId, String plotLabel, String variety,
             String plotName, LocalDate date, Integer day, BigDecimal waterLitres, BigDecimal doseLitres,
             ApplicationMethod applicationMethod, String instructions, LocalDate doneOn, Long stoppedByVisitId,

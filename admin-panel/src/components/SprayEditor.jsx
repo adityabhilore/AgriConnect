@@ -121,7 +121,7 @@ export function SprayCard({ spray, title, path, products, start, minDate, error,
             label="Day of the plot"
             type="number"
             inputMode="numeric"
-            min={Math.max(0, dayNumber(start, minDate) ?? 0)}
+            min={dayNumber(start, minDate) ?? 1}
             max="1000"
             step="1"
             value={dayValue ?? ''}
@@ -222,7 +222,7 @@ export function SprayCard({ spray, title, path, products, start, minDate, error,
   )
 }
 
-/** The day-wise schedule until the next visit. `start` is the plot's day 0, if days are counted. */
+/** The day-wise schedule until the next visit. `start` is the plot's day 1, if days are counted. */
 export default function SprayEditor({ sprays, onChange, products, start, visitDate, error }) {
   const last = (drip) => sprays.findLast((s) => isDrip(s) === drip)
   const nextDate = (spray) => (spray?.date ? addDays(spray.date, 1) : visitDate)

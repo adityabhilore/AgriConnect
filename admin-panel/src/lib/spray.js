@@ -5,19 +5,21 @@ import { units } from './labels'
 export const DOSE_LITRES = 200
 export const waterChoices = [200, 400, 600, 800, 1000]
 
-/** The pruning or planting day is day 0. Null when days are not counted, or before day 0. */
+/** Growers count the pruning ("chatani") or planting day as day 1. Null when days are not counted, or before day 1. */
 export function dayNumber(start, date) {
   if (!start || !date) return null
   const days = daysBetween(start, date)
-  return days < 0 ? null : days
+  return days < 0 ? null : days + 1
 }
 
-export const dateOfDay = (start, day) => addDays(start, Number(day))
+export const dateOfDay = (start, day) => addDays(start, Number(day) - 1)
+/** The other way round: the pruning day, when `date` is known to be day `day` */
+export const startFrom = (date, day) => addDays(date, 1 - Number(day))
 
 export const isGrape = (cropName) => /grape|द्राक्ष|अंगूर/i.test(cropName ?? '')
 
 /** The day grape growers count from is the pruning; other crops count from planting. */
-export const startLabel = (cropName) => (isGrape(cropName) ? 'Pruning (cutting) date' : 'Planting date')
+export const startLabel = (cropName) => (isGrape(cropName) ? 'Pruning (chatani) date' : 'Planting date')
 
 /** ppm is how strong the water is. It stays the same for any amount of water; all other units are amounts. */
 export const isStrength = (unit) => unit === 'PPM'

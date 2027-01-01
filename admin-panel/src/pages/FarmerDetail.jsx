@@ -28,12 +28,16 @@ function VisitHistory({ farmer }) {
               {farmer.active && (
                 <>
                   {page === 0 && <DayBeads last={result.items[0]?.visitDate} next={farmer.nextVisitDate} />}
-                  <p>
-                    Next visit {day(farmer.nextVisitDate)}, {farmer.nextVisitFrom && <strong>{timeText(farmer.nextVisitFrom, farmer.nextVisitTo)}, </strong>}
-                    <span className={daysBetween(farmer.nextVisitDate, today()) > 0 ? 'text-pomegranate font-semibold' : 'text-soft'}>
-                      {dueText(farmer.nextVisitDate)}
-                    </span>
-                  </p>
+                  {farmer.nextVisitDate ? (
+                    <p>
+                      Next visit {day(farmer.nextVisitDate)}, {farmer.nextVisitFrom && <strong>{timeText(farmer.nextVisitFrom, farmer.nextVisitTo)}, </strong>}
+                      <span className={daysBetween(farmer.nextVisitDate, today()) > 0 ? 'text-pomegranate font-semibold' : 'text-soft'}>
+                        {dueText(farmer.nextVisitDate)}
+                      </span>
+                    </p>
+                  ) : (
+                    <p className="text-soft">The next visit has no date yet. Choose one under Next visits.</p>
+                  )}
                 </>
               )}
             </div>
@@ -72,7 +76,7 @@ function Plots({ farmer, open }) {
                 <p>
                   <span className="text-lg font-semibold">{p.name || p.label}</span> {[p.name && p.label, p.variety, acres(p.areaAcres)].filter(Boolean).join(', ')}
                 </p>
-                <p className="font-semibold">{money(p.totalFee)}</p>
+                <p className="font-semibold whitespace-nowrap">{money(p.totalFee)}</p>
               </div>
               {p.cycleStart && (
                 <p>

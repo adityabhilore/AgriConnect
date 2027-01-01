@@ -16,6 +16,7 @@ const FEW = 15
 const groups = [
   ['OVERDUE', 'Late'],
   ['TODAY', 'Today'],
+  ['UNPLANNED', 'No date yet'],
   ['UPCOMING', 'Coming'],
 ]
 
@@ -23,7 +24,7 @@ const groups = [
 function Line({ visit: v, first, chosen, onChoose }) {
   const { w } = useLang()
   const router = useRouter()
-  const when = [v.status === 'TODAY' ? w.visitIn(0) : dayText(v.nextVisitDate, w), hoursText(v.nextVisitFrom, v.nextVisitTo), v.daysOverdue > 0 && w.visitLate(v.daysOverdue)].filter(Boolean).join(', ')
+  const when = [v.status === 'UNPLANNED' ? 'Choose the day' : v.status === 'TODAY' ? w.visitIn(0) : dayText(v.nextVisitDate, w), hoursText(v.nextVisitFrom, v.nextVisitTo), v.daysOverdue > 0 && w.visitLate(v.daysOverdue)].filter(Boolean).join(', ')
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', borderTopWidth: first ? 0 : 1, borderColor: colors.line }}>
       <Tap accessibilityRole="checkbox" accessibilityLabel={v.fullName} accessibilityState={{ checked: chosen }} aria-checked={chosen} onPress={onChoose} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 78, paddingVertical: 10 }}>
@@ -103,7 +104,7 @@ export default function NextVisits() {
         }
       </Loaded>
       {planning && picked.length > 0 && (
-        <PlanSheet farmers={picked.map((v) => ({ id: v.farmerId, name: v.fullName, from: v.nextVisitFrom, to: v.nextVisitTo }))} date={picked.length === 1 ? picked[0].nextVisitDate : undefined} onClose={() => setPlanning(false)} onDone={() => setChosen([])} />
+        <PlanSheet farmers={picked.map((v) => ({ id: v.farmerId, name: v.fullName, from: v.nextVisitFrom, to: v.nextVisitTo }))} date={picked.length === 1 ? picked[0].nextVisitDate : null} onClose={() => setPlanning(false)} onDone={() => setChosen([])} />
       )}
     </Page>
   )

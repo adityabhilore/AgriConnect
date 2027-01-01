@@ -14,7 +14,7 @@ export default function VisitRows({ visits, onMove }) {
               <Link to={`/farmers/${v.farmerId}`} className="text-lg font-semibold underline-offset-4 hover:underline">
                 {v.fullName}
               </Link>
-              {onMove && !v.nextVisitFrom && (
+              {onMove && v.nextVisitDate && !v.nextVisitFrom && (
                 <button type="button" aria-label={`Add a time for ${v.fullName}`} onClick={() => onMove([v])} className="text-vine inline-flex min-h-8 items-center gap-1.5 underline underline-offset-4">
                   <Clock size={16} aria-hidden /> Add time
                 </button>
@@ -40,8 +40,8 @@ export default function VisitRows({ visits, onMove }) {
               <Phone size={19} aria-hidden />
             </a>
             {onMove && (
-              <Button look="quiet" aria-label={`Change the day or time for ${v.fullName}`} title="Change the day or time" onClick={() => onMove([v])}>
-                Change
+              <Button look="quiet" aria-label={v.nextVisitDate ? `Change the day or time for ${v.fullName}` : `Choose the day for ${v.fullName}`} title={v.nextVisitDate ? 'Change the day or time' : 'Choose the day'} onClick={() => onMove([v])}>
+                {v.nextVisitDate ? 'Change' : 'Choose day'}
               </Button>
             )}
             <LinkButton look="quiet" to={`/visits/new?farmer=${v.farmerId}`} aria-label={`Record visit to ${v.fullName}`}>

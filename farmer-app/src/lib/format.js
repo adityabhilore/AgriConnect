@@ -7,6 +7,12 @@ export const today = (now = Date.now()) => new Date(now + INDIA).toISOString().s
 const time = (date) => Date.parse(`${date}T00:00:00Z`)
 export const daysBetween = (from, to) => Math.round((time(to) - time(from)) / DAY)
 export const addDays = (date, n) => new Date(time(date) + n * DAY).toISOString().slice(0, 10)
+/** The day of a plot as growers count it: the pruning ("chatani") or planting day is day 1. Null when it is not counted, or before day 1. */
+export function dayNumber(start, date) {
+  if (!start || !date) return null
+  const days = daysBetween(start, date)
+  return days < 0 ? null : days + 1
+}
 /** 0 is Sunday */
 export const weekday = (date) => new Date(time(date)).getUTCDay()
 

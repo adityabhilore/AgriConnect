@@ -1,12 +1,12 @@
 import { useRouter } from 'expo-router'
-import { ClipboardPlus } from 'lucide-react-native'
+import { CalendarPlus, ClipboardPlus } from 'lucide-react-native'
 import { useState } from 'react'
 import { View } from 'react-native'
 import Due from '../../../components/doctor/Due'
 import { dayText } from '../../../components/doctor/Fields'
 import Unsent from '../../../components/doctor/Unsent'
 import { Tap } from '../../../components/motion'
-import { Button, Card, Loaded, Page, Part, Row, T } from '../../../components/ui'
+import { Button, Card, Item, List, Loaded, Page, Part, Row, T } from '../../../components/ui'
 import { useAuth } from '../../../lib/auth'
 import { useSchedule } from '../../../lib/doctorQueries'
 import { daysBetween, number, today } from '../../../lib/format'
@@ -16,6 +16,7 @@ import { colors } from '../../../lib/theme'
 import { useOutbox } from '../../../lib/useOutbox'
 
 const FEW = 10
+const open = (all) => all.filter((v) => v.status === 'UNPLANNED').length
 
 /** How many, with what it is about under it */
 const Count = ({ n, children, color, onPress }) => (
@@ -83,7 +84,12 @@ export default function Today() {
           <>
             <Visits title="Visits today" visits={all.filter((v) => v.status === 'TODAY')} waiting={waiting} />
             <Visits title="Late" visits={all.filter((v) => v.status === 'OVERDUE').sort((a, b) => a.daysOverdue - b.daysOverdue)} waiting={waiting} />
-            {!all.some((v) => v.status !== 'UPCOMING') && (
+            {open(all) > 0 && (
+              <List>
+                <Item first icon={CalendarPlus} color={colors.lime} title={open(all) === 1 ? '1 farmer has no next visit' : `${number(open(all))} farmers have no next visit`} detail="Choose the day under Next visits" onPress={plan} />
+              </List>
+            )}
+            {!all.some((v) => v.status === 'TODAY' || v.status === 'OVERDUE') && (
               <Card>
                 <T color={colors.soft}>No visit is due today.</T>
               </Card>

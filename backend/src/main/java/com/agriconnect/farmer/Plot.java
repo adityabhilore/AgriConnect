@@ -41,7 +41,7 @@ public class Plot {
     private String variety;
     /** Tells plots of the same crop apart: Grapes 1, Grapes 2. */
     private int plotNumber = 1;
-    /** Day 0 of this season: the pruning or planting date. Empty when days are not counted. */
+    /** Day 1 of this season: the pruning or planting date. Empty when days are not counted. */
     private LocalDate cycleStart;
     private BigDecimal areaAcres;
     private boolean active = true;

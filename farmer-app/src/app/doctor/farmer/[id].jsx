@@ -69,7 +69,7 @@ export default function Farmer() {
   const visits = useFarmerVisits(id)
   const [planning, setPlanning] = useState(false)
   const f = farmer.data
-  const next = f && nextVisitText(f, w, 'en')
+  const next = f?.nextVisitDate && nextVisitText(f, w, 'en')
   return (
     <Page
       back
@@ -103,11 +103,11 @@ export default function Farmer() {
               <Item
                 first
                 icon={CalendarDays}
-                color={next.late ? colors.sun : colors.lime}
-                title={`${w.nextVisit}: ${next.date}`}
-                detail={[next.time, next.when].filter(Boolean).join(', ')}
-                tone={next.late ? 'bad' : undefined}
-                accessibilityLabel={`${w.nextVisit}: ${next.date}. Change`}
+                color={next?.late ? colors.sun : colors.lime}
+                title={`${w.nextVisit}: ${next ? next.date : 'no date yet'}`}
+                detail={next ? [next.time, next.when].filter(Boolean).join(', ') : 'Tap to choose the day, now or later'}
+                tone={next?.late ? 'bad' : undefined}
+                accessibilityLabel={next ? `${w.nextVisit}: ${next.date}. Change` : `${w.nextVisit}: no date yet. Choose`}
                 onPress={f.active ? () => setPlanning(true) : undefined}
               />
               {f.plots.map((p) => (

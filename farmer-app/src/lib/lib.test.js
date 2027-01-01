@@ -181,11 +181,11 @@ describe('season', () => {
     return s && s.stages[s.now].key
   }
   it('follows the vine after the fruit pruning', () => {
-    expect([0, 14, 15, 36, 37, 42, 43, 60, 90, 91, 120, 121, 150].map((d) => stage(d))).toEqual(
+    expect([1, 15, 16, 37, 38, 43, 44, 61, 91, 92, 121, 122, 151].map((d) => stage(d))).toEqual(
       ['buds', 'buds', 'shoots', 'shoots', 'flowers', 'flowers', 'set', 'green', 'green', 'soft', 'soft', 'ripe', 'ripe'])
   })
   it('says nothing when it does not know', () => {
-    expect([stage(151), stage(20, 'onion'), stage(20, 'grape', '2026-04-10'), stage(-1), stage(20, 'grape', null)]).toEqual(Array(5).fill(null))
+    expect([stage(152), stage(20, 'onion'), stage(20, 'grape', '2026-04-10'), stage(-1), stage(20, 'grape', null)]).toEqual(Array(5).fill(null))
   })
   it('has no gap and no overlap', () => {
     const { stages } = season('grape', '2026-10-10', 1)

@@ -20,7 +20,7 @@ The names and numbers in the pictures are invented.
 - **Plots:** crop, variety, acres, an own name, and the pruning or planting date from which the days are counted. Yearly fee agreements can be corrected, renewed and cancelled.
 - **Visits:** crop stage, farm condition, problems and observations, with a day-by-day plan of sprays and drip fertilizer. Product names can also be spoken.
 - **Spray diary:** everything a farmer was told to give, and what the farmer marked as given. Each entry can be corrected.
-- **Next visits:** plan a day, and a time if needed, for one farmer, chosen farmers or a whole village.
+- **Next visits:** plan a day, and a time if needed, for one farmer, chosen farmers or a whole village. A visit can be saved without a next day; the farmer is then listed under No date yet.
 - **Payments:** instalments by cash, UPI and other ways, with a photo of the receipt, and what is paid and still open for every farmer and crop. A wrong payment is cancelled with a reason, never erased.
 - **Feedback:** the average rating and the comments of the farmers.
 - **Villages, crops and fees, products:** the consultant's own lists. The Villages page shows which villages have their own weather.
@@ -32,7 +32,7 @@ The names and numbers in the pictures are invented.
 - **Sprays:** a month calendar, separate lists for spray and drip fertilizer, and a **Given** button that the consultant sees in the panel.
 - **Mix the tank:** how much of each product goes into each pump, drum or tractor tank.
 - **Weather and best time to spray:** now, each hour, and three days, with wind and rain, and a plain answer such as "Good time now, until 12 noon".
-- **Visits:** what the consultant saw, what to use, and when the next visit is.
+- **Visits:** what the consultant saw, what to use, and when the next visit is, once it is planned.
 - **Fees:** the total, what is paid and what is left.
 - **Your vine now:** the stage of the grapes by days after pruning, with photos.
 - **Call or WhatsApp** the consultant with one tap.
@@ -47,8 +47,8 @@ Logging in with the consultant's number opens other screens, in English like the
 
 - **Today:** whose visit is due or late, with a button to call and a button to record the visit.
 - **Farmers:** choose the village, then the farmer, or search by name or number. The farmer's page has the plots, the next visit, the spray and drip plan, past visits and what is left to pay.
-- **Record a visit** in four steps: farm, spray, drip, next visit. Products come from the same list as in the panel, and the total for the plot's water is worked out. Saved visits can be corrected or deleted.
-- **Next visits:** give one or several farmers a new day, and a time if needed.
+- **Record a visit** in three steps: farm, spray, drip. The day of the plot, counted from the pruning date, shows with every spray. Products come from the same list as in the panel, and the total for the plot's water is worked out. Saved visits can be corrected or deleted.
+- **Next visits:** give one or several farmers a new day, and a time if needed. Farmers without a planned day are under No date yet.
 - **Without internet:** a visit is saved on the phone and sent by itself later. A visit that is not finished stays on the phone for 7 days.
 
 Registering farmers, plots, fees, payments, feedback and the lists stay in the web panel.
@@ -233,7 +233,7 @@ Log in with `POST /api/auth/login` and send the token with every other request: 
 
 **Advice**
 
-- The pruning or planting day is day 0.
+- The pruning or planting day is day 1, so a plot pruned on 1 December is at day 32 on 1 January.
 - Doses are written for 200 litres unless another amount is given, and the total for the plot's water is worked out. `ppm` is a strength, so it stays the same for any amount of water.
 - For drip fertilizer without water, the full amount for the plot is written.
 - A spray cannot be before its visit, and a farmer can mark it as given only on its day or later.

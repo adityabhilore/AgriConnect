@@ -8,7 +8,7 @@ import { api } from '../lib/api'
 import { acres, addDays, day, timeText, today, visitTime } from '../lib/format'
 import { farmConditions } from '../lib/labels'
 import { useApi, usePage, useProducts, useSaved, useVillages, villageOptions } from '../lib/queries'
-import { dayNumber, kindName, startLabel, stillPlanned, titleOf } from '../lib/spray'
+import { dayNumber, kindName, startFrom, startLabel, stillPlanned, titleOf } from '../lib/spray'
 import { useForm } from '../lib/useForm'
 
 const stages = ['After pruning', 'Sprouting', 'Vegetative growth', 'Flowering', 'Fruit setting', 'Fruit growth', 'Ripening', 'Ready to harvest', 'After harvest']
@@ -83,7 +83,7 @@ function PlotChoice({ farmer, visit, value, onChange }) {
   return <Choices label="Plot" options={[...options, ['', 'Whole farm']]} value={String(value)} onChange={onChange} />
 }
 
-/** The day of the plot and day 0, two ways to say the same thing */
+/** The day of the plot and day 1, two ways to say the same thing */
 function DayFields({ cropName, start, visitDate, onChange, error }) {
   const today = dayNumber(start, visitDate)
   return (
@@ -93,14 +93,14 @@ function DayFields({ cropName, start, visitDate, onChange, error }) {
         optional
         type="number"
         inputMode="numeric"
-        min="0"
+        min="1"
         max="1000"
         step="1"
-        hint={`Counted from the ${startLabel(cropName).toLowerCase()}, which is day 0`}
+        hint={`Counted from the ${startLabel(cropName).toLowerCase()}, which is day 1`}
         value={today ?? ''}
         onChange={(e) => {
           if (e.target.value === '') onChange('')
-          else if (visitDate && Number(e.target.value) <= 1000) onChange(addDays(visitDate, -Number(e.target.value)))
+          else if (visitDate && Number(e.target.value) >= 1 && Number(e.target.value) <= 1000) onChange(startFrom(visitDate, e.target.value))
         }}
       />
       <Input label={startLabel(cropName)} optional type="date" value={start} onChange={(e) => onChange(e.target.value)} error={error} />
@@ -151,7 +151,7 @@ function VisitForm({ farmer, products, allSprays, visit }) {
       farmCondition: visit?.farmCondition ?? 'GOOD',
       problems: visit?.problems ?? '',
       observations: visit?.observations ?? '',
-      nextVisitDate: visit?.nextVisitDate ?? addDays(today(), farmer.visitIntervalDays),
+      nextVisitDate: visit ? (visit.nextVisitDate ?? '') : addDays(today(), farmer.visitIntervalDays),
     },
     async (v) => {
       if (v.plotId === null) throw new Error('Choose the plot you visited')
@@ -162,6 +162,7 @@ function VisitForm({ farmer, products, allSprays, visit }) {
         farmerId: farmer.id,
         plotId: v.plotId === '' ? null : Number(v.plotId),
         cycleStart: v.cycleStart || null,
+        nextVisitDate: v.nextVisitDate || null,
         nextVisitFrom: time.from || null,
         nextVisitTo: time.to || null,
         sprays: sprays.map(sprayBody),
@@ -221,16 +222,17 @@ function VisitForm({ farmer, products, allSprays, visit }) {
           <div className="max-w-80 space-y-4">
             <Input
               label="Date"
+              optional
               type="date"
               min={visitDate ? addDays(visitDate, 1) : undefined}
-              hint="You can also change this later under Next visits."
+              hint="Not sure yet? Leave it empty and choose the day later under Next visits."
               {...form.bind('nextVisitDate')}
               onChange={(e) => {
                 setNextChosen(true)
                 form.set('nextVisitDate', e.target.value)
               }}
             />
-            <TimeFields value={time} onChange={setTime} />
+            {nextVisitDate && <TimeFields value={time} onChange={setTime} />}
           </div>
         </Sheet>
 
