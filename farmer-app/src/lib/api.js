@@ -13,9 +13,10 @@ const TIMEOUT = 15_000
 
 export class ApiError extends Error {
   /** status 0 means the server could not be reached */
-  constructor(status, message) {
+  constructor(status, message, fields) {
     super(message)
     this.status = status
+    this.fields = fields // field name -> what is wrong with it
   }
 }
 
@@ -57,11 +58,12 @@ async function call(method, path, body) {
   }
   if (response.ok) return data
   if (response.status === 401 && sentToken) onLoggedOut()
-  throw new ApiError(response.status, data?.detail)
+  throw new ApiError(response.status, data?.detail, data?.errors)
 }
 
 export const api = {
   get: (path) => call('GET', path),
   post: (path, body) => call('POST', path, body),
   put: (path, body) => call('PUT', path, body),
+  delete: (path) => call('DELETE', path),
 }

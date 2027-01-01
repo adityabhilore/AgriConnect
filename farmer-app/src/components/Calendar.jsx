@@ -28,19 +28,20 @@ function DaySign({ state, color }) {
 }
 
 /** One day as a berry: the date and the sign of its spray */
-function Square({ date, sprays, drip, chosen, onChoose, start }) {
+function Square({ date, sprays, drip, chosen, onChoose, start, off }) {
   const { w, lang } = useLang()
   const selected = date === chosen
   const isToday = date === today()
   const state = dayState(sprays, date)
   const count = start ? daysBetween(start, date) : -1
   const { main, fills, marks } = looks[drip ? 'drip' : 'spray']
-  const color = selected ? colors.white : state ? marks[state] : colors.ink
+  const color = selected ? colors.white : off ? colors.edge : state ? marks[state] : colors.ink
   return (
     <Pressable
       accessibilityRole="button"
       accessibilityLabel={[isToday && w.visitIn(0), day(date, lang), count >= 0 && w.plotDay(count), state && (drip ? w.dripStates : w.dayStates)[state]].filter(Boolean).join(', ')}
-      accessibilityState={{ selected }}
+      accessibilityState={{ selected, disabled: off }}
+      disabled={off}
       onPress={() => onChoose(date)}
       style={{ flex: 1, height: 58, alignItems: 'center', justifyContent: 'center' }}
     >
@@ -71,8 +72,11 @@ function Turn({ icon: Icon, label, onPress }) {
   )
 }
 
-/** A month of sprays, or of `drip` fertilizer. `start` is the pruning or planting day of the plot. */
-export default function Month({ sprays, drip, start, chosen, onChoose, month, onMonth }) {
+/**
+ * A month of sprays, or of `drip` fertilizer. `start` is the pruning or planting day of the plot.
+ * Without sprays it is a calendar to choose a date from, between `min` and `max`.
+ */
+export default function Month({ sprays = [], drip, start, chosen, onChoose, month, onMonth, min, max }) {
   const { w, lang } = useLang()
   const first = `${month}-01`
   const next = addDays(first, 32).slice(0, 7)
@@ -98,7 +102,7 @@ export default function Month({ sprays, drip, start, chosen, onChoose, month, on
       </View>
       {Array.from({ length: cells.length / 7 }, (_, row) => (
         <View key={row} style={{ flexDirection: 'row' }}>
-          {cells.slice(row * 7, row * 7 + 7).map((date, i) => (date ? <Square key={date} date={date} sprays={sprays} drip={drip} chosen={chosen} onChoose={onChoose} start={start} /> : <View key={i} style={{ flex: 1 }} />))}
+          {cells.slice(row * 7, row * 7 + 7).map((date, i) => (date ? <Square key={date} date={date} sprays={sprays} drip={drip} chosen={chosen} onChoose={onChoose} start={start} off={date < min || date > max} /> : <View key={i} style={{ flex: 1 }} />))}
         </View>
       ))}
       {signs.length > 0 && (

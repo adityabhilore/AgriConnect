@@ -1,6 +1,6 @@
 # AgriConnect
 
-AgriConnect connects a farm consultant with the farmers they advise. The consultant records farm visits in a web panel and writes which spray or drip fertilizer to give on which day. Each farmer sees that advice in a mobile app, in Marathi, Hindi or English, with the right amounts for their own plot, the weather at their village and the best time to spray.
+AgriConnect connects a farm consultant with the farmers they advise. The consultant records farm visits in a web panel and writes which spray or drip fertilizer to give on which day. Each farmer sees that advice in a mobile app, in Marathi, Hindi or English, with the right amounts for their own plot, the weather at their village and the best time to spray. On a farm, where there is no computer, the consultant logs in to the same app and records the visit there.
 
 ![The farmer app: home, spray calendar, a visit, the weather and the stages of the vine](docs/farmer-app.webp)
 
@@ -40,6 +40,18 @@ The names and numbers in the pictures are invented.
 - **Works without internet:** the last advice stays on the phone, and a spray marked as given is sent later.
 - **Listen:** the advice is read aloud.
 - **Three languages:** Marathi, Hindi and English.
+
+### The same app for the consultant
+
+Logging in with the consultant's number opens other screens, in English like the panel:
+
+- **Today:** whose visit is due or late, with a button to call and a button to record the visit.
+- **Farmers:** choose the village, then the farmer, or search by name or number. The farmer's page has the plots, the next visit, the spray and drip plan, past visits and what is left to pay.
+- **Record a visit** in four steps: farm, spray, drip, next visit. Products come from the same list as in the panel, and the total for the plot's water is worked out. Saved visits can be corrected or deleted.
+- **Next visits:** give one or several farmers a new day, and a time if needed.
+- **Without internet:** a visit is saved on the phone and sent by itself later. A visit that is not finished stays on the phone for 7 days.
+
+Registering farmers, plots, fees, payments, feedback and the lists stay in the web panel.
 
 ## Technology
 
@@ -248,6 +260,8 @@ Log in with `POST /api/auth/login` and send the token with every other request: 
 
 - **Offline** (`src/lib/kept.js`, `src/lib/useMarks.js`): the app keeps the last answers of the server in a file only it can read, and says from when they are. A spray marked as given waits on the phone with its date until the server can be reached. A forecast older than 12 hours is not shown. Logging in, feedback and changing the password need internet. In Expo Go the app itself comes from the computer, so opening it with no connection at all works only in an installed app.
 - **Reminders** (`src/lib/reminders.js`): at 7 pm the evening before and at 6 am on the day, for what is not marked as given. The phone keeps them itself. A change by the consultant reaches them the next time the app is opened with internet. Android may show them some minutes late to save the battery.
+- **Consultant's side** (`src/app/doctor`, `src/components/doctor`): the role in the answer of the login decides which screens open. The rules of the visit form are in `src/lib/visitForm.js` and must stay the same as in the panel and the backend.
+- **Visits without internet** (`src/lib/useOutbox.js`): a saved visit stays on the phone until the server has it, also after a logout, and only its own consultant sends it. When an answer got lost, the app first looks whether the visit has arrived, so it is not saved twice. A visit the server refuses stays under Today with the reason. The app keeps the lists of farmers and products, and all about up to 30 farmers who are late or due within 3 days. For others, open their page once with internet. Planning on the Next visits page and adding a new product need internet.
 - **Best time to spray** (`src/lib/weather.js`): an hour is bad with rain in it or in the next three hours (60% chance), wind over 15 km/h, or air so hot and dry that drops dry up (Delta T over 10).
 - **Grape stages** (`src/lib/season.js`): the days after the fruit pruning, August to December, follow the [Indian Government guidelines for grapes](https://plantauthority.gov.in/sites/default/files/dgrapes_1.pdf) for Thompson Seedless at Pune. The consultant should confirm them.
 - **Messages** (`src/lib/useMessages.js`, `src/components/Popup.jsx`): the app asks for them every half minute while it is open. While it is closed nothing arrives, and the pop-up comes when it is opened again. The backend writes them in `MessageService` together with the change they are about. Saving without a real change, and putting old visits on record, makes none. A message that is not read yet is replaced by a newer one about the same thing.

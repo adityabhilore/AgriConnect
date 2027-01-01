@@ -7,7 +7,8 @@ import { colors } from '../lib/theme'
 import { Tap } from './motion'
 import { Card, Dot, Row, T } from './ui'
 
-const Way = ({ icon: Icon, fill, color, onPress, children }) => (
+/** One way to reach somebody, as half of a row */
+export const Way = ({ icon: Icon, fill, color, onPress, children }) => (
   <Tap onPress={onPress} style={{ flex: 1, minHeight: 58, flexDirection: 'row', gap: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, borderRadius: 18, borderTopRightRadius: 6, backgroundColor: fill }}>
     <Icon size={23} color={color} strokeWidth={2.2} />
     <T size={19} weight="bold" color={color} numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1 }}>

@@ -26,7 +26,8 @@ const queryClient = new QueryClient({
 })
 
 function Screens() {
-  const { state } = useAuth()
+  const { state, doctor } = useAuth()
+  const farmer = state === 'in' && !doctor
   const [fontsReady, fontError] = useFonts({ AnekDevanagari_400Regular, AnekDevanagari_500Medium, AnekDevanagari_600SemiBold, AnekDevanagari_700Bold })
   const ready = state !== 'starting' && (fontsReady || fontError)
   useEffect(() => {
@@ -35,9 +36,12 @@ function Screens() {
   if (!ready) return null
   return (
     <>
-    {state === 'in' && <Keeper />}
+    {farmer && <Keeper />}
     <Stack screenOptions={{ headerShown: false, animation: 'slide_from_right', contentStyle: { backgroundColor: colors.page } }}>
-      <Stack.Protected guard={state === 'in'}>
+      <Stack.Protected guard={state === 'in' && Boolean(doctor)}>
+        <Stack.Screen name="doctor" />
+      </Stack.Protected>
+      <Stack.Protected guard={farmer}>
         <Stack.Screen name="(tabs)" />
         <Stack.Screen name="visits" />
         <Stack.Screen name="messages" />
@@ -59,8 +63,8 @@ function Screens() {
         <Stack.Screen name="login" />
       </Stack.Protected>
     </Stack>
-    {state === 'in' && <Undo />}
-    {state === 'in' && <Popup />}
+    {farmer && <Undo />}
+    {farmer && <Popup />}
     <Opening />
     </>
   )

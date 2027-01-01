@@ -1,0 +1,206 @@
+import { addDays, daysBetween, today } from './format'
+import { isDrip, isStrength } from './sprays'
+
+/*
+ * The visit as the consultant fills it in on the phone, without anything of the screen.
+ * The rules are those of the web panel and the server, so what is saved without internet is accepted later.
+ */
+
+/** Doses are written for this much water. */
+export const DOSE_LITRES = 200
+export const waterChoices = [200, 400, 600, 800, 1000]
+export const cropStages = ['After pruning', 'Sprouting', 'Vegetative growth', 'Flowering', 'Fruit setting', 'Fruit growth', 'Ripening', 'Ready to harvest', 'After harvest']
+export const STEPS = ['Farm', 'Spray', 'Drip', 'Next visit']
+const [FARM, SPRAY, DRIP, NEXT] = [0, 1, 2, 3]
+
+/** The pruning or planting day is day 0. Null when days are not counted, or before day 0. */
+export function dayNumber(start, date) {
+  if (!start || !date) return null
+  const days = daysBetween(start, date)
+  return days < 0 ? null : days
+}
+
+/** Grape growers count from the pruning, others from planting. */
+export const startLabel = (cropName) => (/grape|द्राक्ष|अंगूर/i.test(cropName ?? '') ? 'Pruning date' : 'Planting date')
+
+/** What was typed as a number: "1.5", "1,5", "1,500" or "५००". NaN for anything else, and for nothing. */
+export function typed(text) {
+  const digits = String(text ?? '')
+    .trim()
+    .replace(/[०-९]/g, (d) => '०१२३४५६७८९'.indexOf(d))
+  const plain = /^[1-9]\d{0,2}(,\d\d)*,\d{3}(\.\d+)?$/.test(digits) ? digits.replace(/,/g, '') : digits.replace(',', '.')
+  return /^(\d+\.?\d*|\.\d+)$/.test(plain) ? Number(plain) : NaN
+}
+
+/** 500 per 200 litres is 1500 for 600 litres. Without water the dose is the whole amount, and a strength never grows. */
+export function totalOf(product, spray) {
+  const [dose, water] = [typed(product.dose), typed(spray.waterLitres)]
+  if (!(dose > 0) || !product.unit) return null
+  return water > 0 && !isStrength(product.unit) ? Math.round(((dose * water) / spray.doseLitres) * 1000) / 1000 : dose
+}
+
+let count = 0
+const newKey = () => `${Date.now()}-${count++}`
+
+/** The next one of a kind is a day after the last one, with the same water. Drip fertilizer is weighed for the whole plot, so it starts without water. */
+export function nextSpray(form, drip) {
+  const last = form.sprays.findLast((s) => isDrip(s) === drip)
+  return {
+    key: newKey(),
+    id: null,
+    date: last ? addDays(last.date, 1) : form.visitDate,
+    waterLitres: drip ? '' : (last?.waterLitres ?? String(DOSE_LITRES)),
+    doseLitres: DOSE_LITRES,
+    applicationMethod: drip ? 'DRIP' : 'SPRAY',
+    instructions: '',
+    products: [],
+  }
+}
+export const copySpray = (spray) => ({ ...spray, key: newKey(), id: null, date: addDays(spray.date, 1) })
+export const withProducts = (spray, added) => ({ products: [...spray.products, ...added.map((p) => ({ productId: p.id, productName: p.name, dose: '', unit: p.defaultUnit ?? '' }))] })
+
+/** "Spray 1", "Drip fertilizer 1", "Spray 2": each kind has its own numbers */
+export function titleOf(sprays, spray) {
+  const drip = isDrip(spray)
+  return `${drip ? 'Drip fertilizer' : 'Spray'} ${sprays.filter((s) => isDrip(s) === drip).indexOf(spray) + 1}`
+}
+
+/** A new visit. `plotId` is undefined until a plot is chosen, and null for the whole farm. */
+export function emptyVisit(farmer) {
+  const only = farmer.plots.length === 1 ? farmer.plots[0] : null
+  return {
+    plotId: only ? only.id : farmer.plots.length ? undefined : null,
+    visitDate: today(),
+    cycleStart: only?.cycleStart ?? '',
+    cropStage: '',
+    farmCondition: 'GOOD',
+    problems: '',
+    observations: '',
+    nextVisitDate: addDays(today(), farmer.visitIntervalDays),
+    nextChosen: false, // until then the next visit follows the visit date
+    from: '',
+    to: '',
+    sprays: [],
+    stopped: [],
+  }
+}
+
+const editable = (s) => ({
+  key: `saved-${s.id}`,
+  id: s.id,
+  date: s.date,
+  waterLitres: s.waterLitres === null ? '' : String(s.waterLitres),
+  doseLitres: s.doseLitres ?? DOSE_LITRES,
+  applicationMethod: s.applicationMethod ?? '',
+  instructions: s.instructions ?? '',
+  products: s.products.map((p) => ({ productId: p.productId, productName: p.productName, dose: String(p.dose), unit: p.unit })),
+})
+
+/** A saved visit, to correct it. `all` are the sprays of the farmer, to know which ones this visit has stopped. */
+export const editVisit = (visit, all) => ({
+  plotId: visit.plotId,
+  visitDate: visit.visitDate,
+  cycleStart: visit.cycleStart ?? '',
+  cropStage: visit.cropStage ?? '',
+  farmCondition: visit.farmCondition,
+  problems: visit.problems ?? '',
+  observations: visit.observations ?? '',
+  nextVisitDate: visit.nextVisitDate,
+  nextChosen: true,
+  from: visit.nextVisitFrom?.slice(0, 5) ?? '',
+  to: visit.nextVisitTo?.slice(0, 5) ?? '',
+  sprays: visit.sprays.map(editable),
+  stopped: all.filter((s) => s.stoppedByVisitId === visit.id).map((s) => s.id),
+})
+
+/** What the farmer still has to give from earlier visits, from this visit's day on. It can be stopped. */
+export const stillPlanned = (all, form, visitId = null) =>
+  form.plotId === undefined
+    ? []
+    : all.filter(
+        (s) =>
+          (visitId === null || s.visitId !== visitId) &&
+          (s.plotId ?? null) === form.plotId &&
+          s.date >= form.visitDate &&
+          !s.doneOn &&
+          (!s.stoppedByVisitId || s.stoppedByVisitId === visitId),
+      )
+
+/** The first thing that is missing or wrong: on which step, in which spray, and what to do. Null when it can be saved. */
+export function firstProblem(form) {
+  const on = (step, text, spray) => ({ step, text, spray: spray?.key })
+  if (form.plotId === undefined) return on(FARM, 'Choose the plot you visited')
+  if (form.visitDate > today()) return on(FARM, 'The visit date cannot be in the future')
+  for (const s of form.sprays) {
+    const say = (text) => on(isDrip(s) ? DRIP : SPRAY, `${titleOf(form.sprays, s)}: ${text}`, s)
+    if (s.date < form.visitDate) return say('the date is before the visit')
+    if (s.date > addDays(form.visitDate, 365)) return say('the date is more than a year after the visit')
+    if (s.waterLitres !== '' && !(typed(s.waterLitres) > 0)) return say('check the litres of water')
+    if (!s.products.length) return say('add products, or remove it')
+    for (const p of s.products) {
+      if (!(typed(p.dose) > 0) || typed(p.dose) >= 1e7) return say(`write the dose of ${p.productName}`)
+      if (!p.unit) return say(`choose the unit of ${p.productName}`)
+    }
+  }
+  if (form.nextVisitDate <= form.visitDate) return on(NEXT, 'The next visit must be after this visit')
+  if (form.to && !form.from) return on(NEXT, 'Choose from what time')
+  if (form.to && form.to <= form.from) return on(NEXT, 'The end time must be after the start')
+  return null
+}
+
+const upTo = (value, decimals) => Math.round(value * 10 ** decimals) / 10 ** decimals
+
+/** As the server wants it */
+export const visitBody = (form, farmerId, earlier) => ({
+  farmerId,
+  plotId: form.plotId,
+  visitDate: form.visitDate,
+  cycleStart: (form.plotId && form.cycleStart) || null,
+  cropStage: form.cropStage,
+  farmCondition: form.farmCondition,
+  problems: form.problems,
+  observations: form.observations,
+  nextVisitDate: form.nextVisitDate,
+  nextVisitFrom: form.from || null,
+  nextVisitTo: form.to || null,
+  sprays: form.sprays.map((s) => ({
+    id: s.id,
+    date: s.date,
+    waterLitres: s.waterLitres === '' ? null : upTo(typed(s.waterLitres), 2),
+    doseLitres: s.waterLitres === '' ? null : Number(s.doseLitres),
+    applicationMethod: s.applicationMethod || null,
+    instructions: s.instructions,
+    products: s.products.map((p) => ({ productId: p.productId, dose: upTo(typed(p.dose), 3), unit: p.unit })),
+  })),
+  stopSprayIds: form.stopped.filter((id) => earlier.some((s) => s.id === id)),
+})
+
+const words = (text) => (text ?? '').replace(/\s+/g, ' ').trim()
+/** Whether a visit on the server is the one that was sent from here, when its answer got lost on the way */
+export const isSameVisit = (saved, body) =>
+  (saved.plotId ?? null) === body.plotId &&
+  saved.visitDate === body.visitDate &&
+  saved.farmCondition === body.farmCondition &&
+  ['cropStage', 'problems', 'observations'].every((key) => words(saved[key]) === words(body[key])) &&
+  saved.sprays.length === body.sprays.length &&
+  saved.sprays.every((s, i) => s.date === body.sprays[i].date && s.products.length === body.sprays[i].products.length && s.products.every((p, j) => p.productId === body.sprays[i].products[j].productId && Number(p.dose) === body.sprays[i].products[j].dose))
+
+/** Farmers by village, and by any part of the name, the mobile number or the village */
+export function findFarmers(farmers, text, villageId) {
+  const wanted = text.toLowerCase().split(/\s+/).filter(Boolean)
+  return farmers.filter((f) => {
+    const all = `${f.fullName} ${f.mobile} ${f.villageName}`.toLowerCase()
+    return (!villageId || f.villageId === villageId) && wanted.every((part) => all.includes(part))
+  })
+}
+
+const SOON = 3
+const MOST = 30
+/** The farmers the consultant is most likely to visit now. All about them is fetched in advance, for a village without internet. */
+export const likelyNow = (schedule) =>
+  schedule
+    .map((s) => ({ id: s.farmerId, far: daysBetween(today(), s.nextVisitDate) }))
+    .filter((s) => s.far <= SOON)
+    .sort((a, b) => Math.abs(a.far) - Math.abs(b.far))
+    .slice(0, MOST)
+    .map((s) => s.id)
