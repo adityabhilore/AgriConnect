@@ -114,15 +114,15 @@ export function DayInput({ value, onDay, label = 'Day of the plot', about }) {
 
 /**
  * A date with a day back, a day on, and a calendar behind it. With `start` it is also told as the day of the plot,
- * which is what grape growers count in. An empty value is allowed when `none` says what that means.
+ * which is what grape growers count in. An empty value is allowed when `none` says what that means. With `ask` the calendar is open until a day is chosen.
  */
-export function DateField({ label, value, onChange, start, min, max, none }) {
+export function DateField({ label, value, onChange, start, min, max, none, ask }) {
   const { w } = useLang()
-  const [open, setOpen] = useState(false)
+  const [open, setOpen] = useState(Boolean(ask && !value))
   const [month, setMonth] = useState(null)
   const count = dayNumber(start, value)
   const set = (date) => onChange(min && date < min ? min : max && date > max ? max : date)
-  const shown = value || max || today()
+  const shown = value || min || max || today()
   return (
     <View style={{ gap: 8 }}>
       <Label>{label}</Label>
@@ -137,7 +137,7 @@ export function DateField({ label, value, onChange, start, min, max, none }) {
           }}
           style={{ flex: 1, minHeight: 62, borderRadius: 16, borderTopRightRadius: 4, borderWidth: 1.5, borderColor: open ? colors.vine : colors.edge, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', paddingVertical: 5 }}
         >
-          <T size={20} weight="bold" color={value ? colors.ink : colors.soft} style={{ lineHeight: 26 }}>
+          <T size={20} weight="bold" center color={value ? colors.ink : colors.soft} style={{ lineHeight: 26 }}>
             {value ? dayText(value, w) : none}
           </T>
           {(count !== null || value === today()) && (

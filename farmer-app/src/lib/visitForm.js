@@ -10,8 +10,9 @@ import { isDrip, isStrength } from './sprays'
 export const DOSE_LITRES = 200
 export const waterChoices = [200, 400, 600, 800, 1000]
 export const cropStages = ['After pruning', 'Sprouting', 'Vegetative growth', 'Flowering', 'Fruit setting', 'Fruit growth', 'Ripening', 'Ready to harvest', 'After harvest']
-export const STEPS = ['Farm', 'Spray', 'Drip']
-const [FARM, SPRAY, DRIP] = [0, 1, 2]
+export const STEPS = ['Farm', 'Spray or drip']
+const [FARM, PLAN] = [0, 1]
+export const NO_PLOT = 'Choose the plot you visited'
 export const LONGEST = 1000 // days from pruning or planting
 
 /** Day 45 of the plot as a date, and the pruning day when `date` is known to be day 45 */
@@ -42,13 +43,16 @@ export function totalOf(product, spray) {
 let count = 0
 const newKey = () => `${Date.now()}-${count++}`
 
-/** The next one of a kind is a day after the last one, with the same water. Drip fertilizer is weighed for the whole plot, so it starts without water. */
+/**
+ * The first one of a kind is for the day of the visit. Neither is given every day, so for another one the consultant chooses the day.
+ * A spray takes the water of the last one. Drip fertilizer is weighed for the whole plot, so it starts without water.
+ */
 export function nextSpray(form, drip) {
   const last = form.sprays.findLast((s) => isDrip(s) === drip)
   return {
     key: newKey(),
     id: null,
-    date: last ? addDays(last.date, 1) : form.visitDate,
+    date: last ? '' : form.visitDate,
     waterLitres: drip ? '' : (last?.waterLitres ?? String(DOSE_LITRES)),
     doseLitres: DOSE_LITRES,
     applicationMethod: drip ? 'DRIP' : 'SPRAY',
@@ -63,13 +67,24 @@ export const tidy = (form) => {
   const { nextChosen, ...rest } = form
   return { ...rest, ...(nextChosen === false && { nextVisitDate: null, from: '', to: '' }), sprays: form.sprays.filter((s) => !isBlank(s)) }
 }
-export const copySpray = (spray) => ({ ...spray, key: newKey(), id: null, date: addDays(spray.date, 1) })
+export const copySpray = (spray) => ({ ...spray, key: newKey(), id: null, date: '' })
 export const withProducts = (spray, added) => ({ products: [...spray.products, ...added.map((p) => ({ productId: p.id, productName: p.name, dose: '', unit: p.defaultUnit ?? '' }))] })
 
 /** "Spray 1", "Drip fertilizer 1", "Spray 2": each kind has its own numbers */
 export function titleOf(sprays, spray) {
   const drip = isDrip(spray)
   return `${drip ? 'Drip fertilizer' : 'Spray'} ${sprays.filter((s) => isDrip(s) === drip).indexOf(spray) + 1}`
+}
+
+/** What the button saves: one spray alone, one drip fertilizer alone, or whatever was added. Nothing has to be added. */
+export function saveText(form) {
+  const added = form.sprays.filter((s) => !isBlank(s))
+  const drips = added.filter(isDrip).length
+  const sprays = added.length - drips
+  if (sprays && drips) return 'Save spray and drip'
+  if (sprays) return sprays === 1 ? 'Save spray' : `Save ${sprays} sprays`
+  if (drips) return drips === 1 ? 'Save drip fertilizer' : `Save ${drips} drip fertilizers`
+  return 'Save visit'
 }
 
 /** A new visit. `plotId` is undefined until a plot is chosen, and null for the whole farm. */
@@ -134,10 +149,11 @@ export const stillPlanned = (all, form, visitId = null) =>
 /** The first thing that is missing or wrong: on which step, in which spray, and what to do. Null when it can be saved. */
 export function firstProblem(form) {
   const on = (step, text, spray) => ({ step, text, spray: spray?.key })
-  if (form.plotId === undefined) return on(FARM, 'Choose the plot you visited')
+  if (form.plotId === undefined) return on(FARM, NO_PLOT)
   if (form.visitDate > today()) return on(FARM, 'The visit date cannot be in the future')
   for (const s of form.sprays) {
-    const say = (text) => on(isDrip(s) ? DRIP : SPRAY, `${titleOf(form.sprays, s)}: ${text}`, s)
+    const say = (text) => on(PLAN, `${titleOf(form.sprays, s)}: ${text}`, s)
+    if (!s.date) return say('choose the day to give it')
     if (s.date < form.visitDate) return say('the date is before the visit')
     if (s.date > addDays(form.visitDate, 365)) return say('the date is more than a year after the visit')
     if (s.waterLitres !== '' && !(typed(s.waterLitres) > 0)) return say('check the litres of water')
@@ -189,7 +205,7 @@ export const isSameVisit = (saved, body) =>
   saved.farmCondition === body.farmCondition &&
   ['cropStage', 'problems', 'observations'].every((key) => words(saved[key]) === words(body[key])) &&
   saved.sprays.length === body.sprays.length &&
-  saved.sprays.every((s, i) => s.date === body.sprays[i].date && s.products.length === body.sprays[i].products.length && s.products.every((p, j) => p.productId === body.sprays[i].products[j].productId && Number(p.dose) === body.sprays[i].products[j].dose))
+  saved.sprays.every((s, i) => s.date === body.sprays[i].date && (s.applicationMethod ?? null) === body.sprays[i].applicationMethod && s.products.length === body.sprays[i].products.length && s.products.every((p, j) => p.productId === body.sprays[i].products[j].productId && Number(p.dose) === body.sprays[i].products[j].dose))
 
 /** Farmers by village, and by any part of the name, the mobile number or the village */
 export function findFarmers(farmers, text, villageId) {

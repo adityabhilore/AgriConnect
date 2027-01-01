@@ -1,7 +1,7 @@
 import { useFocusEffect, usePathname, useRouter } from 'expo-router'
 import { setStatusBarStyle } from 'expo-status-bar'
 import { ArrowLeft, ChevronRight, CircleCheck, Info, TriangleAlert } from 'lucide-react-native'
-import { useCallback, useId, useState } from 'react'
+import { useCallback, useId, useImperativeHandle, useRef, useState } from 'react'
 import { ActivityIndicator, Image, KeyboardAvoidingView, Pressable, RefreshControl, StyleSheet, TextInput, View } from 'react-native'
 import Animated, { useAnimatedScrollHandler, useAnimatedStyle, useSharedValue } from 'react-native-reanimated'
 import { useSafeAreaInsets } from 'react-native-safe-area-context'
@@ -245,7 +245,7 @@ function Corner({ photo }) {
  * `right` goes next to the back button, `foot` stays in view at the bottom. `query` adds pull-to-refresh, `tab` is for pages above the footer.
  * `onBack` is for a page with steps of its own. `typing` keeps the fields of a long form above the keyboard.
  */
-export function Page({ title, detail, back, right, photo, scene, sceneHeight = 330, corner, shade = 0.76, titleSize = 34, head, foot, tab, query, onBack, typing, children }) {
+export function Page({ title, detail, back, right, photo, scene, sceneHeight = 330, corner, shade = 0.76, titleSize = 34, head, foot, tab, query, onBack, typing, mover, children }) {
   const insets = useSafeAreaInsets()
   const router = useRouter()
   const home = usePathname().startsWith('/doctor') ? '/doctor' : '/'
@@ -254,6 +254,9 @@ export function Page({ title, detail, back, right, photo, scene, sceneHeight = 3
   const pictured = Boolean(photo || scene)
   useFocusEffect(useCallback(() => setStatusBarStyle('light'), []))
   const down = useSharedValue(0)
+  const list = useRef(null)
+  // Lets a form bring one of its parts to the top: mover.current.show(view)
+  useImperativeHandle(mover, () => ({ show: (view) => view.measureInWindow((x, y) => list.current?.scrollTo({ y: Math.max(0, down.value + y - insets.top - 14), animated: true })) }), [down, insets.top])
   const scroll = useAnimatedScrollHandler((e) => {
     down.value = e.contentOffset.y
   })
@@ -267,6 +270,7 @@ export function Page({ title, detail, back, right, photo, scene, sceneHeight = 3
   return (
     <KeyboardAvoidingView enabled={Boolean(typing)} behavior="padding" style={{ flex: 1, backgroundColor: colors.page }}>
       <Animated.ScrollView
+        ref={list}
         onScroll={scroll}
         scrollEventThrottle={16}
         contentContainerStyle={{ flexGrow: 1 }}

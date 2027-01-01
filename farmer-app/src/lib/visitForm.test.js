@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from 'vitest'
 import { addDays, dayNumber, today } from './format'
-import { copySpray, dateOfDay, editVisit, emptyVisit, findFarmers, firstProblem, isBlank, isSameVisit, likelyNow, nextSpray, startFrom, startLabel, startName, stillPlanned, tidy, titleOf, totalOf, typed, visitBody, withProducts } from './visitForm'
+import { copySpray, dateOfDay, editVisit, emptyVisit, findFarmers, firstProblem, isBlank, isSameVisit, likelyNow, nextSpray, saveText, startFrom, startLabel, startName, stillPlanned, tidy, titleOf, totalOf, typed, visitBody, withProducts } from './visitForm'
 
 const kept = vi.hoisted(() => ({}))
 const api = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), put: vi.fn() }))
@@ -36,13 +36,26 @@ describe('visit form', () => {
     expect(totalOf({ dose: '', unit: 'KG' }, spray)).toBeNull()
     expect(totalOf({ dose: '5', unit: '' }, spray)).toBeNull()
   })
-  it('puts the next spray a day later with the same water, apart from the drip', () => {
+  it('starts with the day of the visit, and asks the day of another one', () => {
     const form = filled()
-    expect(nextSpray(form, false)).toMatchObject({ date: addDays(today(), 1), waterLitres: '600', applicationMethod: 'SPRAY' })
+    expect(nextSpray(form, false)).toMatchObject({ date: '', waterLitres: '600', applicationMethod: 'SPRAY' })
     expect(nextSpray(form, true)).toMatchObject({ date: today(), waterLitres: '', applicationMethod: 'DRIP' })
     const copy = copySpray({ ...form.sprays[0], id: 5 })
-    expect(copy).toMatchObject({ id: null, date: addDays(today(), 1) })
+    expect(copy).toMatchObject({ id: null, date: '' })
     expect(copy.key).not.toBe(form.sprays[0].key)
+    expect(firstProblem({ ...form, sprays: [...form.sprays, copy] })).toEqual({ step: 1, text: 'Spray 2: choose the day to give it', spray: copy.key })
+  })
+  it('can be saved with a spray alone, a drip fertilizer alone, both or nothing', () => {
+    const empty = emptyVisit(farmer)
+    const [spray] = filled().sprays
+    const drip = { ...spray, key: 'd', applicationMethod: 'DRIP' }
+    const text = (...sprays) => [saveText({ ...empty, sprays }), firstProblem({ ...empty, sprays })]
+    expect(text()).toEqual(['Save visit', null])
+    expect(text(spray)).toEqual(['Save spray', null])
+    expect(text(drip)).toEqual(['Save drip fertilizer', null])
+    expect(text(spray, drip)).toEqual(['Save spray and drip', null])
+    expect(text(spray, { ...spray, key: 's' })).toEqual(['Save 2 sprays', null])
+    expect(saveText({ ...empty, sprays: [nextSpray(empty, true)] })).toBe('Save visit')
   })
   it('numbers each kind on its own', () => {
     const list = ['SPRAY', 'DRIP', 'PASTE', 'DRIP'].map((applicationMethod) => ({ applicationMethod }))
@@ -59,7 +72,7 @@ describe('visit form', () => {
   it('leaves out a spray that was added by a tap too many', () => {
     const form = filled()
     const blank = nextSpray(form, false)
-    const noted = { ...blank, key: 'n', instructions: 'Stop if it rains' }
+    const noted = { ...blank, key: 'n', date: today(), instructions: 'Stop if it rains' }
     const emptied = { ...blank, key: 'e', id: 8 }
     expect([isBlank(form.sprays[0]), isBlank(blank), isBlank(noted), isBlank(emptied)]).toEqual([false, true, false, false])
     expect(tidy({ ...form, sprays: [...form.sprays, blank] }).sprays).toEqual(form.sprays)
@@ -79,7 +92,7 @@ describe('visit form', () => {
     expect(firstProblem({ ...form, plotId: undefined })).toMatchObject({ step: 0 })
     expect(firstProblem({ ...form, visitDate: addDays(today(), 1) })).toMatchObject({ step: 0 })
     expect(firstProblem(spray({ products: [] }))).toEqual({ step: 1, spray: key, text: 'Spray 1: add products, or remove it' })
-    expect(firstProblem(spray({ products: [], applicationMethod: 'DRIP' }))).toMatchObject({ step: 2, text: 'Drip fertilizer 1: add products, or remove it' })
+    expect(firstProblem(spray({ products: [], applicationMethod: 'DRIP' }))).toMatchObject({ step: 1, text: 'Drip fertilizer 1: add products, or remove it' })
     expect(firstProblem(filled(undefined, '0')).text).toBe('Spray 1: write the dose of Calcium Nitrate')
     expect(firstProblem(spray({ products: [{ ...form.sprays[0].products[0], unit: '' }] })).text).toMatch(/unit/)
     expect(firstProblem(spray({ waterLitres: 'x' })).text).toMatch(/water/)
@@ -194,6 +207,8 @@ describe('visits on their way', () => {
     expect(isSameVisit(onServer(body), body)).toBe(true)
     expect(isSameVisit({ ...onServer(body), problems: null, cropStage: null }, body)).toBe(true)
     expect(isSameVisit(onServer(visitBody(filled(undefined, '400'), 3, [])), body)).toBe(false)
+    const [spray] = filled().sprays
+    expect(isSameVisit(onServer(body), visitBody({ ...filled(), sprays: [{ ...spray, applicationMethod: 'DRIP' }] }, 3, []))).toBe(false)
   })
   it('keeps what is being typed, for its own consultant', () => {
     keepDraft({ key: 'new-3', who: 1, at: Date.now(), form: { problems: 'Mi' } })

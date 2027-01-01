@@ -47,7 +47,7 @@ Logging in with the consultant's number opens other screens, in English like the
 
 - **Today:** whose visit is due or late, with a button to call and a button to record the visit.
 - **Farmers:** choose the village, then the farmer, or search by name or number. The farmer's page has the plots, the next visit, the spray and drip plan, past visits and what is left to pay.
-- **Record a visit** in three steps: farm, spray, drip. The day of the plot, counted from the pruning date, shows with every spray. Products come from the same list as in the panel, and the total for the plot's water is worked out. Saved visits can be corrected or deleted.
+- **Record a visit** in two steps: the farm, then a spray, a drip fertilizer, both or nothing. The day of the plot, counted from the pruning date, shows with every spray. Products come from the same list as in the panel, and the total for the plot's water is worked out. Saved visits can be corrected or deleted.
 - **Next visits:** give one or several farmers a new day, and a time if needed. Farmers without a planned day are under No date yet.
 - **Without internet:** a visit is saved on the phone and sent by itself later. A visit that is not finished stays on the phone for 7 days.
 

@@ -1,12 +1,13 @@
 import { useQueryClient } from '@tanstack/react-query'
 import { useFocusEffect, useLocalSearchParams, useRouter } from 'expo-router'
-import { Check, Plus } from 'lucide-react-native'
+import { Check, Plus, SprayCan, Waves } from 'lucide-react-native'
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { BackHandler, Pressable, View } from 'react-native'
 import { Chips, DateField, DayInput, firm } from '../../../components/doctor/Fields'
 import { NoteField } from '../../../components/doctor/Full'
 import { say } from '../../../components/doctor/Notice'
 import SprayCard from '../../../components/doctor/SprayCard'
+import { Tap } from '../../../components/motion'
 import { plotFacts, plotName } from '../../../components/Plots'
 import { Button, Card, Heading, Loaded, Note, Page, Row, T } from '../../../components/ui'
 import { useAuth } from '../../../lib/auth'
@@ -18,7 +19,7 @@ import { isDrip, sprayDay } from '../../../lib/sprays'
 import { colors, tones } from '../../../lib/theme'
 import { draftOf, dropDraft, keepDraft } from '../../../lib/useDrafts'
 import { dropVisit, inOutbox, saveVisit } from '../../../lib/useOutbox'
-import { copySpray, cropStages, editVisit, emptyVisit, firstProblem, isBlank, nextSpray, startFrom, startLabel, startName, STEPS, stillPlanned, tidy, titleOf, visitBody } from '../../../lib/visitForm'
+import { copySpray, cropStages, editVisit, emptyVisit, firstProblem, isBlank, NO_PLOT, nextSpray, saveText, startFrom, startLabel, startName, STEPS, stillPlanned, tidy, titleOf, visitBody } from '../../../lib/visitForm'
 
 const LONG = 5000
 const conditionFill = { EXCELLENT: tones.good, GOOD: tones.good, AVERAGE: tones.care, POOR: tones.bad, CRITICAL: tones.bad }
@@ -82,7 +83,7 @@ function Earlier({ sprays, stopped, toggle }) {
             <View style={{ width: 30, height: 30, borderRadius: 10, borderTopRightRadius: 3, borderWidth: 2, borderColor: off ? colors.red : colors.edge, backgroundColor: off ? colors.red : colors.white, alignItems: 'center', justifyContent: 'center' }}>{off && <Check size={20} color={colors.white} strokeWidth={3.6} />}</View>
             <View style={{ flex: 1 }}>
               <T weight="bold" color={off ? colors.red : colors.ink} style={{ lineHeight: 25 }}>
-                {`${sprayDay(s, 'en')}${off ? ': stop' : ''}`}
+                {`${isDrip(s) ? 'Drip' : 'Spray'}, ${sprayDay(s, 'en')}${off ? ': stop' : ''}`}
               </T>
               <T size={17} style={{ lineHeight: 23, textDecorationLine: off ? 'line-through' : 'none' }}>
                 {s.products.map((p) => p.productName).join(', ')}
@@ -101,6 +102,7 @@ function Count({ form, cropName, change }) {
   const [open, setOpen] = useState(false)
   const count = dayNumber(form.cycleStart, form.visitDate)
   const name = startName(cropName)
+  if (form.plotId === undefined) return <T color={colors.soft}>Choose the plot under Farm. Then the day is counted.</T>
   if (!form.plotId) return <T color={colors.soft}>This visit is for the whole farm, so no days are counted. Choose a plot under Farm to count them.</T>
   const field = <DateField label={startLabel(cropName)} value={form.cycleStart} none="Choose the date" max={form.visitDate} onChange={(cycleStart) => change({ cycleStart })} />
   if (count === null) {
@@ -134,8 +136,34 @@ function Count({ form, cropName, change }) {
   )
 }
 
-function PlanStep({ drip, form, change, cropName, products, earlier, open, setOpen }) {
-  const own = form.sprays.filter((s) => isDrip(s) === drip)
+/** One of the two things that can be added. Neither is needed at every visit. */
+function Add({ drip, more, onPress }) {
+  const Icon = drip ? Waves : SprayCan
+  const [color, fill] = drip ? [colors.drip, colors.dripPale] : [colors.vine, colors.mint]
+  return (
+    <Tap onPress={onPress} accessibilityLabel={`Add ${more ? 'another' : 'a'} ${drip ? 'drip fertilizer' : 'spray'}`} style={{ flex: 1, minHeight: 124, borderRadius: 24, borderTopRightRadius: 6, backgroundColor: fill, padding: 14, justifyContent: 'space-between', gap: 10 }}>
+      <Row style={{ justifyContent: 'space-between' }}>
+        <Icon size={32} color={color} strokeWidth={2} />
+        <View style={{ width: 36, height: 36, borderRadius: 12, borderTopRightRadius: 3, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
+          <Plus size={22} color={colors.white} strokeWidth={3} />
+        </View>
+      </Row>
+      <T size={19} weight="bold" color={color} style={{ lineHeight: 25 }}>
+        {`${more ? 'Another' : 'Add'} ${drip ? 'drip fertilizer' : 'spray'}`}
+      </T>
+    </Tap>
+  )
+}
+
+/** What the farmer has to give: a spray, a drip fertilizer, both or nothing. It can be saved after each of them. */
+function PlanStep({ form, change, cropName, products, earlier, open, setOpen, mover }) {
+  const cards = useRef({})
+  // The one that opens comes to the top, as the one above it closes at the same time
+  useEffect(() => {
+    if (!open) return
+    const timer = setTimeout(() => cards.current[open] && mover.current?.show(cards.current[open]), 80)
+    return () => clearTimeout(timer)
+  }, [open, mover])
   const start = form.plotId ? form.cycleStart : ''
   const edit = (key, update) => change((old) => ({ sprays: old.sprays.map((s) => (s.key === key ? { ...s, ...update } : s)) }))
   const add = (spray, after) => {
@@ -145,37 +173,49 @@ function PlanStep({ drip, form, change, cropName, products, earlier, open, setOp
     })
     setOpen(spray.key)
   }
-  // One that is still blank is used first, so that no second blank one comes under it
-  const addNew = () => {
-    const blank = own.find(isBlank)
+  // A blank one of the other kind was a tap too many. One of this kind is used first, so that no second blank one comes under it.
+  const addNew = (drip) => {
+    const blank = form.sprays.find((s) => isBlank(s) && isDrip(s) === drip)
+    change((old) => ({ sprays: old.sprays.filter((s) => s.key === blank?.key || !isBlank(s)) }))
     if (blank) setOpen(blank.key)
     else add(nextSpray(form, drip))
   }
+  const has = (drip) => form.sprays.some((s) => isDrip(s) === drip)
+  const choices = (
+    <View style={{ gap: 12 }}>
+      <T color={colors.soft} style={{ paddingHorizontal: 4 }}>
+        {form.sprays.length ? 'Need something more? If not, save.' : 'Add only what is needed'}
+      </T>
+      <Row style={{ gap: 12, alignItems: 'stretch' }}>
+        <Add more={has(false)} onPress={() => addNew(false)} />
+        <Add drip more={has(true)} onPress={() => addNew(true)} />
+      </Row>
+    </View>
+  )
   return (
     <>
       <Card leaf style={{ gap: 12 }}>
-        <Heading>{drip ? 'Drip schedule' : 'Spray schedule'}</Heading>
         <Count form={form} cropName={cropName} change={change} />
       </Card>
-      <Earlier sprays={earlier.filter((s) => isDrip(s) === drip)} stopped={form.stopped} toggle={(id) => change((old) => ({ stopped: old.stopped.includes(id) ? old.stopped.filter((x) => x !== id) : [...old.stopped, id] }))} />
-      {own.map((s) => (
-        <SprayCard
-          key={s.key}
-          spray={s}
-          title={titleOf(form.sprays, s)}
-          start={start}
-          visitDate={form.visitDate}
-          products={products}
-          open={open === s.key}
-          onOpen={() => setOpen(open === s.key ? null : s.key)}
-          change={(update) => edit(s.key, update)}
-          remove={() => change((old) => ({ sprays: old.sprays.filter((x) => x.key !== s.key) }))}
-          copy={() => add(copySpray(s), s.key)}
-        />
+      {form.sprays.length === 0 && choices}
+      <Earlier sprays={earlier} stopped={form.stopped} toggle={(id) => change((old) => ({ stopped: old.stopped.includes(id) ? old.stopped.filter((x) => x !== id) : [...old.stopped, id] }))} />
+      {form.sprays.map((s) => (
+        <View key={s.key} collapsable={false} ref={(view) => void (cards.current[s.key] = view)}>
+          <SprayCard
+            spray={s}
+            title={titleOf(form.sprays, s)}
+            start={start}
+            visitDate={form.visitDate}
+            products={products}
+            open={open === s.key}
+            onOpen={() => setOpen(open === s.key ? null : s.key)}
+            change={(update) => edit(s.key, update)}
+            remove={() => change((old) => ({ sprays: old.sprays.filter((x) => x.key !== s.key) }))}
+            copy={() => add(copySpray(s), s.key)}
+          />
+        </View>
       ))}
-      <Button quiet={own.length > 0} icon={Plus} onPress={addNew}>
-        {drip ? (own.length ? 'Add another drip fertilizer' : 'Add drip fertilizer') : own.length ? 'Add another spray' : 'Add a spray'}
-      </Button>
+      {form.sprays.length > 0 && choices}
     </>
   )
 }
@@ -199,6 +239,7 @@ function Form({ farmer, products, sprays, visit, from }) {
   const [problem, setProblem] = useState(opened.problem)
   const [busy, setBusy] = useState(false)
   const saved = useRef(false)
+  const mover = useRef(null)
   const visitId = visit?.id ?? null
   const earlier = stillPlanned(sprays, form, visitId)
 
@@ -269,6 +310,7 @@ function Form({ farmer, products, sprays, visit, from }) {
     <Page
       key={step}
       back
+      mover={mover}
       titleSize={28}
       title={farmer.fullName}
       detail={visit ? `Correct the visit of ${day(visit.visitDate)}` : `New visit, ${farmer.villageName}`}
@@ -286,12 +328,13 @@ function Form({ farmer, products, sprays, visit, from }) {
               busy={busy}
               onPress={() => {
                 if (last) return save()
+                if (form.plotId === undefined) return setProblem(NO_PLOT)
                 setProblem(null)
                 goTo(step + 1)
               }}
               style={{ flex: 2 }}
             >
-              {last ? 'Save visit' : `Next: ${STEPS[step + 1].toLowerCase()}`}
+              {last ? saveText(form) : `Next: ${STEPS[step + 1].toLowerCase()}`}
             </Button>
           </Row>
         </>
@@ -308,7 +351,7 @@ function Form({ farmer, products, sprays, visit, from }) {
         </Card>
       )}
       {step === 0 && <FarmStep farmer={farmer} visit={visit} form={form} change={change} />}
-      {step > 0 && <PlanStep key={step} drip={step === 2} cropName={farmer.plots.find((p) => p.id === form.plotId)?.cropName ?? visit?.cropName} form={form} change={change} products={products} earlier={earlier} open={open} setOpen={setOpen} />}
+      {step === 1 && <PlanStep cropName={farmer.plots.find((p) => p.id === form.plotId)?.cropName ?? visit?.cropName} form={form} change={change} products={products} earlier={earlier} open={open} setOpen={setOpen} mover={mover} />}
     </Page>
   )
 }

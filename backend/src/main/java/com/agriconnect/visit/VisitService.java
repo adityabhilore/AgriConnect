@@ -85,9 +85,13 @@ public class VisitService {
     public VisitDto create(Long consultantId, VisitRequest request) {
         Visit visit = new Visit();
         visit.setFarmer(lockFarmer(consultantId, request.farmerId()));
-        if (visits.justSaved(request.farmerId(), request.plotId(), request.visitDate(), request.farmCondition().name(),
-                Text.clean(request.cropStage()), Text.cleanNote(request.problems()),
-                Text.cleanNote(request.observations()), request.sprays().size())) {
+        // Sent again because the answer got lost on a bad connection. A spray and then a drip fertilizer are two visits.
+        List<Object> asked = request.sprays().stream().map(VisitService::content).toList();
+        boolean sentTwice = visits.justSaved(request.farmerId(), request.plotId(), request.visitDate(),
+                        request.farmCondition().name(), Text.clean(request.cropStage()),
+                        Text.cleanNote(request.problems()), Text.cleanNote(request.observations())).stream()
+                .anyMatch(v -> v.getSprays().stream().map(VisitService::content).toList().equals(asked));
+        if (sentTwice) {
             throw ApiException.conflict("This visit was already saved a moment ago. Open it in the list to change it.");
         }
         return save(consultantId, visit, request);
@@ -193,6 +197,19 @@ public class VisitService {
         return Arrays.asList(s.getSprayDate(), plain(s.getWaterLitres()), plain(s.getDoseLitres()),
                 s.getApplicationMethod(), s.getInstructions(), s.getProducts().stream()
                         .map(p -> List.of(p.getProductName(), plain(p.getDose()), p.getUnit())).toList());
+    }
+
+    /** All the consultant writes in a spray, the same for one that is saved and one that is asked for */
+    private static Object content(Spray s) {
+        return Arrays.asList(s.getSprayDate(), plain(s.getWaterLitres()), s.getApplicationMethod(),
+                s.getInstructions(), s.getProducts().stream()
+                        .map(p -> List.of(p.getProduct().getId(), plain(p.getDose()), p.getUnit())).toList());
+    }
+
+    private static Object content(SprayRequest s) {
+        return Arrays.asList(s.date(), plain(s.waterLitres()), s.applicationMethod(),
+                Text.cleanNote(s.instructions()), s.products().stream()
+                        .map(p -> List.of(p.productId(), plain(p.dose()), p.unit())).toList());
     }
 
     /** 2 and 2.00 are the same amount */
