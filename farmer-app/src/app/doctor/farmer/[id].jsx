@@ -42,7 +42,7 @@ function Diary({ sprays }) {
           <Ticket plain sorted behind={colors.white} spray={s} onPress={() => setOpen(open === s.id ? null : s.id)} />
           {open === s.id && (
             <Card style={{ borderWidth: 0, boxShadow: undefined, gap: 10 }}>
-              <T size={17} color={colors.soft}>
+              <T color={colors.soft}>
                 {plotTitle(s, 'en')}
               </T>
               <Products spray={s} />
@@ -87,8 +87,8 @@ export default function Farmer() {
       <Loaded query={farmer}>
         {() => (
           <>
-            <Card leaf style={{ gap: 14 }}>
-              <T size={19}>{f.mobile.replace(/(\d{5})/, '$1 ')}</T>
+            <Card style={{ gap: 14 }}>
+              <T size="lead">{f.mobile.replace(/(\d{5})/, '$1 ')}</T>
               <Row style={{ gap: 10 }}>
                 <Way icon={Phone} fill={colors.vine} color={colors.white} onPress={() => call(f)}>
                   {w.call}

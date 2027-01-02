@@ -10,7 +10,7 @@ export default function Tank({ products, poured, full }) {
   const layer = ((HEIGHT - 20) * (1 - WATER)) / products.length
   return (
     <View style={{ width: 112, alignItems: 'center' }} aria-hidden>
-      <View style={{ width: 46, height: 15, borderTopLeftRadius: 8, borderTopRightRadius: 8, backgroundColor: colors.ink }} />
+      <View style={{ width: 46, height: 15, borderTopLeftRadius: 8, backgroundColor: colors.ink }} />
       <View style={{ width: 112, height: HEIGHT, borderRadius: 26, borderWidth: 5, borderColor: colors.ink, backgroundColor: colors.white, overflow: 'hidden', justifyContent: 'flex-end' }}>
         {products
           .map((p, i) => <Grow key={p.id} size={full || poured.includes(p.id) ? layer : 0} style={{ backgroundColor: mixColor(i) }} />)

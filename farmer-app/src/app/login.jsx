@@ -21,16 +21,16 @@ function Help({ doctor }) {
   const { w } = useLang()
   return (
     <View style={{ gap: 14, marginTop: 4, paddingTop: 16, borderTopWidth: 1, borderColor: 'rgba(255, 255, 255, 0.28)' }}>
-      <T size={16} color={colors.white} style={{ lineHeight: 24 }}>
+      <T color={colors.white}>
         {w.loginHelp}
       </T>
       {doctor && (
         <Row style={{ gap: 12 }}>
           <View style={{ flex: 1 }}>
-            <T size={16} color={colors.lime} style={{ lineHeight: 22 }}>
+            <T color={colors.lime}>
               {w.yourDoctor}
             </T>
-            <T size={20} weight="bold" color={colors.white} style={{ lineHeight: 26 }}>
+            <T size="lead" weight="bold" color={colors.white}>
               {doctor.name}
             </T>
           </View>
@@ -64,7 +64,7 @@ export default function Login() {
   // Kept as an error, not text, so it follows a change of language
   const message = error && ([400, 401].includes(error.status) ? w.wrongLogin : errorText(error, w))
   return (
-    <Gate title="AgriConnect" size={42} detail={w.tagline}>
+    <Gate title="AgriConnect" size="hero" detail={w.tagline}>
       <View style={{ gap: 14 }}>
         <Field icon={Smartphone} before="+91" label={w.mobile} value={mobile} onChangeText={setMobile} keyboardType="phone-pad" autoComplete="tel" textContentType="username" />
         <Field icon={LockKeyhole} secret label={w.password} value={password} onChangeText={setPassword} autoCapitalize="none" autoCorrect={false} autoComplete="current-password" onSubmitEditing={submit} />

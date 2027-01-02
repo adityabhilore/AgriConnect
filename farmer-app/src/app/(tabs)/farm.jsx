@@ -26,17 +26,17 @@ function Plot({ plot, wide }) {
     <Card
       onPress={() => router.push(`/plot/${plot.id}`)}
       accessibilityLabel={[plotName(plot), ...facts].join(', ')}
-      style={{ flexGrow: 1, flexBasis: wide ? '100%' : '45%', height: wide ? 190 : 210, padding: 0, overflow: 'hidden', justifyContent: 'flex-end' }}
+      style={{ flexGrow: 1, flexBasis: wide ? '100%' : '45%', height: wide ? 150 : 180, padding: 0, overflow: 'hidden', justifyContent: 'flex-end' }}
     >
       <Image source={cropPhoto(plot.cropName, plot.variety)} style={{ position: 'absolute', width: '100%', height: '100%' }} resizeMode="cover" aria-hidden />
       <Shade top={0} bottom={0.88} from={0.25} />
       <Row style={{ padding: 16, paddingBottom: 12, gap: 4 }}>
         <View style={{ flex: 1 }}>
-          <T size={23} weight="bold" color={colors.white} style={{ lineHeight: 30 }}>
+          <T size="title" weight="bold" color={colors.white}>
             {plotName(plot)}
           </T>
           {facts.map((fact) => (
-            <T key={fact} size={16} color={colors.white} style={{ lineHeight: 22 }}>
+            <T key={fact} color={colors.white}>
               {fact}
             </T>
           ))}
@@ -54,20 +54,20 @@ function Land({ farmer: f }) {
   const days = f.nextVisitDate && daysBetween(today(), f.nextVisitDate)
   return (
     <>
-      <Card leaf onPress={() => router.push('/visits')}>
+      <Card onPress={() => router.push('/visits')}>
         <Row>
-          <Dot icon={CalendarDays} color={colors.lime} size={56} />
+          <Dot icon={CalendarDays} color={colors.lime} size={44} />
           <View style={{ flex: 1 }}>
-            <T size={22} weight="big" style={{ lineHeight: 32 }}>
+            <T size="lead" weight="bold">
               {`${w.nextVisit}${days === null ? '' : `: ${days < 0 ? w.visitLate(-days) : w.visitIn(days)}`}`}
             </T>
-            <T size={17}>{days === null ? w.visitOpen : `${[day(f.nextVisitDate, lang), hoursText(f.nextVisitFrom, f.nextVisitTo, lang)].filter(Boolean).join(', ')}. ${w.visitEvery(f.visitIntervalDays)}`}</T>
+            <T>{days === null ? w.visitOpen : `${[day(f.nextVisitDate, lang), hoursText(f.nextVisitFrom, f.nextVisitTo, lang)].filter(Boolean).join(', ')}. ${w.visitEvery(f.visitIntervalDays)}`}</T>
           </View>
         </Row>
       </Card>
       {f.plots.length === 0 && <T color={colors.soft}>{w.noPlots}</T>}
       {f.plots.length > 0 && (
-        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 14 }}>
+        <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 12 }}>
           {f.plots.map((plot, i) => (
             <Plot key={plot.id} plot={plot} wide={i === 0 && f.plots.length % 2 === 1} />
           ))}
@@ -75,10 +75,10 @@ function Land({ farmer: f }) {
       )}
       {f.plots.length > 1 && (
         <Row style={{ justifyContent: 'space-between', borderRadius: 18, backgroundColor: colors.mint, paddingHorizontal: 20, paddingVertical: 10 }}>
-          <T size={19} weight="medium">
+          <T size="lead" weight="medium">
             {w.totalLand}
           </T>
-          <T size={25} weight="big">
+          <T size="title" weight="big">
             {w.acres(total, number(total))}
           </T>
         </Row>
@@ -107,7 +107,7 @@ export default function MyFarm() {
   )
   const warning = asking && !online ? warn(w.logoutOffline, w.logoutAnyway, logout) : blocked && !reminders.on && warn(w.remindersBlocked, w.openSettings, () => Linking.openSettings())
   return (
-    <Page tab foot={warning} scene={<FarmScene height={360} />} sceneHeight={360} shade={0.25} title={w.tabFarm} detail={f && [f.villageName, f.taluka, f.district].filter(Boolean).join(', ')} query={profile}>
+    <Page tab foot={warning} scene={<FarmScene height={300} />} sceneHeight={300} shade={0.55} title={w.tabFarm} detail={f && [f.villageName, f.taluka, f.district].filter(Boolean).join(', ')} query={profile}>
       <Loaded query={profile}>{(farmer) => <Land farmer={farmer} />}</Loaded>
       <Doctor />
       <Part title={w.language}>

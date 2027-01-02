@@ -68,10 +68,10 @@ export default function FarmersTab() {
   )
   return (
     <Page tab typing title="Farmers" detail={query.data && (chosen ? `${chosen.name}: ${count(chosen.farmers)}` : `${count(query.data.length)} in ${number(villages.length)} ${villages.length === 1 ? 'village' : 'villages'}`)} query={query}>
-      <Card leaf style={{ gap: 14 }}>
+      <Card style={{ gap: 14 }}>
         <Input label="Name or mobile number" value={text} onChangeText={setText} autoCorrect={false} />
         {chosen && (
-          <Row style={{ gap: 10, borderRadius: 15, borderTopRightRadius: 4, backgroundColor: colors.mint, paddingLeft: 14 }}>
+          <Row style={{ gap: 10, borderRadius: 15, backgroundColor: colors.mint, paddingLeft: 14 }}>
             <MapPin size={22} color={colors.vine} strokeWidth={2.2} />
             <T weight="bold" color={colors.vine} style={{ flex: 1 }}>
               {chosen.name}
@@ -88,7 +88,7 @@ export default function FarmersTab() {
             <Farmers key={`${village} ${search}`} farmers={found} oneVillage={village !== null} />
           ) : villages.length ? (
             <View style={{ gap: 12 }}>
-              <T size={24} weight="bold" accessibilityRole="header" style={{ marginLeft: 4 }}>
+              <T size="title" weight="bold" accessibilityRole="header" style={{ marginLeft: 4 }}>
                 Choose the village
               </T>
               <List>

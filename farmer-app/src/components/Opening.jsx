@@ -116,7 +116,7 @@ export default function Opening() {
         </Animated.View>
         <Animated.View style={[{ position: 'absolute', left: 0, right: 0, top: ground - 1.5, height: 3, backgroundColor: colors.lime }, hill]} />
         <Animated.View style={[{ position: 'absolute', left: 0, right: 0, top: ground + 34, alignItems: 'center' }, name]}>
-          <T size={42} weight="big" color={colors.white}>
+          <T size="hero" weight="big" color={colors.white}>
             AgriConnect
           </T>
         </Animated.View>

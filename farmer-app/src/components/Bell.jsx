@@ -17,13 +17,13 @@ export default function Bell() {
     <Tap
       onPress={() => router.push('/messages')}
       accessibilityLabel={count ? `${w.messages}, ${w.newMessages(count)}` : w.messages}
-      style={{ width: 52, height: 52, marginLeft: 'auto', borderRadius: 17, borderTopRightRadius: 5, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' }}
+      style={{ width: 48, height: 48, marginLeft: 'auto', borderRadius: 24, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' }}
     >
-      <Sign size={27} color={colors.vine} fill={count ? colors.lime : 'transparent'} strokeWidth={2.1} />
+      <Sign size={25} color={colors.vine} fill={count ? colors.lime : 'transparent'} strokeWidth={2.1} />
       {count > 0 && (
-        <Pop style={{ position: 'absolute', top: -7, right: -7 }}>
-          <View style={{ minWidth: 27, height: 27, borderRadius: 14, paddingHorizontal: 6, borderWidth: 2, borderColor: colors.white, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center' }}>
-            <T size={15} weight="bold" color={colors.white} style={{ lineHeight: 21 }}>
+        <Pop style={{ position: 'absolute', top: -5, right: -5 }}>
+          <View style={{ minWidth: 24, height: 24, borderRadius: 12, paddingHorizontal: 5, borderWidth: 2, borderColor: colors.white, backgroundColor: colors.red, alignItems: 'center', justifyContent: 'center' }}>
+            <T size="tiny" weight="bold" color={colors.white}>
               {count}
             </T>
           </View>

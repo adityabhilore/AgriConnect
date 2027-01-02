@@ -31,7 +31,7 @@ export default function FirstPassword() {
           {w.savePassword}
         </Enter>
         <Pressable accessibilityRole="button" onPress={skipFirstPassword} style={{ minHeight: 52, alignItems: 'center', justifyContent: 'center' }}>
-          <T size={19} weight="bold" color={colors.white}>
+          <T size="lead" weight="bold" color={colors.white}>
             {w.later}
           </T>
         </Pressable>

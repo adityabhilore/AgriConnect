@@ -16,14 +16,14 @@ export default function BestTime({ date, time, place }) {
       <Row>
         <Sign level={time.level} />
         <View style={{ flex: 1 }}>
-          <T size={16} color={colors.soft} style={{ lineHeight: 22 }}>
+          <T color={colors.soft}>
             {[w.sprayHours, place, date !== today() && day(date, lang)].filter(Boolean).join(', ')}
           </T>
-          <T size={22} weight="bold" style={{ lineHeight: 29 }}>
+          <T size="title" weight="bold">
             {time.title}
           </T>
           {time.detail && (
-            <T size={18} color={colors.soft} style={{ lineHeight: 25 }}>
+            <T color={colors.soft}>
               {time.detail}
             </T>
           )}

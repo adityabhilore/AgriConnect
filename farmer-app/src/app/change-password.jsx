@@ -29,7 +29,7 @@ export default function ChangePassword() {
   }
   return (
     <Page title={w.changePassword} back>
-      <Card leaf style={{ gap: 18 }}>
+      <Card style={{ gap: 18 }}>
         <Input label={w.currentPassword} value={current} onChangeText={setCurrent} secureTextEntry autoCapitalize="none" />
         <Input label={w.newPassword} hint={w.passwordRule} value={next} onChangeText={setNext} autoCapitalize="none" autoCorrect={false} />
         <Note>{message}</Note>

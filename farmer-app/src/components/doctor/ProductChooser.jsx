@@ -15,7 +15,7 @@ import { FullPage } from './Full'
 const MOST = 40 // names drawn at once; typing finds the others
 
 const Box = ({ on, off }) => (
-  <View style={{ width: 32, height: 32, borderRadius: 11, borderTopRightRadius: 4, borderWidth: 2, borderColor: on ? colors.vine : colors.edge, backgroundColor: on ? colors.vine : colors.white, alignItems: 'center', justifyContent: 'center', opacity: off ? 0.4 : 1 }}>
+  <View style={{ width: 32, height: 32, borderRadius: 11, borderWidth: 2, borderColor: on ? colors.vine : colors.edge, backgroundColor: on ? colors.vine : colors.white, alignItems: 'center', justifyContent: 'center', opacity: off ? 0.4 : 1 }}>
     {on && <Check size={21} color={colors.lime} strokeWidth={3.6} />}
   </View>
 )
@@ -79,8 +79,8 @@ const Categories = ({ options, value, onChange }) => (
     {options.map(([key, text]) => {
       const chosen = key === value
       return (
-        <Pressable key={key} accessibilityRole="radio" accessibilityState={{ checked: chosen }} aria-checked={chosen} onPress={() => onChange(key)} style={{ minHeight: 44, justifyContent: 'center', borderRadius: 15, borderTopRightRadius: 4, paddingHorizontal: 14, backgroundColor: chosen ? colors.vine : colors.mint }}>
-          <T size={17} weight="bold" color={chosen ? colors.white : colors.vine} style={{ lineHeight: 24 }}>
+        <Pressable key={key} accessibilityRole="radio" accessibilityState={{ checked: chosen }} aria-checked={chosen} onPress={() => onChange(key)} style={{ minHeight: 44, justifyContent: 'center', borderRadius: 15, paddingHorizontal: 14, backgroundColor: chosen ? colors.vine : colors.mint }}>
+          <T weight="bold" color={chosen ? colors.white : colors.vine}>
             {text}
           </T>
         </Pressable>
@@ -143,7 +143,7 @@ export default function ProductChooser({ title, products, used, onAdd, onClose }
       ]}
       top={
         <>
-          <Row style={{ gap: 10, minHeight: 58, borderRadius: 18, borderTopRightRadius: 5, borderWidth: 2, borderColor: focused ? colors.vine : colors.edge, paddingLeft: 14, paddingRight: 4 }}>
+          <Row style={{ gap: 10, minHeight: 58, borderRadius: 18, borderWidth: 2, borderColor: focused ? colors.vine : colors.edge, paddingLeft: 14, paddingRight: 4 }}>
             <Search size={23} color={colors.vine} strokeWidth={2.4} />
             <TextInput
               accessibilityLabel="Find a product"
@@ -165,7 +165,7 @@ export default function ProductChooser({ title, products, used, onAdd, onClose }
           </Row>
           {name === '' && inUse.length > 1 && <Categories options={[['', w.allDays], ...inUse.map((t) => [t, typeName(t, w)])]} value={category} onChange={setCategory} />}
           {chosen.length > 0 && (
-            <T size={17} weight="medium" color={colors.leaf} numberOfLines={2} style={{ lineHeight: 23 }}>
+            <T weight="medium" color={colors.leaf} numberOfLines={2}>
               {`Chosen: ${chosen.map((p) => p.name).join(', ')}`}
             </T>
           )}
@@ -189,10 +189,10 @@ export default function ProductChooser({ title, products, used, onAdd, onClose }
             >
               <Box on={on} off={already} />
               <View style={{ flex: 1 }}>
-                <T size={20} weight="medium" style={{ lineHeight: 26 }}>
+                <T size="lead" weight="medium">
                   {p.name}
                 </T>
-                <T size={16} color={colors.soft} style={{ lineHeight: 21 }}>
+                <T color={colors.soft}>
                   {already ? 'Already in this one' : typeName(p.type, w)}
                 </T>
               </View>

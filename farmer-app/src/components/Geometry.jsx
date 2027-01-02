@@ -173,13 +173,13 @@ export function DayBar({ hours, now }) {
         ))}
       </View>
       <View style={{ height: 23, flexDirection: 'row', justifyContent: 'space-between' }}>
-        <T size={16} color={colors.soft} style={{ lineHeight: 23 }}>
+        <T color={colors.soft}>
           {w.clock(FIRST)}
         </T>
-        <T size={16} color={colors.soft} center style={{ position: 'absolute', left: `${((12 - FIRST) / HOURS) * 100}%`, width: 100, marginLeft: -50, lineHeight: 23 }}>
+        <T color={colors.soft} center style={{ position: 'absolute', left: `${((12 - FIRST) / HOURS) * 100}%`, width: 100, marginLeft: -50 }}>
           {w.clock(12)}
         </T>
-        <T size={16} color={colors.soft} style={{ lineHeight: 23 }}>
+        <T color={colors.soft}>
           {w.clock(LAST + 1)}
         </T>
       </View>

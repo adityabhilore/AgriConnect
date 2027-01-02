@@ -17,27 +17,27 @@ function Message({ message: m, isNew }) {
   const [date, clock] = indiaTime(Date.parse(m.createdAt)).split('T')
   const [hour, minute] = clock.split(':')
   return (
-    <Card leaf={isNew} onPress={() => router.push(open)} style={[{ padding: 14 }, isNew && { borderWidth: 2, borderColor: colors.lime }]}>
+    <Card onPress={() => router.push(open)} style={[{ padding: 14 }, isNew && { borderWidth: 2, borderColor: colors.lime }]}>
       <Row style={{ alignItems: 'flex-start' }}>
         <Dot icon={messageIcon(m.kind)} color={isNew ? colors.lime : colors.mint} />
         <View style={{ flex: 1 }}>
-          <T size={20} weight="bold" style={{ lineHeight: 27 }}>
+          <T size="lead" weight="bold">
             {title}
           </T>
           {lines.map((line) => (
-            <T key={line} size={18} style={{ lineHeight: 26 }}>
+            <T key={line}>
               {line}
             </T>
           ))}
           <Row style={{ flexWrap: 'wrap', columnGap: 10, rowGap: 2, marginTop: 4 }}>
             {isNew && (
-              <View style={{ borderRadius: 12, borderTopRightRadius: 4, paddingHorizontal: 10, backgroundColor: colors.lime }}>
-                <T size={16} weight="bold" style={{ lineHeight: 24 }}>
+              <View style={{ borderRadius: 12, paddingHorizontal: 10, backgroundColor: colors.lime }}>
+                <T weight="bold">
                   {w.newVisit}
                 </T>
               </View>
             )}
-            <T size={16} color={colors.soft} style={{ flexShrink: 1, lineHeight: 24 }}>
+            <T color={colors.soft} style={{ flexShrink: 1 }}>
               {`${date === today() ? w.visitIn(0) : day(date, lang)}, ${w.time(Number(hour), minute)}`}
             </T>
           </Row>

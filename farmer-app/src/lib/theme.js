@@ -36,10 +36,12 @@ export const mixColor = (i) => mixColors[i % mixColors.length]
 
 /** Anek Devanagari, drawn in India for Marathi, Hindi and English together */
 export const fonts = { normal: 'AnekDevanagari_400Regular', medium: 'AnekDevanagari_500Medium', bold: 'AnekDevanagari_600SemiBold', big: 'AnekDevanagari_700Bold' }
+/** The only sizes of text, with the height of their lines. `tiny` is for a word next to a number, `text` is the smallest to read, `hero` is the one number of a screen. */
+export const sizes = { tiny: [14, 20], text: [16, 24], lead: [18, 26], title: [21, 29], page: [28, 36], hero: [44, 54] }
 export const MAX_WIDTH = 560 // keeps the app phone-shaped on tablets and in the browser
 
-/** A card lies just above the page: a fine edge and a soft shadow */
-export const raised = { borderWidth: 1, borderColor: 'rgba(18, 74, 48, 0.08)', boxShadow: '0 1px 2px rgba(16, 50, 32, 0.06), 0 10px 24px rgba(16, 50, 32, 0.07)' }
+/** A card lies flat on the page, with a fine edge */
+export const raised = { borderWidth: 1, borderColor: 'rgba(18, 74, 48, 0.1)', boxShadow: '0 1px 2px rgba(16, 50, 32, 0.05)' }
 
 const light = (hex) => {
   const [r, g, b] = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16) / 255).map((v) => (v <= 0.03928 ? v / 12.92 : ((v + 0.055) / 1.055) ** 2.4))

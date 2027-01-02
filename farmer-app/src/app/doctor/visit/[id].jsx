@@ -21,10 +21,10 @@ import { titleOf } from '../../../lib/visitForm'
 const Said = ({ label, children }) =>
   children ? (
     <View>
-      <T size={16} color={colors.soft} style={{ lineHeight: 22 }}>
+      <T color={colors.soft}>
         {label}
       </T>
-      <T size={19} weight="medium" style={{ lineHeight: 27 }}>
+      <T size="lead" weight="medium">
         {children}
       </T>
     </View>
@@ -36,10 +36,10 @@ function Spray({ spray, all }) {
   return (
     <Card style={{ padding: 0, overflow: 'hidden' }}>
       <View style={{ backgroundColor: drip ? colors.drip : colors.vine, paddingHorizontal: 16, paddingVertical: 11 }}>
-        <T size={20} weight="bold" color={colors.white} style={{ lineHeight: 27 }}>
+        <T size="lead" weight="bold" color={colors.white}>
           {[titleOf(all, spray), dayText(spray.date, w), spray.day !== null && w.plotDay(spray.day).toLowerCase()].filter(Boolean).join(', ')}
         </T>
-        <T size={16} color={colors.white} style={{ lineHeight: 22 }}>
+        <T color={colors.white}>
           {[inShort(spray, w), spray.stoppedByVisitId ? 'stopped' : spray.doneOn && `given on ${day(spray.doneOn)}`].filter(Boolean).join(', ')}
         </T>
       </View>
@@ -110,7 +110,7 @@ export default function SavedVisit() {
       <Loaded query={visit}>
         {() => (
           <>
-            <Card leaf style={{ gap: 16 }}>
+            <Card style={{ gap: 16 }}>
               <ConditionScale value={v.farmCondition} />
               <Said label={w.problems}>{v.problems}</Said>
               <Said label="Other observations">{v.observations}</Said>

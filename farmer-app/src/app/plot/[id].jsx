@@ -26,7 +26,7 @@ function Progress({ list, drip, bunch }) {
       <Row>
         {bunch && <Bunch states={states} kind={bunch} width={92} />}
         <View style={{ flex: 1, gap: 8 }}>
-          <T size={20} weight="bold" style={{ lineHeight: 27 }}>
+          <T size="lead" weight="bold">
             {drip ? w.dripCount(given, list.length) : w.sprayCount(given, list.length)}
           </T>
           <View style={{ height: 10, borderRadius: 5, overflow: 'hidden', backgroundColor: drip ? colors.dripPale : colors.mint }} aria-hidden>
@@ -93,7 +93,6 @@ export default function PlotPage() {
     <Page
       back
       photo={plot && cropPhoto(plot.cropName, plot.variety)}
-      sceneHeight={300}
       title={plot && plotName(plot)}
       detail={plot && [plotFacts(plot, w), count >= 0 && w.plotDay(count)].filter(Boolean).join(', ')}
       query={{ refetch: () => Promise.all([profile.refetch(), sprays.refetch()]) }}

@@ -27,15 +27,15 @@ export default function Season() {
             <>
               {course.stages.map((s, i) =>
                 i === course.now ? (
-                  <Card key={s.key} leaf color={colors.vine} style={{ padding: 8 }}>
-                    <Image source={stagePhoto(s.key, kind)} style={{ width: '100%', height: 260, borderRadius: 27, borderTopRightRadius: 6 }} resizeMode="cover" aria-hidden />
+                  <Card key={s.key} color={colors.vine} style={{ padding: 8 }}>
+                    <Image source={stagePhoto(s.key, kind)} style={{ width: '100%', height: 260, borderRadius: 27 }} resizeMode="cover" aria-hidden />
                     <View style={{ position: 'absolute', left: 22, top: 22, borderRadius: 20, backgroundColor: colors.lime, paddingHorizontal: 16, paddingVertical: 3 }}>
-                      <T size={20} weight="big">
+                      <T size="lead" weight="big">
                         {w.nowHere}
                       </T>
                     </View>
                     <View style={{ paddingHorizontal: 14, paddingTop: 10, paddingBottom: 8 }}>
-                      <T size={26} weight="big" color={colors.white} style={{ lineHeight: 34 }}>
+                      <T size="page" weight="big" color={colors.white}>
                         {stageName(s.key, kind, w)}
                       </T>
                       <T color={colors.white}>{w.dayRange(s.from, s.to)}</T>
@@ -46,10 +46,10 @@ export default function Season() {
                     <Row>
                       <Image source={stagePhoto(s.key, kind)} style={{ width: 84, height: 84, borderRadius: 21 }} aria-hidden />
                       <View style={{ flex: 1 }}>
-                        <T size={20} weight="bold" style={{ lineHeight: 26 }}>
+                        <T size="lead" weight="bold">
                           {stageName(s.key, kind, w)}
                         </T>
-                        <T size={17} color={colors.soft}>
+                        <T color={colors.soft}>
                           {w.dayRange(s.from, s.to)}
                         </T>
                       </View>
@@ -64,7 +64,7 @@ export default function Season() {
               )}
               <View style={{ gap: 8, paddingHorizontal: 6 }}>
                 <T>{w.usualDays}</T>
-                <T size={15} color={colors.soft}>
+                <T size="tiny" color={colors.soft}>
                   {w.usualDaysFrom}
                 </T>
               </View>

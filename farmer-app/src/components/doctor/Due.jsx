@@ -19,32 +19,32 @@ export default function Due({ visit: v, waiting }) {
       <View style={{ width: 7, backgroundColor: late ? colors.red : colors.sun }} />
       <View style={{ flex: 1, padding: 15, gap: 12 }}>
         <Tap accessibilityLabel={`${v.fullName}, ${v.villageName}, ${when}`} onPress={() => router.push(`/doctor/farmer/${v.farmerId}`)}>
-          <T size={21} weight="bold" style={{ lineHeight: 28 }}>
+          <T size="lead" weight="bold">
             {v.fullName}
           </T>
-          <T size={17} color={colors.soft} style={{ lineHeight: 24 }}>
+          <T color={colors.soft}>
             {[v.villageName, v.crops].filter(Boolean).join(', ')}
           </T>
-          <T size={17} weight="medium" color={late ? colors.red : colors.sunDeep} style={{ lineHeight: 24 }}>
+          <T weight="medium" color={late ? colors.red : colors.sunDeep}>
             {when}
           </T>
         </Tap>
         {waiting ? (
           <Row style={{ gap: 9 }}>
             <CloudOff size={21} color={colors.sunDeep} strokeWidth={2.3} />
-            <T size={17} weight="medium" color={colors.sunDeep} style={{ flex: 1 }}>
+            <T weight="medium" color={colors.sunDeep} style={{ flex: 1 }}>
               Visit saved, waiting for internet
             </T>
           </Row>
         ) : (
           <Row style={{ gap: 9 }}>
-            <Tap onPress={() => router.push(`/doctor/record/${v.farmerId}`)} accessibilityLabel={`Record the visit to ${v.fullName}`} style={{ flex: 1, minHeight: 52, flexDirection: 'row', gap: 9, alignItems: 'center', justifyContent: 'center', borderRadius: 16, borderTopRightRadius: 5, backgroundColor: colors.vine }}>
+            <Tap onPress={() => router.push(`/doctor/record/${v.farmerId}`)} accessibilityLabel={`Record the visit to ${v.fullName}`} style={{ flex: 1, minHeight: 52, flexDirection: 'row', gap: 9, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: colors.vine }}>
               <ClipboardPlus size={22} color={colors.lime} strokeWidth={2.2} />
-              <T size={18} weight="bold" color={colors.white}>
+              <T size="lead" weight="bold" color={colors.white}>
                 Record visit
               </T>
             </Tap>
-            <Tap onPress={() => call(v)} accessibilityLabel={`${w.call} ${v.fullName}`} style={{ width: 58, minHeight: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 16, borderTopRightRadius: 5, backgroundColor: colors.mint }}>
+            <Tap onPress={() => call(v)} accessibilityLabel={`${w.call} ${v.fullName}`} style={{ width: 58, minHeight: 52, alignItems: 'center', justifyContent: 'center', borderRadius: 16, backgroundColor: colors.mint }}>
               <Phone size={23} color={colors.vine} strokeWidth={2.3} />
             </Tap>
           </Row>

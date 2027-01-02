@@ -50,14 +50,14 @@ function Next({ plot, sprays, drip = false }) {
     <Tap
       accessibilityLabel={`${plotName(plot)}, ${name}: ${when}`}
       onPress={() => router.push(`/plot/${plot.id}?show=${drip ? 'drip' : 'spray'}`)}
-      style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 62, borderRadius: 16, borderTopRightRadius: 4, paddingHorizontal: 10, paddingVertical: 7, backgroundColor: due ? colors.sunPale : drip ? colors.dripPale : colors.mint }}
+      style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 56, borderRadius: 14, paddingHorizontal: 10, paddingVertical: 6, backgroundColor: due ? colors.sunPale : drip ? colors.dripPale : colors.mint }}
     >
       {drip ? <Waves size={24} color={colors.drip} strokeWidth={2.1} /> : <SprayCan size={24} color={colors.vine} strokeWidth={2.1} />}
       <View style={{ flex: 1 }}>
-        <T size={15} color={colors.ink} numberOfLines={1} style={{ lineHeight: 20 }}>
+        <T size="tiny" color={colors.ink} numberOfLines={1}>
           {name}
         </T>
-        <T size={17} weight="bold" color={due ? colors.sunDeep : drip ? colors.drip : colors.vine} numberOfLines={1} adjustsFontSizeToFit style={{ lineHeight: 23 }}>
+        <T weight="bold" color={due ? colors.sunDeep : drip ? colors.drip : colors.vine} numberOfLines={1} adjustsFontSizeToFit>
           {when}
         </T>
       </View>
@@ -74,12 +74,12 @@ export function PlotCard({ plot, sprays }) {
   return (
     <Card style={{ padding: 12, gap: 12 }}>
       <Tap accessibilityLabel={`${plotName(plot)}, ${facts}`} onPress={() => router.push(`/plot/${plot.id}`)} style={{ flexDirection: 'row', alignItems: 'center', gap: 14 }}>
-        <Image source={cropPhoto(plot.cropName, plot.variety)} style={{ width: 72, height: 72, borderRadius: 20, borderTopRightRadius: 5 }} resizeMode="cover" aria-hidden />
+        <Image source={cropPhoto(plot.cropName, plot.variety)} style={{ width: 56, height: 56, borderRadius: 16 }} resizeMode="cover" aria-hidden />
         <View style={{ flex: 1 }}>
-          <T size={22} weight="bold" style={{ lineHeight: 29 }}>
+          <T size="lead" weight="bold">
             {plotName(plot)}
           </T>
-          <T size={16} color={colors.soft} style={{ lineHeight: 23 }}>
+          <T color={colors.soft}>
             {facts}
           </T>
         </View>
@@ -101,17 +101,17 @@ export default function PlotPicker() {
   const [open, setOpen] = useState(false)
   if (!plot) return null
   const several = plots.length > 1
-  const look = { alignSelf: 'flex-start', maxWidth: '100%', minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 16, borderTopRightRadius: 4, backgroundColor: colors.white, paddingLeft: 18, paddingRight: several ? 6 : 18 }
+  const look = { alignSelf: 'flex-start', maxWidth: '100%', minHeight: 48, flexDirection: 'row', alignItems: 'center', gap: 10, borderRadius: 24, backgroundColor: colors.white, paddingLeft: 18, paddingRight: several ? 6 : 18 }
   const inside = (
     <>
-      <T size={20} weight="bold" numberOfLines={1} style={{ flexShrink: 0, maxWidth: '65%' }}>
+      <T size="lead" weight="bold" numberOfLines={1} style={{ flexShrink: 0, maxWidth: '65%' }}>
         {plotName(plot)}
       </T>
-      <T size={17} color={colors.soft} numberOfLines={1} style={{ flexShrink: 1 }}>
+      <T color={colors.soft} numberOfLines={1} style={{ flexShrink: 1 }}>
         {plotFacts(plot, w)}
       </T>
       {several && (
-        <View style={{ width: 36, height: 36, borderRadius: 12, borderTopRightRadius: 3, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}>
           <ChevronDown size={24} color={colors.ink} strokeWidth={2.4} />
         </View>
       )}
@@ -126,7 +126,7 @@ export default function PlotPicker() {
       <Modal visible={open} transparent animationType="slide" statusBarTranslucent navigationBarTranslucent onRequestClose={() => setOpen(false)}>
         <View style={{ flex: 1, justifyContent: 'flex-end', alignItems: 'center' }}>
           <Pressable accessibilityRole="button" accessibilityLabel={w.back} onPress={() => setOpen(false)} style={{ position: 'absolute', left: 0, right: 0, top: 0, bottom: 0 }} />
-          <View style={{ width: '100%', maxWidth: MAX_WIDTH, maxHeight: '80%', backgroundColor: colors.white, borderTopLeftRadius: 26, borderTopRightRadius: 26, paddingTop: 24, boxShadow: '0 -10px 60px rgba(8, 30, 18, 0.5)' }}>
+          <View style={{ width: '100%', maxWidth: MAX_WIDTH, maxHeight: '80%', backgroundColor: colors.white, borderTopLeftRadius: 26, paddingTop: 24, boxShadow: '0 -10px 60px rgba(8, 30, 18, 0.5)' }}>
             <Heading style={{ paddingHorizontal: 24, marginBottom: 4 }}>{w.choosePlot}</Heading>
             <ScrollView contentContainerStyle={{ paddingHorizontal: 24, paddingBottom: insets.bottom + 16 }}>
               {plots.map((p, i) => {
@@ -146,7 +146,7 @@ export default function PlotPicker() {
                     }}
                   >
                     {p.id === plot.id && (
-                      <View style={{ width: 36, height: 36, borderRadius: 12, borderTopRightRadius: 3, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}>
+                      <View style={{ width: 36, height: 36, borderRadius: 18, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}>
                         <Check size={24} color={colors.ink} strokeWidth={3} />
                       </View>
                     )}

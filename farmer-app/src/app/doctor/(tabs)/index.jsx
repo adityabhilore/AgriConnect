@@ -21,10 +21,10 @@ const open = (all) => all.filter((v) => v.status === 'UNPLANNED').length
 /** How many, with what it is about under it */
 const Count = ({ n, children, color, onPress }) => (
   <Tap onPress={onPress} accessibilityLabel={`${n} ${children}`} style={{ flex: 1, alignItems: 'center', paddingVertical: 4 }}>
-    <T size={32} weight="big" color={color} style={{ lineHeight: 39 }}>
+    <T size="page" weight="big" color={color}>
       {number(n)}
     </T>
-    <T size={16} color={colors.soft} center style={{ lineHeight: 21 }}>
+    <T color={colors.soft} center>
       {children}
     </T>
   </Tap>
@@ -59,8 +59,8 @@ export default function Today() {
     .map((v) => v.farmerId))
   const plan = () => router.navigate('/doctor/plan')
   return (
-    <Page tab photo={farmPhoto} sceneHeight={250} title={doctor?.fullName} detail={dayText(today(), w)} query={schedule}>
-      <Card leaf style={{ gap: 16 }}>
+    <Page tab photo={farmPhoto} sceneHeight={200} title={doctor?.fullName} detail={dayText(today(), w)} query={schedule}>
+      <Card style={{ gap: 16 }}>
         <Row style={{ gap: 4 }}>
           <Count n={schedule.data?.filter((v) => v.status === 'TODAY').length ?? 0} color={colors.leaf} onPress={plan}>
             today

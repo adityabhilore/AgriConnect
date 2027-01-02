@@ -22,9 +22,9 @@ function Total({ product: p, spray }) {
   const total = totalOf(p, spray)
   if (total === null || isStrength(p.unit) || !(typed(spray.waterLitres) > 0)) return null
   return (
-    <T size={18} style={{ lineHeight: 25 }}>
+    <T>
       {`For ${number(typed(spray.waterLitres))} litres: `}
-      <T size={20} weight="big" color={colors.leaf}>
+      <T size="lead" weight="big" color={colors.leaf}>
         {amount(total, p.unit, w.units)}
       </T>
     </T>
@@ -39,7 +39,7 @@ function Product({ product: p, spray, at, open, remove }) {
       <View style={{ width: 7, backgroundColor: mixColor(at) }} />
       <View style={{ flex: 1, paddingLeft: 13, paddingRight: 10, paddingBottom: 12, gap: 6 }}>
         <Row style={{ gap: 4 }}>
-          <T size={20} weight="bold" style={{ flex: 1, lineHeight: 27 }}>
+          <T size="lead" weight="bold" style={{ flex: 1 }}>
             {p.productName}
           </T>
           <Pressable accessibilityRole="button" accessibilityLabel={`Remove ${p.productName}`} onPress={remove} style={{ width: 46, height: 46, alignItems: 'center', justifyContent: 'center' }}>
@@ -55,7 +55,7 @@ function Product({ product: p, spray, at, open, remove }) {
           style={!ready(p) && { borderColor: colors.sun, backgroundColor: colors.sunPale }}
         />
         {ready(p) && (
-          <T size={16} color={colors.soft} style={{ lineHeight: 22 }}>
+          <T color={colors.soft}>
             {per(p, spray)}
           </T>
         )}
@@ -89,10 +89,10 @@ export default function SprayCard({ spray, title, start, visitDate, products, co
         <View style={{ width: 74, alignItems: 'center', justifyContent: 'center', backgroundColor: drip ? colors.drip : colors.vine }}>
           {spray.date ? (
             <>
-              <T size={29} weight="big" color={colors.white} style={{ lineHeight: 35 }}>
+              <T size="page" weight="big" color={colors.white}>
                 {date}
               </T>
-              <T size={16} weight="medium" color={colors.white} style={{ lineHeight: 21 }}>
+              <T weight="medium" color={colors.white}>
                 {month}
               </T>
             </>
@@ -101,14 +101,14 @@ export default function SprayCard({ spray, title, start, visitDate, products, co
           )}
         </View>
         <View style={{ flex: 1, justifyContent: 'center', paddingLeft: 15, paddingVertical: 10 }}>
-          <T size={20} weight="bold" style={{ lineHeight: 27 }}>
+          <T size="lead" weight="bold">
             {title}
           </T>
-          <T size={19} weight="bold" color={!spray.date ? colors.sunDeep : drip ? colors.drip : colors.leaf} style={{ lineHeight: 26 }}>
+          <T size="lead" weight="bold" color={!spray.date ? colors.sunDeep : drip ? colors.drip : colors.leaf}>
             {when}
           </T>
           {!open && (
-            <T size={17} color={spray.products.length ? colors.soft : colors.red} style={{ lineHeight: 23 }}>
+            <T color={spray.products.length ? colors.soft : colors.red}>
               {detail}
             </T>
           )}

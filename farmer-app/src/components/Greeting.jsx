@@ -1,8 +1,7 @@
 import { useRouter } from 'expo-router'
-import { Clock, Phone, Wind } from 'lucide-react-native'
+import { Wind } from 'lucide-react-native'
 import { useEffect, useState } from 'react'
-import { useWindowDimensions, View } from 'react-native'
-import { call, useDoctor } from '../lib/doctor'
+import { View } from 'react-native'
 import { indiaTime, monthAndDay, number } from '../lib/format'
 import { useLang } from '../lib/lang'
 import { useWeatherHere } from '../lib/queries'
@@ -22,74 +21,62 @@ function useClock() {
   return clock
 }
 
-/** One number of the weather, large, with its unit smaller after it, and with what it is under it */
-const Fact = ({ icon, value, unit, label, small }) => (
-  <Row style={{ flex: 1, gap: small ? 7 : 10 }}>
-    {icon({ size: small ? 24 : 32, color: colors.lime })}
-    <View style={{ flex: 1 }}>
-      <T size={23} weight="big" color={colors.white} numberOfLines={1} adjustsFontSizeToFit style={{ lineHeight: 28 }}>
-        {value}
-        {unit && <T size={16} weight="medium" color={colors.white}>{` ${unit}`}</T>}
-      </T>
-      <T size={15} color={colors.white} numberOfLines={1} style={{ lineHeight: 20 }}>
-        {label}
-      </T>
-    </View>
-  </Row>
-)
-
-/** The name of the farmer with a button to call the consultant, the time, and the weather now. A tap on the weather opens all of it. */
+/** The name of the farmer and the time at the top, and the weather now at the bottom of the photo. A tap on the weather opens all of it. */
 export default function Greeting({ name }) {
   const { w, lang } = useLang()
   const router = useRouter()
   const clock = useClock()
   const weather = useWeatherHere()
-  const doctor = useDoctor().data
   const [date, time] = clock.split('T')
   const [hour, minute] = time.split(':')
   const now = weather.data && weatherNow(weather.data, clock)
   const temperature = now ? `${number(now.temperature, 0)}°C` : '–'
   const wind = now ? w.kmh(number(now.wind, 0)) : '–'
-  const [speed, unit] = wind.split(' ')
-  const small = useWindowDimensions().width < 350
   const missing = weather.isError || (weather.data && !now)
   return (
-    <View>
-      <Row style={{ alignItems: 'flex-end' }}>
-        <View style={{ flex: 1 }}>
-          <T size={19} color={colors.white} style={{ lineHeight: 26 }}>
-            {w.welcome}
-          </T>
-          <Title size={31} color={colors.white} numberOfLines={2}>
-            {name}
-          </Title>
-        </View>
-        {doctor?.mobile && (
-          <Tap onPress={() => call(doctor)} accessibilityLabel={`${w.call}: ${w.yourDoctor}, ${doctor.name}`} style={{ width: 56, height: 56, borderRadius: 28, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}>
-            <Phone size={26} color={colors.vine} strokeWidth={2.4} />
-          </Tap>
-        )}
-      </Row>
-      <Row style={{ gap: 7 }}>
-        <Clock size={18} color={colors.lime} strokeWidth={2.3} />
-        <T size={18} weight="medium" color={colors.white}>
+    <View style={{ flexGrow: 1, justifyContent: 'space-between' }}>
+      <View style={{ paddingRight: 60 }}>
+        <T color={colors.white}>{w.welcome}</T>
+        <Title color={colors.white} numberOfLines={2}>
+          {name}
+        </Title>
+        <T weight="medium" color={colors.white}>
           {`${w.time(Number(hour), minute)} | ${monthAndDay(date, lang)}`}
         </T>
-      </Row>
+      </View>
       <Tap
         onPress={() => router.push('/weather')}
         accessibilityLabel={now ? `${weather.data.place}, ${temperature}, ${w.wind} ${wind}` : missing ? w.noWeather : w.loading}
-        style={{ flexDirection: 'row', alignItems: 'center', minHeight: 68, marginTop: 10, paddingHorizontal: small ? 12 : 16, paddingVertical: 8, gap: small ? 10 : 14, borderRadius: 18, borderTopRightRadius: 6, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.25)', backgroundColor: 'rgba(7, 36, 21, 0.78)' }}
+        style={{ flexDirection: 'row', alignItems: 'flex-end', justifyContent: 'space-between', gap: 12 }}
       >
         {missing ? (
-          <T size={17} color={colors.white}>
+          <T weight="medium" color={colors.white}>
             {w.noWeather}
           </T>
         ) : (
           <>
-            <Fact icon={(look) => <Sky code={now?.sky} hour={Number(hour)} {...look} />} value={temperature} label={weather.data?.place ?? w.loading} small={small} />
-            <View style={{ width: 1, height: 40, backgroundColor: 'rgba(255, 255, 255, 0.3)' }} />
-            <Fact icon={(look) => <Wind {...look} />} value={speed} unit={unit} label={w.wind} small={small} />
+            <View style={{ flexShrink: 1 }}>
+              <Row style={{ gap: 10 }}>
+                <T size="hero" weight="big" color={colors.white}>
+                  {temperature}
+                </T>
+                <Sky code={now?.sky} hour={Number(hour)} size={36} color={colors.lime} />
+              </Row>
+              <T weight="medium" color={colors.white} numberOfLines={1}>
+                {weather.data?.place ?? w.loading}
+              </T>
+            </View>
+            <View style={{ alignItems: 'flex-end' }}>
+              <Row style={{ gap: 8 }}>
+                <Wind size={24} color={colors.lime} strokeWidth={2.1} />
+                <T size="title" weight="bold" color={colors.white}>
+                  {wind}
+                </T>
+              </Row>
+              <T weight="medium" color={colors.white}>
+                {w.wind}
+              </T>
+            </View>
           </>
         )}
       </Tap>

@@ -23,10 +23,10 @@ const Fact = ({ icon: Icon, label, value }) => (
   <Row style={{ flex: 1, gap: 9 }}>
     <Icon size={26} color={colors.lime} strokeWidth={2.1} />
     <View style={{ flex: 1 }}>
-      <T size={21} weight="bold" color={colors.white} style={{ lineHeight: 27 }}>
+      <T size="lead" weight="bold" color={colors.white}>
         {value}
       </T>
-      <T size={15} color={colors.white} style={{ lineHeight: 20 }}>
+      <T size="tiny" color={colors.white}>
         {label}
       </T>
     </View>
@@ -36,14 +36,14 @@ const Fact = ({ icon: Icon, label, value }) => (
 function Now({ now, hour }) {
   const { w } = useLang()
   return (
-    <View style={{ gap: 12, marginTop: 10, padding: 16, borderRadius: 18, borderTopRightRadius: 6, borderWidth: 1, borderColor: 'rgba(255, 255, 255, 0.25)', backgroundColor: 'rgba(7, 36, 21, 0.78)' }}>
+    <View style={{ gap: 14, marginTop: 12 }}>
       <Row accessible style={{ gap: 18 }}>
-        <Sky code={now.sky} hour={hour} size={68} color={colors.lime} strokeWidth={1.7} />
+        <Sky code={now.sky} hour={hour} size={60} color={colors.lime} strokeWidth={1.7} />
         <View style={{ flex: 1 }}>
-          <T size={58} weight="big" color={colors.white} style={{ lineHeight: 66 }}>
+          <T size="hero" weight="big" color={colors.white}>
             {`${whole(now.temperature)}°C`}
           </T>
-          <T size={20} weight="medium" color={colors.white} style={{ lineHeight: 27 }}>
+          <T size="lead" weight="medium" color={colors.white}>
             {skyText(now.sky, w)}
           </T>
         </View>
@@ -62,27 +62,25 @@ function Wind({ now }) {
   const from = now.direction
   const small = useWindowDimensions().width < 350
   return (
-    <Card leaf accessible style={{ flexDirection: 'row', alignItems: 'center', gap: small ? 12 : 16, padding: small ? 12 : 16 }}>
+    <Card accessible style={{ flexDirection: 'row', alignItems: 'center', gap: small ? 12 : 16, padding: small ? 12 : 16 }}>
       <WindField from={from ?? 0} speed={from == null ? 0 : now.wind} size={small ? 122 : 148} />
       <View style={{ flex: 1 }}>
-        <T size={17} color={colors.soft} style={{ lineHeight: 23 }}>
+        <T color={colors.soft}>
           {w.wind}
         </T>
-        <T size={small ? 21 : 25} weight="big" style={{ lineHeight: small ? 28 : 33 }}>
+        <T size="title" weight="big">
           {calm ? w.noWind : w.kmh(whole(now.wind))}
         </T>
         {!calm && from != null && (
           <>
-            <T size={18} style={{ lineHeight: 25 }}>
-              {w.windFrom(w.directions[compass(from)])}
-            </T>
-            <T size={18} weight="medium" color={colors.leaf} style={{ lineHeight: 25 }}>
+            <T>{w.windFrom(w.directions[compass(from)])}</T>
+            <T size="lead" weight="medium" color={colors.leaf}>
               {w.windTo(w.directions[compass(from + 180)])}
             </T>
           </>
         )}
         {now.gust != null && now.gust > now.wind && (
-          <T size={17} color={colors.soft} style={{ lineHeight: 24, marginTop: 4 }}>
+          <T color={colors.soft} style={{ marginTop: 4 }}>
             {w.gusts(whole(now.gust))}
           </T>
         )}
@@ -105,24 +103,24 @@ function Day({ of: d, gust, chosen, onPress }) {
       aria-checked={chosen}
       accessibilityLabel={[name, skyText(d.sky, w), w.dateRange(low, high), ...lines].join(', ')}
       onPress={onPress}
-      style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 84, borderRadius: 18, borderTopRightRadius: 6, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 2, borderColor: chosen ? colors.vine : 'transparent', backgroundColor: chosen ? colors.mint : colors.white }}
+      style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 76, borderRadius: 16, paddingHorizontal: 14, paddingVertical: 10, borderWidth: 2, borderColor: chosen ? colors.vine : 'transparent', backgroundColor: chosen ? colors.mint : colors.white }}
     >
       <Sky code={d.sky} size={38} color={colors.leaf} />
       <View style={{ flex: 1 }}>
-        <T size={20} weight="bold" style={{ lineHeight: 26 }}>
+        <T size="lead" weight="bold">
           {name}
         </T>
         {lines.map((line, i) => (
-          <T key={i} size={17} color={i ? colors.soft : colors.ink} style={{ lineHeight: 24 }}>
+          <T key={i} color={i ? colors.soft : colors.ink}>
             {line}
           </T>
         ))}
       </View>
       <View>
-        <T size={27} weight="big" style={{ lineHeight: 34, textAlign: 'right' }}>
+        <T size="page" weight="big" style={{ textAlign: 'right' }}>
           {high}
         </T>
-        <T size={19} color={colors.soft} style={{ lineHeight: 26, textAlign: 'right' }}>
+        <T size="lead" color={colors.soft} style={{ textAlign: 'right' }}>
           {low}
         </T>
       </View>
@@ -142,27 +140,27 @@ const Hour = ({ of: h, first }) => {
       style={{ width: 78, alignItems: 'center', gap: 5, paddingVertical: 4, borderLeftWidth: first ? 0 : 1, borderColor: colors.line }}
     >
       <View>
-        <T size={20} weight="bold" center style={{ lineHeight: 25 }}>
+        <T size="lead" weight="bold" center>
           {clock}
         </T>
-        <T size={15} center color={colors.soft} style={{ lineHeight: 20 }}>
+        <T size="tiny" center color={colors.soft}>
           {w.dayPart(h.at)}
         </T>
       </View>
       <Sky code={h.sky} hour={h.at} size={28} color={colors.leaf} />
-      <T size={20} weight="bold" center style={{ lineHeight: 26 }}>
+      <T size="lead" weight="bold" center>
         {`${whole(h.temperature)}°`}
       </T>
       <Row style={{ gap: 3 }}>
         <Droplets size={15} color={colors.leaf} strokeWidth={2.2} />
-        <T size={16} style={{ lineHeight: 22 }}>{`${h.rainChance}%`}</T>
+        <T>{`${h.rainChance}%`}</T>
       </Row>
       <View style={{ alignItems: 'center' }}>
         {h.direction == null || h.wind < CALM ? <View style={{ height: 22 }} /> : <WindArrow from={h.direction} size={22} />}
-        <T size={18} weight="medium" center style={{ lineHeight: 24 }}>
+        <T size="lead" weight="medium" center>
           {speed}
         </T>
-        <T size={14} center color={colors.soft} style={{ lineHeight: 19 }}>
+        <T size="tiny" center color={colors.soft}>
           {unit}
         </T>
       </View>
@@ -191,7 +189,7 @@ function Days({ forecast, clock }) {
       </Card>
       {hours.length > 0 && (
         <Card style={{ paddingHorizontal: 0, gap: 12 }}>
-          <Heading size={22} style={{ marginHorizontal: 18 }}>
+          <Heading style={{ marginHorizontal: 18 }}>
             {w.hourByHour(away < 2 ? w.visitIn(away) : day(chosen.date, lang))}
           </Heading>
           {/* A new day starts again at its first hour */}
@@ -255,7 +253,7 @@ export default function Weather() {
   const [hour, minute] = (now?.time ?? clock).slice(11).split(':')
   const shown = now && [forecast.place, w.weatherAt(w.time(Number(hour), minute))].filter(Boolean).join(', ')
   return (
-    <Page back title={w.weather} titleSize={30} detail={shown ?? forecast?.place} head={now && <Now now={now} hour={Number(clock.slice(11, 13))} />} query={weather}>
+    <Page back title={w.weather} detail={shown ?? forecast?.place} head={now && <Now now={now} hour={Number(clock.slice(11, 13))} />} query={weather}>
       {weather.isError && weather.error?.status ? (
         <Card style={{ gap: 16 }}>
           <Note tone="care">{w.noWeather}</Note>

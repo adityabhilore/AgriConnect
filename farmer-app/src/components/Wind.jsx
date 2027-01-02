@@ -72,7 +72,7 @@ export function WindField({ from, speed, size = 148 }) {
       <View style={[StyleSheet.absoluteFill, { borderRadius: size / 2, borderWidth: 3, borderColor: colors.lime }]} />
       {w.directionLetters.map((letter, i) => (
         <View key={i} style={[{ position: 'absolute', width: 26, height: 26, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.vine }, letters[i]]}>
-          <T size={15} weight="bold" center color={colors.white} style={{ lineHeight: 22 }}>
+          <T size="tiny" weight="bold" center color={colors.white}>
             {letter}
           </T>
         </View>
