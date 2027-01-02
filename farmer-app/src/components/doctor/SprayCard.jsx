@@ -67,9 +67,9 @@ function Product({ product: p, spray, at, open, remove }) {
 
 /**
  * One spray, or one drip fertilizer, of the plan. Closed it is a ticket with its date; a tap opens it to fill in.
- * `start` is the pruning or planting day of the plot. What is typed has a page of its own: `page` is which one is open.
+ * `start` is the pruning or planting day of the plot, and `count` shows which day it is today. What is typed has a page of its own: `page` is which one is open.
  */
-export default function SprayCard({ spray, title, start, visitDate, products, open, onOpen, change, remove, copy }) {
+export default function SprayCard({ spray, title, start, visitDate, products, count: today, open, onOpen, change, remove, copy }) {
   const { w } = useLang()
   const [page, setPage] = useState(null)
   const close = () => setPage(null)
@@ -119,6 +119,7 @@ export default function SprayCard({ spray, title, start, visitDate, products, op
       </Tap>
       {open && (
         <View style={{ padding: 16, gap: 20 }}>
+          {today}
           <DateField ask label="Day to give it" none="Choose the day" value={spray.date} onChange={(next) => change({ date: next })} start={start} min={visitDate} max={addDays(visitDate, 365)} />
           <View style={{ gap: 10 }}>
             <Label optional={drip}>Water for the plot</Label>

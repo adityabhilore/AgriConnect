@@ -97,7 +97,7 @@ function Earlier({ sprays, stopped, toggle }) {
 }
 
 /** Which day of the plot it is, and the pruning day it is counted from. It can be written here when it is missing. */
-function Count({ form, cropName, change }) {
+function Count({ form, cropName, change, drip }) {
   const { w } = useLang()
   const [open, setOpen] = useState(false)
   const count = dayNumber(form.cycleStart, form.visitDate)
@@ -108,22 +108,22 @@ function Count({ form, cropName, change }) {
   if (count === null) {
     return (
       <View style={{ gap: 12, borderRadius: 18, borderTopRightRadius: 5, backgroundColor: colors.sunPale, padding: 14 }}>
-        <T weight="medium">{`Choose the ${name} date. Then every spray shows its day.`}</T>
+        <T weight="medium">{`Choose the ${name} date. Then every spray and drip fertilizer shows its day.`}</T>
         {field}
       </View>
     )
   }
   return (
     <View style={{ gap: 12 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${w.plotDay(count)}, ${name} ${day(form.cycleStart)}. Change`} accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ borderRadius: 18, borderTopRightRadius: 5, backgroundColor: colors.mint, paddingVertical: 10, paddingHorizontal: 14 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${w.plotDay(count)}, ${name} ${day(form.cycleStart)}. Change`} accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ borderRadius: 18, borderTopRightRadius: 5, backgroundColor: drip ? colors.dripPale : colors.mint, paddingVertical: 10, paddingHorizontal: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
-          <T size={31} weight="big" color={colors.vine} style={{ lineHeight: 40 }}>
+          <T size={31} weight="big" color={drip ? colors.drip : colors.vine} style={{ lineHeight: 40 }}>
             {firm(w.plotDay(count))}
           </T>
           <T size={17} style={{ flex: 1, lineHeight: 23 }}>
             {form.visitDate === today() ? 'today' : `on ${firm(day(form.visitDate))}`}
           </T>
-          <T size={17} weight="bold" color={colors.vine} style={{ textDecorationLine: 'underline' }}>
+          <T size={17} weight="bold" color={drip ? colors.drip : colors.vine} style={{ textDecorationLine: 'underline' }}>
             {open ? 'Close' : 'Change'}
           </T>
         </View>
@@ -203,6 +203,7 @@ function PlanStep({ form, change, cropName, products, earlier, open, setOpen, mo
         <View key={s.key} collapsable={false} ref={(view) => void (cards.current[s.key] = view)}>
           <SprayCard
             spray={s}
+            count={form.plotId && <Count drip={isDrip(s)} form={form} cropName={cropName} change={change} />}
             title={titleOf(form.sprays, s)}
             start={start}
             visitDate={form.visitDate}
