@@ -38,9 +38,9 @@ export function Chips({ label, optional, options, value, onChange, small, fills 
               accessibilityState={{ checked: chosen }}
               aria-checked={chosen}
               onPress={() => onChange(key)}
-              style={{ maxWidth: '100%', minHeight: small ? 44 : 50, justifyContent: 'center', borderRadius: 15, borderTopRightRadius: 4, paddingHorizontal: small ? 13 : 16, paddingVertical: 6, backgroundColor: chosen ? (fills[key] ?? colors.vine) : colors.mint }}
+              style={{ maxWidth: '100%', minHeight: small ? 44 : 50, justifyContent: 'center', borderRadius: 15, paddingHorizontal: small ? 13 : 16, paddingVertical: 6, backgroundColor: chosen ? (fills[key] ?? colors.vine) : colors.mint }}
             >
-              <T size={small ? 17 : 18} weight="bold" color={chosen ? colors.white : colors.vine} style={{ lineHeight: 25 }}>
+              <T size={small ? 'text' : 'lead'} weight="bold" color={chosen ? colors.white : colors.vine}>
                 {text}
               </T>
             </Pressable>
@@ -51,7 +51,7 @@ export function Chips({ label, optional, options, value, onChange, small, fills 
   )
 }
 
-const pill = { minHeight: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 16, borderTopRightRadius: 4, paddingHorizontal: 14, backgroundColor: colors.mint }
+const pill = { minHeight: 54, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 6, borderRadius: 16, paddingHorizontal: 14, backgroundColor: colors.mint }
 
 /** A chosen value as a button. A tap shows all choices under it. */
 export function Pick({ label, options, value, none, onChange }) {
@@ -84,7 +84,7 @@ export function Pick({ label, options, value, none, onChange }) {
 }
 
 const Step = ({ icon: Icon, label, off, onPress }) => (
-  <Tap accessibilityLabel={label} disabled={off} accessibilityState={{ disabled: off }} onPress={onPress} style={{ width: 54, minHeight: 62, borderRadius: 16, borderTopRightRadius: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.mint, opacity: off ? 0.4 : 1 }}>
+  <Tap accessibilityLabel={label} disabled={off} accessibilityState={{ disabled: off }} onPress={onPress} style={{ width: 54, minHeight: 62, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.mint, opacity: off ? 0.4 : 1 }}>
     <Icon size={25} color={colors.vine} strokeWidth={2.8} />
   </Tap>
 )
@@ -135,13 +135,13 @@ export function DateField({ label, value, onChange, start, min, max, none, ask }
             setMonth(null)
             setOpen(!open)
           }}
-          style={{ flex: 1, minHeight: 62, borderRadius: 16, borderTopRightRadius: 4, borderWidth: 1.5, borderColor: open ? colors.vine : colors.edge, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', paddingVertical: 5 }}
+          style={{ flex: 1, minHeight: 62, borderRadius: 16, borderWidth: 1.5, borderColor: open ? colors.vine : colors.edge, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center', paddingVertical: 5 }}
         >
-          <T size={20} weight="bold" center color={value ? colors.ink : colors.soft} style={{ lineHeight: 26 }}>
+          <T size="lead" weight="bold" center color={value ? colors.ink : colors.soft}>
             {value ? dayText(value, w) : none}
           </T>
           {(count !== null || value === today()) && (
-            <T size={16} color={colors.leaf} weight="medium" style={{ lineHeight: 21 }}>
+            <T color={colors.leaf} weight="medium">
               {[value === today() && w.visitIn(0), count !== null && w.plotDay(count)].filter(Boolean).join(', ')}
             </T>
           )}
@@ -218,7 +218,7 @@ export function Sheet({ title, onClose, foot, children }) {
     <Modal transparent animationType="slide" onRequestClose={onClose} statusBarTranslucent navigationBarTranslucent>
       <KeyboardAvoidingView behavior="padding" style={{ flex: 1, justifyContent: 'flex-end' }}>
         <Pressable accessibilityLabel={w.close} onPress={onClose} style={{ position: 'absolute', top: 0, left: 0, right: 0, bottom: 0, backgroundColor: 'rgba(8, 30, 18, 0.55)' }} />
-        <View accessibilityViewIsModal style={{ maxHeight: '90%', width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', borderTopLeftRadius: 28, borderTopRightRadius: 28, backgroundColor: colors.white, overflow: 'hidden' }}>
+        <View accessibilityViewIsModal style={{ maxHeight: '90%', width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', borderTopLeftRadius: 28, backgroundColor: colors.white, overflow: 'hidden' }}>
           <Row style={{ paddingLeft: 20, paddingRight: 10, paddingTop: 10 }}>
             <Heading style={{ flex: 1 }}>{title}</Heading>
             <Pressable accessibilityRole="button" accessibilityLabel={w.close} onPress={onClose} style={{ width: 52, height: 52, alignItems: 'center', justifyContent: 'center' }}>

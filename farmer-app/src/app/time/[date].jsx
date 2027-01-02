@@ -17,11 +17,11 @@ function Hours({ part, first }) {
     <Row accessible style={{ minHeight: 76, paddingVertical: 11, borderColor: colors.line, borderTopWidth: first ? 0 : 1 }}>
       <Sign level={part.level} size={42} />
       <View style={{ flex: 1 }}>
-        <T size={20} weight="bold" style={{ lineHeight: 27 }}>
+        <T size="lead" weight="bold">
           {w.goodFrom(w.clock(part.from), w.clock(part.to))}
         </T>
-        <T size={17} color={colors.soft} style={{ lineHeight: 24 }}>
-          <T size={17} weight="medium" color={tones[part.level]}>
+        <T color={colors.soft}>
+          <T weight="medium" color={tones[part.level]}>
             {w.sprayLevels[part.level]}
           </T>
           {`: ${why}`}
@@ -43,15 +43,15 @@ export default function SprayTime() {
         {() =>
           time ? (
             <>
-              <Card leaf style={{ gap: 18 }}>
+              <Card style={{ gap: 18 }}>
                 <Row>
                   <Sign level={time.level} size={62} />
                   <View style={{ flex: 1 }}>
-                    <T size={27} weight="big" style={{ lineHeight: 35 }}>
+                    <T size="page" weight="big">
                       {time.title}
                     </T>
                     {time.detail && (
-                      <T size={19} color={colors.soft} style={{ lineHeight: 27 }}>
+                      <T size="lead" color={colors.soft}>
                         {time.detail}
                       </T>
                     )}

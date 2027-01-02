@@ -43,18 +43,18 @@ export function FullPage({ title, detail, onClose, action, top, foot, still, chi
             <X size={27} color={colors.white} strokeWidth={2.4} />
           </Pressable>
           <View style={{ flex: 1 }}>
-            <T size={21} weight="bold" color={colors.white} numberOfLines={2} accessibilityRole="header" style={{ lineHeight: 27 }}>
+            <T size="lead" weight="bold" color={colors.white} numberOfLines={2} accessibilityRole="header">
               {title}
             </T>
             {detail && (
-              <T size={16} color={colors.white} numberOfLines={1} style={{ lineHeight: 21 }}>
+              <T color={colors.white} numberOfLines={1}>
                 {detail}
               </T>
             )}
           </View>
           {action && (
-            <Tap disabled={off} accessibilityState={{ disabled: off }} onPress={press} style={{ minHeight: 50, justifyContent: 'center', borderRadius: 16, borderTopRightRadius: 5, paddingHorizontal: 18, backgroundColor: off ? 'rgba(255, 255, 255, 0.16)' : colors.lime }}>
-              <T size={19} weight="bold" color={off ? colors.white : colors.ink}>
+            <Tap disabled={off} accessibilityState={{ disabled: off }} onPress={press} style={{ minHeight: 50, justifyContent: 'center', borderRadius: 16, paddingHorizontal: 18, backgroundColor: off ? 'rgba(255, 255, 255, 0.16)' : colors.lime }}>
+              <T size="lead" weight="bold" color={off ? colors.white : colors.ink}>
                 {text}
               </T>
             </Tap>
@@ -76,8 +76,8 @@ export function FullPage({ title, detail, onClose, action, top, foot, still, chi
 
 /** Looks like a field and opens a page. `text` is what was written, `empty` what to do when there is nothing yet. */
 export const Field = ({ label, text, empty, open, onPress, lines = 4, strong, style }) => (
-  <Tap accessibilityLabel={`${label}: ${text || empty}`} accessibilityState={{ expanded: Boolean(open) }} onPress={onPress} style={[{ minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 16, borderTopRightRadius: 5, borderWidth: 1.5, borderColor: text ? colors.edge : colors.line, backgroundColor: text ? colors.white : colors.page, paddingLeft: 16, paddingRight: 10, paddingVertical: 10 }, style]}>
-    <T size={strong && text ? 21 : 19} weight={strong && text ? 'bold' : 'normal'} color={text ? colors.ink : colors.soft} numberOfLines={lines} style={{ flex: 1, lineHeight: 27 }}>
+  <Tap accessibilityLabel={`${label}: ${text || empty}`} accessibilityState={{ expanded: Boolean(open) }} onPress={onPress} style={[{ minHeight: 58, flexDirection: 'row', alignItems: 'center', gap: 8, borderRadius: 16, borderWidth: 1.5, borderColor: text ? colors.edge : colors.line, backgroundColor: text ? colors.white : colors.page, paddingLeft: 16, paddingRight: 10, paddingVertical: 10 }, style]}>
+    <T size={strong && text ? 'title' : 'lead'} weight={strong && text ? 'bold' : 'normal'} color={text ? colors.ink : colors.soft} numberOfLines={lines} style={{ flex: 1 }}>
       {text || empty}
     </T>
     <ChevronRight size={22} color={colors.edge} strokeWidth={2.4} />
@@ -125,7 +125,7 @@ export function NotePage({ title, detail, value, onChange, maxLength, line, choi
         onBlur={() => setFocused(false)}
         placeholder="Write here"
         placeholderTextColor={colors.soft}
-        style={[{ borderRadius: 18, borderTopRightRadius: 5, borderWidth: 2, borderColor: focused ? colors.vine : colors.edge, paddingHorizontal: 16, paddingVertical: 14, fontFamily: fonts.normal, fontSize: 22, lineHeight: line ? undefined : 31, color: colors.ink, textAlignVertical: 'top', outlineStyle: 'none' }, line ? { minHeight: 60 } : { flex: 1, maxHeight: 340 }]}
+        style={[{ borderRadius: 18, borderWidth: 2, borderColor: focused ? colors.vine : colors.edge, paddingHorizontal: 16, paddingVertical: 14, fontFamily: fonts.normal, fontSize: 22, lineHeight: line ? undefined : 31, color: colors.ink, textAlignVertical: 'top', outlineStyle: 'none' }, line ? { minHeight: 60 } : { flex: 1, maxHeight: 340 }]}
       />
       {choices.length > 0 && (
         <ScrollView keyboardShouldPersistTaps="handled" style={{ marginTop: 10 }}>
@@ -138,7 +138,7 @@ export function NotePage({ title, detail, value, onChange, maxLength, line, choi
               }}
               style={{ minHeight: 54, justifyContent: 'center', borderBottomWidth: 1, borderColor: colors.line, paddingHorizontal: 6 }}
             >
-              <T size={20} weight={choice === value ? 'bold' : 'medium'} color={choice === value ? colors.leaf : colors.ink}>
+              <T size="lead" weight={choice === value ? 'bold' : 'medium'} color={choice === value ? colors.leaf : colors.ink}>
                 {choice}
               </T>
             </Tap>
@@ -182,9 +182,9 @@ export function NumberPage({ title, detail, about, value, onChange, unit, whole,
                     disabled={off}
                     onPress={() => press(key)}
                     onLongPress={key === 'back' ? () => onChange('') : undefined}
-                    style={({ pressed }) => ({ height: small ? 45 : 54, borderRadius: 16, borderTopRightRadius: 5, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? colors.lime : colors.mint, opacity: off ? 0 : 1 })}
+                    style={({ pressed }) => ({ height: small ? 45 : 54, borderRadius: 16, alignItems: 'center', justifyContent: 'center', backgroundColor: pressed ? colors.lime : colors.mint, opacity: off ? 0 : 1 })}
                   >
-                    {key === 'back' ? <Delete size={27} color={colors.vine} strokeWidth={2.2} /> : <T size={27} weight="bold" color={colors.vine} style={{ lineHeight: 35 }}>{key}</T>}
+                    {key === 'back' ? <Delete size={27} color={colors.vine} strokeWidth={2.2} /> : <T size="page" weight="bold" color={colors.vine}>{key}</T>}
                   </Pressable>
                 </View>
               )
@@ -198,17 +198,17 @@ export function NumberPage({ title, detail, about, value, onChange, unit, whole,
     >
       <View accessible accessibilityLiveRegion="polite" accessibilityLabel={`${value || 'No number'} ${unit ?? ''}`} style={{ borderBottomWidth: 3, borderColor: colors.vine, paddingBottom: 4 }}>
         <Row style={{ gap: 10, alignItems: 'baseline' }}>
-          <T size={46} weight="big" color={value ? colors.ink : colors.edge} style={{ lineHeight: 58, backgroundColor: value && fresh ? colors.mint : undefined }}>
+          <T size="hero" weight="big" color={value ? colors.ink : colors.edge} style={{ backgroundColor: value && fresh ? colors.mint : undefined }}>
             {value || '0'}
           </T>
           {unit && (
-            <T size={25} weight="bold" color={colors.leaf} style={{ lineHeight: 34 }}>
+            <T size="title" weight="bold" color={colors.leaf}>
               {unit}
             </T>
           )}
         </Row>
         {about && (
-          <T size={18} color={colors.soft} style={{ lineHeight: 25 }}>
+          <T color={colors.soft}>
             {about}
           </T>
         )}

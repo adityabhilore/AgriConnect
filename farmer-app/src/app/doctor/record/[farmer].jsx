@@ -30,7 +30,7 @@ function Steps({ at, onChange }) {
     <View accessibilityRole="tablist" style={{ flexDirection: 'row', gap: 6, marginTop: 14 }}>
       {STEPS.map((name, i) => (
         <Pressable key={name} accessibilityRole="tab" accessibilityLabel={name} accessibilityState={{ selected: i === at }} aria-selected={i === at} onPress={() => onChange(i)} style={{ flexGrow: 1, minHeight: 50, justifyContent: 'flex-end' }}>
-          <T size={17} weight={i === at ? 'bold' : 'medium'} color={i === at ? colors.lime : colors.white} center numberOfLines={1} style={{ lineHeight: 24 }}>
+          <T weight={i === at ? 'bold' : 'medium'} color={i === at ? colors.lime : colors.white} center numberOfLines={1}>
             {name}
           </T>
           <View style={{ height: 5, marginTop: 5, borderRadius: 3, backgroundColor: i <= at ? colors.lime : 'rgba(255, 255, 255, 0.3)' }} />
@@ -49,7 +49,7 @@ function FarmStep({ farmer, visit, form, change }) {
   const cropName = plot?.cropName ?? visit?.cropName
   return (
     <>
-      <Card leaf style={{ gap: 20 }}>
+      <Card style={{ gap: 20 }}>
         <Chips label="Plot" options={[...plots, [null, w.wholeFarm]]} value={form.plotId} onChange={(plotId) => change({ plotId, cycleStart: farmer.plots.find((p) => p.id === plotId)?.cycleStart ?? '' })} />
         <DateField label="Visit date" value={form.visitDate} onChange={(visitDate) => change({ visitDate })} max={today()} />
         {form.plotId ? (
@@ -74,18 +74,18 @@ function Earlier({ sprays, stopped, toggle }) {
   if (!sprays.length) return null
   return (
     <Card color={colors.sunPale} style={{ gap: 6 }}>
-      <Heading size={21}>Already planned before</Heading>
-      <T size={17}>The farmer still has to give these. Tap the ones to stop.</T>
+      <Heading size="lead">Already planned before</Heading>
+      <T>The farmer still has to give these. Tap the ones to stop.</T>
       {sprays.map((s) => {
         const off = stopped.includes(s.id)
         return (
           <Pressable key={s.id} accessibilityRole="checkbox" accessibilityLabel={`Stop ${sprayDay(s, 'en')}`} accessibilityState={{ checked: off }} aria-checked={off} onPress={() => toggle(s.id)} style={{ flexDirection: 'row', alignItems: 'center', gap: 13, minHeight: 60, paddingVertical: 6 }}>
-            <View style={{ width: 30, height: 30, borderRadius: 10, borderTopRightRadius: 3, borderWidth: 2, borderColor: off ? colors.red : colors.edge, backgroundColor: off ? colors.red : colors.white, alignItems: 'center', justifyContent: 'center' }}>{off && <Check size={20} color={colors.white} strokeWidth={3.6} />}</View>
+            <View style={{ width: 30, height: 30, borderRadius: 10, borderWidth: 2, borderColor: off ? colors.red : colors.edge, backgroundColor: off ? colors.red : colors.white, alignItems: 'center', justifyContent: 'center' }}>{off && <Check size={20} color={colors.white} strokeWidth={3.6} />}</View>
             <View style={{ flex: 1 }}>
-              <T weight="bold" color={off ? colors.red : colors.ink} style={{ lineHeight: 25 }}>
+              <T weight="bold" color={off ? colors.red : colors.ink}>
                 {`${isDrip(s) ? 'Drip' : 'Spray'}, ${sprayDay(s, 'en')}${off ? ': stop' : ''}`}
               </T>
-              <T size={17} style={{ lineHeight: 23, textDecorationLine: off ? 'line-through' : 'none' }}>
+              <T style={{ textDecorationLine: off ? 'line-through' : 'none' }}>
                 {s.products.map((p) => p.productName).join(', ')}
               </T>
             </View>
@@ -107,7 +107,7 @@ function Count({ form, cropName, change, drip }) {
   const field = <DateField label={startLabel(cropName)} value={form.cycleStart} none="Choose the date" max={form.visitDate} onChange={(cycleStart) => change({ cycleStart })} />
   if (count === null) {
     return (
-      <View style={{ gap: 12, borderRadius: 18, borderTopRightRadius: 5, backgroundColor: colors.sunPale, padding: 14 }}>
+      <View style={{ gap: 12, borderRadius: 18, backgroundColor: colors.sunPale, padding: 14 }}>
         <T weight="medium">{`Choose the ${name} date. Then every spray and drip fertilizer shows its day.`}</T>
         {field}
       </View>
@@ -115,19 +115,19 @@ function Count({ form, cropName, change, drip }) {
   }
   return (
     <View style={{ gap: 12 }}>
-      <Pressable accessibilityRole="button" accessibilityLabel={`${w.plotDay(count)}, ${name} ${day(form.cycleStart)}. Change`} accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ borderRadius: 18, borderTopRightRadius: 5, backgroundColor: drip ? colors.dripPale : colors.mint, paddingVertical: 10, paddingHorizontal: 14 }}>
+      <Pressable accessibilityRole="button" accessibilityLabel={`${w.plotDay(count)}, ${name} ${day(form.cycleStart)}. Change`} accessibilityState={{ expanded: open }} onPress={() => setOpen(!open)} style={{ borderRadius: 18, backgroundColor: drip ? colors.dripPale : colors.mint, paddingVertical: 10, paddingHorizontal: 14 }}>
         <View style={{ flexDirection: 'row', alignItems: 'baseline', gap: 10 }}>
-          <T size={31} weight="big" color={drip ? colors.drip : colors.vine} style={{ lineHeight: 40 }}>
+          <T size="page" weight="big" color={drip ? colors.drip : colors.vine}>
             {firm(w.plotDay(count))}
           </T>
-          <T size={17} style={{ flex: 1, lineHeight: 23 }}>
+          <T style={{ flex: 1 }}>
             {form.visitDate === today() ? 'today' : `on ${firm(day(form.visitDate))}`}
           </T>
-          <T size={17} weight="bold" color={drip ? colors.drip : colors.vine} style={{ textDecorationLine: 'underline' }}>
+          <T weight="bold" color={drip ? colors.drip : colors.vine} style={{ textDecorationLine: 'underline' }}>
             {open ? 'Close' : 'Change'}
           </T>
         </View>
-        <T size={17} weight="medium" style={{ lineHeight: 24 }}>
+        <T weight="medium">
           {`${name[0].toUpperCase()}${name.slice(1)} on ${firm(day(form.cycleStart))}`}
         </T>
       </Pressable>
@@ -141,14 +141,14 @@ function Add({ drip, more, onPress }) {
   const Icon = drip ? Waves : SprayCan
   const [color, fill] = drip ? [colors.drip, colors.dripPale] : [colors.vine, colors.mint]
   return (
-    <Tap onPress={onPress} accessibilityLabel={`Add ${more ? 'another' : 'a'} ${drip ? 'drip fertilizer' : 'spray'}`} style={{ flex: 1, minHeight: 124, borderRadius: 24, borderTopRightRadius: 6, backgroundColor: fill, padding: 14, justifyContent: 'space-between', gap: 10 }}>
+    <Tap onPress={onPress} accessibilityLabel={`Add ${more ? 'another' : 'a'} ${drip ? 'drip fertilizer' : 'spray'}`} style={{ flex: 1, minHeight: 124, borderRadius: 24, backgroundColor: fill, padding: 14, justifyContent: 'space-between', gap: 10 }}>
       <Row style={{ justifyContent: 'space-between' }}>
         <Icon size={32} color={color} strokeWidth={2} />
-        <View style={{ width: 36, height: 36, borderRadius: 12, borderTopRightRadius: 3, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
+        <View style={{ width: 36, height: 36, borderRadius: 12, backgroundColor: color, alignItems: 'center', justifyContent: 'center' }}>
           <Plus size={22} color={colors.white} strokeWidth={3} />
         </View>
       </Row>
-      <T size={19} weight="bold" color={color} style={{ lineHeight: 25 }}>
+      <T size="lead" weight="bold" color={color}>
         {`${more ? 'Another' : 'Add'} ${drip ? 'drip fertilizer' : 'spray'}`}
       </T>
     </Tap>
@@ -194,7 +194,7 @@ function PlanStep({ form, change, cropName, products, earlier, open, setOpen, mo
   )
   return (
     <>
-      <Card leaf style={{ gap: 12 }}>
+      <Card style={{ gap: 12 }}>
         <Count form={form} cropName={cropName} change={change} />
       </Card>
       {form.sprays.length === 0 && choices}
@@ -312,7 +312,6 @@ function Form({ farmer, products, sprays, visit, from }) {
       key={step}
       back
       mover={mover}
-      titleSize={28}
       title={farmer.fullName}
       detail={visit ? `Correct the visit of ${day(visit.visitDate)}` : `New visit, ${farmer.villageName}`}
       head={<Steps at={step} onChange={(i) => goTo(i)} />}
@@ -342,7 +341,7 @@ function Form({ farmer, products, sprays, visit, from }) {
       }
     >
       {again && step === 0 && (
-        <Card color={colors.lime} leaf style={{ gap: 12 }}>
+        <Card color={colors.lime} style={{ gap: 12 }}>
           <T weight="medium">{opened.sent ? 'This visit is on the phone and not sent yet. You can change it and save it again.' : 'You had started this visit. Go on where you stopped.'}</T>
           <Pressable accessibilityRole="button" onPress={startAgain} style={{ minHeight: 48, alignSelf: 'flex-start', justifyContent: 'center' }}>
             <T weight="bold" color={colors.vine} style={{ textDecorationLine: 'underline' }}>
@@ -378,7 +377,7 @@ export default function Record() {
   const missing = needed.find((q) => q.isError && q.data == null) ?? needed.find((q) => q.data == null)
   if (!missing && ready) return <Form key={`${id} ${visitId} ${from}`} farmer={farmer.data} products={products.data} sprays={sprays.data} visit={visitId ? visit.data : undefined} from={from} />
   return (
-    <Page back titleSize={28} title={farmer.data?.fullName ?? 'Visit'}>
+    <Page back title={farmer.data?.fullName ?? 'Visit'}>
       <Loaded query={{ ...(missing ?? { isError: false }), refetch: () => Promise.all(needed.map((q) => q.refetch())) }}>{() => null}</Loaded>
       {missing?.error?.status === 0 && (
         <Card>

@@ -22,9 +22,9 @@ const looks = {
 
 /** The sign is never told by its colour alone: a full dot, a tick, or an empty dot */
 function DaySign({ state, color }) {
-  if (state === 'given') return <Check size={15} color={color} strokeWidth={4} />
+  if (state === 'given') return <Check size={13} color={color} strokeWidth={4} />
   if (!state) return null
-  return <View style={{ width: 9, height: 9, borderRadius: 5, borderWidth: 2, borderColor: color, backgroundColor: state === 'coming' ? color : undefined }} />
+  return <View style={{ width: 8, height: 8, borderRadius: 4, borderWidth: 2, borderColor: color, backgroundColor: state === 'coming' ? color : undefined }} />
 }
 
 /** One day as a berry: the date and the sign of its spray */
@@ -43,19 +43,19 @@ function Square({ date, sprays, drip, chosen, onChoose, start, off }) {
       accessibilityState={{ selected, disabled: off }}
       disabled={off}
       onPress={() => onChoose(date)}
-      style={{ flex: 1, height: 58, alignItems: 'center', justifyContent: 'center' }}
+      style={{ flex: 1, height: 50, alignItems: 'center', justifyContent: 'center' }}
     >
       {selected && (
         <Pop style={{ position: 'absolute' }}>
-          <View style={{ width: 50, height: 54, borderRadius: 25, backgroundColor: main }} />
+          <View style={{ width: 44, height: 46, borderRadius: 22, backgroundColor: main }} />
         </Pop>
       )}
-      <View style={{ width: 46, height: 52, borderRadius: 23, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? undefined : fills[state], borderWidth: isToday && !selected ? 2.5 : 0, borderColor: colors.sun }}>
-        <T size={19} weight={state || selected || isToday ? 'bold' : 'normal'} color={color} style={{ lineHeight: 25, paddingTop: 1 }}>
+      <View style={{ width: 42, height: 44, borderRadius: 21, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? undefined : fills[state], borderWidth: isToday && !selected ? 2.5 : 0, borderColor: colors.sun }}>
+        <T size="lead" weight={state || selected || isToday ? 'bold' : 'normal'} color={color} style={{ paddingTop: 1 }}>
           {Number(date.slice(8))}
         </T>
         {state && (
-          <View style={{ height: 14, justifyContent: 'center' }}>
+          <View style={{ height: 11, marginTop: -3, justifyContent: 'center' }}>
             <DaySign state={state} color={color} />
           </View>
         )}
@@ -67,7 +67,7 @@ function Square({ date, sprays, drip, chosen, onChoose, start, off }) {
 function Turn({ icon: Icon, label, onPress }) {
   return (
     <Tap accessibilityLabel={label} onPress={onPress} style={{ width: 48, height: 48, borderRadius: 24, backgroundColor: colors.mint, alignItems: 'center', justifyContent: 'center' }}>
-      <Icon size={27} color={colors.vine} strokeWidth={2.4} />
+      <Icon size={25} color={colors.vine} strokeWidth={2.4} />
     </Tap>
   )
 }
@@ -88,14 +88,14 @@ export default function Month({ sprays = [], drip, start, chosen, onChoose, mont
     <View style={{ marginHorizontal: -6 }}>
       <Row style={{ marginBottom: 8 }}>
         <Turn icon={ChevronLeft} label={w.previousMonth} onPress={() => onMonth(addDays(first, -1).slice(0, 7))} />
-        <T size={23} weight="bold" center style={{ flex: 1 }} accessibilityRole="header">
+        <T size="title" weight="bold" center style={{ flex: 1 }} accessibilityRole="header">
           {monthName(first, lang)}
         </T>
         <Turn icon={ChevronRight} label={w.nextMonth} onPress={() => onMonth(next)} />
       </Row>
       <View style={{ flexDirection: 'row', marginBottom: 4 }}>
         {w.weekdays.map((name) => (
-          <T key={name} size={14} weight="medium" center color={colors.soft} style={{ flex: 1 }} numberOfLines={1}>
+          <T key={name} size="tiny" weight="medium" center color={colors.soft} style={{ flex: 1 }} numberOfLines={1}>
             {name}
           </T>
         ))}
@@ -110,7 +110,7 @@ export default function Month({ sprays = [], drip, start, chosen, onChoose, mont
           {signs.map((s) => (
             <Row key={s} style={{ gap: 7 }}>
               <DaySign state={s} color={looks[drip ? 'drip' : 'spray'].marks[s]} />
-              <T size={16} color={colors.soft}>
+              <T color={colors.soft}>
                 {(drip ? w.dripStates : w.dayStates)[s]}
               </T>
             </Row>

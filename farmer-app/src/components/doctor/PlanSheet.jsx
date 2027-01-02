@@ -64,7 +64,7 @@ export default function PlanSheet({ farmers, date: first, onClose, onDone }) {
           ))}
         </>
       )}
-      <T size={16} color={colors.soft}>
+      <T color={colors.soft}>
         {one ? 'The farmer gets a message in the app.' : 'Each farmer gets a message in the app.'}
       </T>
     </Sheet>

@@ -34,7 +34,7 @@ function Sizes({ size, onSize }) {
             onPress={() => onSize(litres)}
             style={{ minWidth: 70, minHeight: 50, paddingHorizontal: 12, borderRadius: 25, backgroundColor: chosen ? colors.vine : colors.mint, alignItems: 'center', justifyContent: 'center' }}
           >
-            <T size={20} weight="bold" color={chosen ? colors.white : colors.vine}>
+            <T size="lead" weight="bold" color={chosen ? colors.white : colors.vine}>
               {number(litres)}
             </T>
           </Tap>
@@ -62,10 +62,10 @@ function Pour({ product: p, color, value, done, marked, onPress }) {
           </View>
         </Pop>
       </View>
-      <T size={19} weight="medium" style={{ flex: 1, lineHeight: 26 }}>
+      <T size="lead" weight="medium" style={{ flex: 1 }}>
         {p.productName}
       </T>
-      <T size={27} weight="big">
+      <T size="page" weight="big">
         {value}
       </T>
     </Tap>
@@ -94,7 +94,7 @@ function Mixing({ spray, size, onSize }) {
   ]
   return (
     <>
-      <Card leaf style={{ gap: 12 }}>
+      <Card style={{ gap: 12 }}>
         <T weight="medium">{w.yourTank}</T>
         <Sizes size={size} onSize={(to) => (move(0), onSize(to))} />
       </Card>
@@ -110,13 +110,13 @@ function Mixing({ spray, size, onSize }) {
           <Tank key={Math.min(tank, tanks.length - 1)} products={spray.products} poured={poured} full={finished} />
           <View style={{ flex: 1, gap: 8, alignItems: 'flex-start' }}>
             {finished ? (
-              <Heading size={27} accessibilityLiveRegion="polite">
+              <Heading size="page" accessibilityLiveRegion="polite">
                 {w.allTanksReady(tanks.length)}
               </Heading>
             ) : (
               <>
                 <View>
-                  <Heading size={27}>{w.tankOf(tank + 1, tanks.length)}</Heading>
+                  <Heading size="page">{w.tankOf(tank + 1, tanks.length)}</Heading>
                   <T color={colors.soft}>{w.water(number(litres))}</T>
                 </View>
                 {listen.button(toSay)}
@@ -139,7 +139,7 @@ function Mixing({ spray, size, onSize }) {
         ) : (
           <>
             {listen.note}
-            <T size={17} color={colors.soft}>
+            <T color={colors.soft}>
               {w.tickPoured}
             </T>
             <View style={{ gap: 8 }}>

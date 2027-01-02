@@ -9,9 +9,9 @@ import { Card, Dot, Row, T } from './ui'
 
 /** One way to reach somebody, as half of a row */
 export const Way = ({ icon: Icon, fill, color, onPress, children }) => (
-  <Tap onPress={onPress} style={{ flex: 1, minHeight: 58, flexDirection: 'row', gap: 9, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 8, borderRadius: 18, borderTopRightRadius: 6, backgroundColor: fill }}>
-    <Icon size={23} color={color} strokeWidth={2.2} />
-    <T size={19} weight="bold" color={color} numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1 }}>
+  <Tap onPress={onPress} style={{ flex: 1, minHeight: 52, flexDirection: 'row', gap: 6, alignItems: 'center', justifyContent: 'center', paddingHorizontal: 4, borderRadius: 16, backgroundColor: fill }}>
+    <Icon size={21} color={color} strokeWidth={2.2} />
+    <T size="lead" weight="bold" color={color} numberOfLines={1} adjustsFontSizeToFit style={{ flexShrink: 1 }}>
       {children}
     </T>
   </Tap>
@@ -21,17 +21,17 @@ export const Way = ({ icon: Icon, fill, color, onPress, children }) => (
 export function DoctorCard({ doctor, message = '' }) {
   const { w } = useLang()
   return (
-    <Card style={{ gap: 16 }}>
+    <Card style={{ gap: 14 }}>
       <Row>
-        <Dot icon={Stethoscope} size={56} />
+        <Dot icon={Stethoscope} size={52} />
         <View style={{ flex: 1 }}>
-          <T size={16} color={colors.soft} style={{ lineHeight: 22 }}>
+          <T color={colors.soft}>
             {w.yourDoctor}
           </T>
-          <T size={22} weight="bold" style={{ lineHeight: 28 }}>
+          <T size="title" weight="bold">
             {doctor.name}
           </T>
-          <T size={18} color={colors.soft} style={{ lineHeight: 25 }}>
+          <T color={colors.soft}>
             {doctor.mobile.replace(/(\d{5})/, '$1 ')}
           </T>
         </View>

@@ -17,13 +17,13 @@ import { useOpened } from '../../lib/useSeen'
 
 /** One thing the consultant wrote down. A problem stands on red, so it is seen first. */
 const Seen = ({ icon: Icon, label, problem, children }) => (
-  <Row style={[{ alignItems: 'flex-start', gap: 14 }, problem && { padding: 16, borderRadius: 18, borderTopRightRadius: 5, backgroundColor: pales.bad }]}>
+  <Row style={[{ alignItems: 'flex-start', gap: 14 }, problem && { padding: 16, borderRadius: 18, backgroundColor: pales.bad }]}>
     <Icon size={26} color={problem ? tones.bad : colors.leaf} strokeWidth={2} style={{ marginTop: 2 }} />
     <View style={{ flex: 1 }}>
-      <T size={16} color={problem ? tones.bad : colors.soft} style={{ lineHeight: 22 }}>
+      <T color={problem ? tones.bad : colors.soft}>
         {label}
       </T>
-      <T size={problem ? 20 : 19} weight={problem ? 'bold' : 'medium'} style={{ lineHeight: 28 }}>
+      <T size="lead" weight={problem ? 'bold' : 'medium'}>
         {children}
       </T>
     </View>
@@ -48,7 +48,7 @@ function Advice({ sprays }) {
           <T color={colors.soft}>{w.noProducts}</T>
         </Card>
       ) : (
-        <T size={18} weight="medium" color={drip ? colors.drip : colors.leaf} style={{ marginLeft: 4 }}>
+        <T size="lead" weight="medium" color={drip ? colors.drip : colors.leaf} style={{ marginLeft: 4 }}>
           {drip ? w.dripCount(given, list.length) : w.sprayCount(given, list.length)}
         </T>
       )}
@@ -85,7 +85,7 @@ export default function Visit() {
       <Loaded query={visit}>
         {() => (
           <>
-            <Card leaf style={{ gap: 18 }}>
+            <Card style={{ gap: 18 }}>
               <Heading>{w.observations}</Heading>
               <ConditionScale value={v.farmCondition} />
               {v.problems && (

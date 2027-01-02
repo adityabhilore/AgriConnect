@@ -1,19 +1,19 @@
 import { useRouter } from 'expo-router'
-import { ArrowRight, Check, ChevronRight, Droplet, MapPin, Phone, SprayCan, StickyNote, Waves } from 'lucide-react-native'
+import { CalendarDays, Check, ChevronRight, CloudSun, Droplet, MessageCircle, Phone, SprayCan, StickyNote, Waves } from 'lucide-react-native'
 import { useWindowDimensions, View } from 'react-native'
+import { useSafeAreaInsets } from 'react-native-safe-area-context'
 import Bell from '../../components/Bell'
 import BestTime from '../../components/BestTime'
-import Doctor from '../../components/Doctor'
 import Farm from '../../components/Farm'
 import { Fields } from '../../components/Geometry'
 import Greeting from '../../components/Greeting'
 import { Pop, Rise, Tap } from '../../components/motion'
 import NewAdvice from '../../components/NewAdvice'
 import { PlotCard } from '../../components/Plots'
-import { Card, Heading, Loaded, Page, Row, T } from '../../components/ui'
+import { Button, Card, Heading, Loaded, Page, Row, T } from '../../components/ui'
 import { plotTitle } from '../../lib/advice'
 import { daysBetween, number, today } from '../../lib/format'
-import { useDoctor } from '../../lib/doctor'
+import { call, useDoctor, whatsapp } from '../../lib/doctor'
 import { useLang } from '../../lib/lang'
 import { useProfile, useSprays, useVisits, useWeatherHere } from '../../lib/queries'
 import { amount, forPlot, groupsOf, isDrip, nextToGive, ofKind, sprayDay } from '../../lib/sprays'
@@ -24,19 +24,16 @@ import { useNewVisits } from '../../lib/useSeen'
 import { useSprayTime } from '../../lib/useSprayTime'
 
 const LINES = 5 // products on a card, the rest is on the next screen
-const faint = 'rgba(255, 255, 255, 0.2)'
 
 /** One detail under the products: the water, or the note of the consultant */
 const Detail = ({ icon: Icon, children }) => (
   <Row style={{ gap: 10, alignItems: 'flex-start' }}>
-    <Icon size={20} color={colors.lime} strokeWidth={2.1} style={{ marginTop: 3 }} />
-    <T size={17} color={colors.white} style={{ flex: 1, lineHeight: 25 }}>
-      {children}
-    </T>
+    <Icon size={20} color={colors.leaf} strokeWidth={2.1} />
+    <T style={{ flex: 1 }}>{children}</T>
   </Row>
 )
 
-/** What to give today to one plot, product by product. The card opens it, and the button under it marks it as given. */
+/** What to give today to one plot, product by product. The card opens it, and the button marks it as given. */
 function Job({ sprays }) {
   const { w, lang } = useLang()
   const router = useRouter()
@@ -45,72 +42,58 @@ function Job({ sprays }) {
   const given = sprays.every((s) => s.doneOn)
   const products = sprays.flatMap((s) => s.products)
   const see = drip ? w.seeDrip : w.seeSpray
+  const color = drip ? colors.drip : colors.vine
   const Kind = drip ? Waves : SprayCan
   const mark = useMark()
   return (
-    <Card color={drip ? colors.drip : colors.vine} style={{ padding: 0, overflow: 'hidden' }}>
+    <Card style={{ padding: 0, overflow: 'hidden' }}>
       <Tap accessibilityLabel={`${see}, ${plotTitle(first, lang)}`} onPress={() => router.push(`/spray/${first.id}?plot=${first.plotId ?? ''}`)}>
-      <Row style={{ alignItems: 'flex-start', padding: 18, paddingBottom: 16, overflow: 'hidden' }}>
-        <Fields color={drip ? colors.drip : colors.vine} />
-        <View style={{ width: 50, height: 50, borderRadius: 16, borderTopRightRadius: 4, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}>
-          <Kind size={27} color={colors.ink} strokeWidth={2} />
-        </View>
-        <View style={{ flex: 1 }}>
-          <T size={25} weight="big" color={colors.white} accessibilityRole="header" style={{ lineHeight: 32 }}>
-            {given ? (drip ? w.doneDrip : w.done) : drip ? w.todayDrip : w.todaySpray}
-          </T>
-          <T size={17} color={colors.white} style={{ lineHeight: 24 }}>
-            {[plotTitle(first, lang), first.day !== null && w.plotDay(first.day).replace(' ', '\u00a0')].filter(Boolean).join(', ')}
-          </T>
-        </View>
-        {given && (
-          <Pop>
-            <View style={{ width: 50, height: 50, borderRadius: 25, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}>
-              <Check size={28} color={colors.vine} strokeWidth={3.6} />
+        <Row style={{ minHeight: 72, paddingHorizontal: 16, paddingVertical: 10, overflow: 'hidden', backgroundColor: color }}>
+          <Fields color={color} />
+          <View>
+            <Kind size={28} color={colors.lime} strokeWidth={2} />
+          </View>
+          <View style={{ flex: 1 }}>
+            <T size="title" weight="bold" color={colors.white} accessibilityRole="header">
+              {given ? (drip ? w.doneDrip : w.done) : drip ? w.todayDrip : w.todaySpray}
+            </T>
+            <T color={colors.white}>{[plotTitle(first, lang), first.day !== null && w.plotDay(first.day).replace(' ', '\u00a0')].filter(Boolean).join(', ')}</T>
+          </View>
+          {given ? (
+            <Pop>
+              <View style={{ width: 40, height: 40, borderRadius: 20, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}>
+                <Check size={24} color={colors.vine} strokeWidth={3.6} />
+              </View>
+            </Pop>
+          ) : (
+            <View>
+              <ChevronRight size={24} color={colors.white} strokeWidth={2.4} />
             </View>
-          </Pop>
-        )}
-      </Row>
-      <View style={{ padding: 18, paddingTop: 0, gap: 14 }}>
-        <View style={{ borderTopWidth: 1, borderColor: faint }}>
-          {products.slice(0, LINES).map((p) => (
-            <Row key={p.id} style={{ minHeight: 46, paddingVertical: 6, borderBottomWidth: 1, borderColor: faint }}>
-              <T size={18} weight="medium" color={colors.white} style={{ flex: 1, lineHeight: 25 }}>
-                {p.productName}
-              </T>
-              <T size={20} weight="bold" color={colors.white}>
+          )}
+        </Row>
+        <View style={{ paddingHorizontal: 16, paddingTop: 4, paddingBottom: 14 }}>
+          {products.slice(0, LINES).map((p, i) => (
+            <Row key={p.id} style={{ minHeight: 46, paddingVertical: 6, borderTopWidth: i && 1, borderColor: colors.line }}>
+              <T style={{ flex: 1 }}>{p.productName}</T>
+              <T size="lead" weight="bold" color={color}>
                 {amount(p.total, p.unit, w.units)}
               </T>
             </Row>
           ))}
-          {products.length > LINES && (
-            <T size={17} color={colors.white} style={{ paddingTop: 8 }}>
-              {`+ ${w.products(products.length - LINES)}`}
-            </T>
-          )}
+          {products.length > LINES && <T color={colors.soft}>{`+ ${w.products(products.length - LINES)}`}</T>}
+          {sprays.map((s) => (
+            <View key={s.id} style={{ gap: 6, marginTop: 6 }}>
+              {s.waterLitres > 0 && <Detail icon={Droplet}>{w.water(number(s.waterLitres))}</Detail>}
+              {s.instructions && <Detail icon={StickyNote}>{`${w.note}: ${s.instructions}`}</Detail>}
+            </View>
+          ))}
         </View>
-        {sprays.map((s) => (
-          <View key={s.id} style={{ gap: 6 }}>
-            {s.waterLitres > 0 && <Detail icon={Droplet}>{w.water(number(s.waterLitres))}</Detail>}
-            {s.instructions && <Detail icon={StickyNote}>{`${w.note}: ${s.instructions}`}</Detail>}
-          </View>
-        ))}
-        <Row style={{ minHeight: 54, borderRadius: 18, borderTopRightRadius: 6, paddingLeft: 20, paddingRight: 18, justifyContent: 'space-between', backgroundColor: given ? colors.white : colors.lime }}>
-          <T size={19} weight="bold" color={colors.vine}>
-            {see}
-          </T>
-          <ArrowRight size={25} color={colors.vine} strokeWidth={2.4} />
-        </Row>
-      </View>
       </Tap>
       {/* Two sprays of one day are marked one by one, on their own page */}
       {!given && sprays.length === 1 && (
-        <Tap onPress={() => mark(first, true, true)} style={{ minHeight: 56, marginHorizontal: 18, marginTop: -6, marginBottom: 18, borderRadius: 18, borderTopRightRadius: 6, borderWidth: 2, borderColor: colors.lime, paddingLeft: 18, paddingRight: 16, flexDirection: 'row', alignItems: 'center', justifyContent: 'space-between' }}>
-          <T size={19} weight="bold" color={colors.white} style={{ flexShrink: 1 }}>
-            {drip ? w.markDrip : w.markDone}
-          </T>
-          <Check size={26} color={colors.lime} strokeWidth={3} />
-        </Tap>
+        <Button icon={Check} onPress={() => mark(first, true, true)} style={{ marginHorizontal: 16, marginBottom: 16, backgroundColor: color }}>
+          {drip ? w.markDrip : w.markDone}
+        </Button>
       )}
     </Card>
   )
@@ -121,25 +104,54 @@ function Free({ next }) {
   const { w, lang } = useLang()
   const router = useRouter()
   return (
-    <Card color={colors.vine} accessibilityLabel={next && (isDrip(next) ? w.seeDrip : w.seeSpray)} onPress={next && (() => router.push(`/spray/${next.id}?plot=${next.plotId ?? ''}`))} style={{ padding: 20, overflow: 'hidden' }}>
+    <Card color={colors.vine} accessibilityLabel={next && (isDrip(next) ? w.seeDrip : w.seeSpray)} onPress={next && (() => router.push(`/spray/${next.id}?plot=${next.plotId ?? ''}`))} style={{ overflow: 'hidden' }}>
       <Fields />
       <Row>
         <View style={{ flex: 1 }}>
-          <T size={26} weight="big" color={colors.white} accessibilityRole="header">
+          <T size="page" weight="big" color={colors.white} accessibilityRole="header">
             {w.noSprayToday}
           </T>
-          <T size={18} color={colors.white}>
+          <T color={colors.white}>
             {next ? `${isDrip(next) ? w.nextDrip : w.nextSpray}: ${sprayDay(next, lang)}` : w.noSprays}
           </T>
           {next && (
-            <T size={17} color={colors.lime}>
+            <T color={colors.lime}>
               {plotTitle(next, lang)}
             </T>
           )}
         </View>
-        {next && <ArrowRight size={27} color={colors.lime} strokeWidth={2.4} />}
+        {next && <ChevronRight size={25} color={colors.lime} strokeWidth={2.4} />}
       </Row>
     </Card>
+  )
+}
+
+/** The four things that are asked for most, always in the same place. Without a number of the consultant there are two. */
+function Quick() {
+  const { w } = useLang()
+  const router = useRouter()
+  const doctor = useDoctor().data
+  const farmer = useProfile().data
+  const reach = doctor?.mobile && farmer
+  const all = [
+    reach && [Phone, w.call, () => call(doctor), `${w.call}: ${w.yourDoctor}, ${doctor.name}`],
+    reach && [MessageCircle, w.whatsapp, () => whatsapp(doctor, `${w.hello(farmer.fullName)}\n`), `${w.whatsapp}: ${w.yourDoctor}, ${doctor.name}`],
+    [CalendarDays, w.allVisits, () => router.push('/visits')],
+    [CloudSun, w.weather, () => router.push('/weather')],
+  ].filter(Boolean)
+  return (
+    <View style={{ flexDirection: 'row', gap: 8 }}>
+      {all.map(([Icon, text, go, label = text], i) => (
+        <Tap key={text} accessibilityLabel={label} onPress={go} style={{ flex: 1, alignItems: 'center', gap: 5 }}>
+          <View style={{ width: 54, height: 54, borderRadius: 18, borderTopRightRadius: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: reach && i === 0 ? colors.vine : colors.mint }}>
+            <Icon size={26} color={reach && i === 0 ? colors.lime : colors.vine} strokeWidth={2} />
+          </View>
+          <T size="tiny" weight="medium" center numberOfLines={1} adjustsFontSizeToFit>
+            {text}
+          </T>
+        </Tap>
+      ))}
+    </View>
   )
 }
 
@@ -156,42 +168,32 @@ function Farmer({ farmer: f }) {
     [w.nextVisit, days === null ? w.notPlanned : days < 0 ? w.visitLate(-days) : w.visitIn(days), days !== null && days < 0],
   ]
   return (
-    <Card leaf onPress={() => router.navigate('/farm')} accessibilityLabel={[f.fullName, f.mobile, place, ...facts.map(([name, value]) => `${name}: ${value}`)].join(', ')} style={{ padding: 0, overflow: 'hidden' }}>
-      <Row style={{ padding: 16, paddingBottom: 14 }}>
-        <View style={{ width: 58, height: 58, borderRadius: 19, borderTopRightRadius: 4, overflow: 'hidden', backgroundColor: colors.vine, alignItems: 'center', justifyContent: 'center' }}>
-          <Fields />
-          <T size={28} weight="big" color={colors.white}>
+    <Card onPress={() => router.navigate('/farm')} accessibilityLabel={[f.fullName, f.mobile, place, ...facts.map(([name, value]) => `${name}: ${value}`)].join(', ')} style={{ gap: 12 }}>
+      <Row>
+        <View style={{ width: 52, height: 52, borderRadius: 26, overflow: 'hidden', backgroundColor: colors.vine, alignItems: 'center', justifyContent: 'center' }}>
+          <T size="title" weight="big" color={colors.lime}>
             {[...f.fullName.trim()][0]?.toUpperCase()}
           </T>
         </View>
         <View style={{ flex: 1 }}>
-          <T size={22} weight="bold" style={{ lineHeight: 28 }}>
+          <T size="lead" weight="bold">
             {f.fullName}
           </T>
-          {[
-            [Phone, f.mobile],
-            [MapPin, place],
-          ].map(
-            ([Icon, text]) =>
-              text !== '' && (
-                <Row key={text} style={{ gap: 7, alignItems: 'flex-start' }}>
-                  <Icon size={15} color={colors.leaf} strokeWidth={2.2} style={{ marginTop: 5 }} />
-                  <T size={16} color={colors.soft} style={{ flex: 1, lineHeight: 23 }}>
-                    {text}
-                  </T>
-                </Row>
-              ),
-          )}
+          {[f.mobile, place].filter(Boolean).map((text) => (
+            <T key={text} color={colors.soft}>
+              {text}
+            </T>
+          ))}
         </View>
-        <ChevronRight size={24} color={colors.vine} strokeWidth={2.2} />
+        <ChevronRight size={24} color={colors.edge} strokeWidth={2.2} />
       </Row>
-      <View style={{ flexDirection: 'row', backgroundColor: colors.mint, paddingVertical: 9 }}>
+      <View style={{ flexDirection: 'row', borderTopWidth: 1, borderColor: colors.line, paddingTop: 12 }}>
         {facts.map(([name, value, late], i) => (
-          <View key={name} style={{ flexGrow: i === 1 ? 0.7 : 1.1, flexBasis: 0, paddingHorizontal: 6, borderLeftWidth: i && 1, borderLeftColor: colors.edge }}>
-            <T size={18} weight="bold" center color={late ? colors.red : colors.vine} numberOfLines={1} adjustsFontSizeToFit style={{ lineHeight: 24 }}>
+          <View key={name} style={{ flexGrow: i === 1 ? 0.7 : 1.1, flexBasis: 0, paddingHorizontal: 6, borderLeftWidth: i && 1, borderLeftColor: colors.line }}>
+            <T size="lead" weight="bold" center color={late ? colors.red : colors.vine} numberOfLines={1} adjustsFontSizeToFit>
               {value}
             </T>
-            <T size={14} center color={colors.soft} style={{ lineHeight: 19 }}>
+            <T size="tiny" center color={colors.soft}>
               {name}
             </T>
           </View>
@@ -210,6 +212,7 @@ function Cards({ farmer, sprays }) {
   const news = useNewVisits()
   return (
     <>
+      <Quick />
       {news.length > 0 && (
         <Rise>
           <NewAdvice visits={news} />
@@ -230,17 +233,8 @@ function Cards({ farmer, sprays }) {
           <BestTime date={date} time={time} />
         </Rise>
       )}
-      <Rise after={2} style={{ gap: 12 }}>
-        <Row style={{ marginLeft: 4, gap: 10 }}>
-          <Heading>{w.yourPlots}</Heading>
-          {farmer.plots.length > 0 && (
-            <View style={{ minWidth: 34, height: 32, borderRadius: 11, borderTopRightRadius: 3, paddingHorizontal: 9, alignItems: 'center', justifyContent: 'center', backgroundColor: colors.lime }}>
-              <T size={18} weight="bold" style={{ lineHeight: 24 }}>
-                {farmer.plots.length}
-              </T>
-            </View>
-          )}
-        </Row>
+      <Rise after={2} style={{ gap: 10 }}>
+        <Heading style={{ marginLeft: 4 }}>{w.yourPlots}</Heading>
         {farmer.plots.length === 0 && (
           <Card>
             <T color={colors.soft}>{w.noPlots}</T>
@@ -250,8 +244,7 @@ function Cards({ farmer, sprays }) {
           <PlotCard key={plot.id} plot={plot} sprays={forPlot(sprays, plot.id)} />
         ))}
       </Rise>
-      <Rise after={3} style={{ gap: 18 }}>
-        <Doctor />
+      <Rise after={3}>
         <Farmer farmer={farmer} />
       </Rise>
     </>
@@ -261,20 +254,22 @@ function Cards({ farmer, sprays }) {
 /** A real farm on top with the name, the time and the weather. Then new advice, what to do today, the best time for it, and the plots. */
 export default function Home() {
   const { height: phone } = useWindowDimensions()
+  const insets = useSafeAreaInsets()
   const profile = useProfile()
   const sprays = useSprays()
   const weather = useWeatherHere()
   const doctor = useDoctor()
   const visits = useVisits()
   const messages = useMessages()
-  const height = Math.round(Math.min(480, Math.max(370, phone * 0.49)))
+  const height = insets.top + Math.round(Math.min(390, Math.max(286, phone * 0.43)))
   return (
     <Page
       tab
-      scene={<Farm height={height} ground={height * 0.34} />}
+      scene={<Farm height={height} ground={height * 0.12} />}
       sceneHeight={height}
       shade={0.45}
       right={<Bell />}
+      name={profile.data?.fullName}
       head={profile.data && <Greeting name={profile.data.fullName} />}
       query={{ refetch: () => Promise.all([profile.refetch(), sprays.refetch(), weather.refetch(), doctor.refetch(), visits.refetch(), messages.refetch()]) }}
     >

@@ -28,15 +28,15 @@ export default function Undo() {
   useEffect(() => forgetLast, [path])
   if (!spray) return null
   return (
-    <View pointerEvents="box-none" style={{ position: 'absolute', left: 14, right: 14, bottom: insets.bottom + (TABS.includes(path) ? 104 : 16), alignItems: 'center' }}>
+    <View pointerEvents="box-none" style={{ position: 'absolute', left: 14, right: 14, bottom: insets.bottom + (TABS.includes(path) ? 84 : 16), alignItems: 'center' }}>
       <Rise key={spray.id} style={{ width: '100%', maxWidth: MAX_WIDTH - 28 }}>
-        <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 68, borderRadius: 20, borderTopRightRadius: 6, paddingLeft: 14, paddingRight: 8, paddingVertical: 8, backgroundColor: colors.ink, boxShadow: '0 8px 28px rgba(8, 30, 18, 0.35)' }}>
+        <View accessibilityLiveRegion="polite" style={{ flexDirection: 'row', alignItems: 'center', gap: 12, minHeight: 68, borderRadius: 20, paddingLeft: 14, paddingRight: 8, paddingVertical: 8, backgroundColor: colors.ink, boxShadow: '0 8px 28px rgba(8, 30, 18, 0.35)' }}>
           <Check size={26} strokeWidth={3.2} color={colors.lime} />
           <View style={{ flex: 1 }}>
-            <T size={18} weight="bold" color={colors.white} style={{ lineHeight: 25 }}>
+            <T size="lead" weight="bold" color={colors.white}>
               {isDrip(spray) ? w.doneDrip : w.done}
             </T>
-            <T size={16} color={colors.white} style={{ lineHeight: 22 }}>
+            <T color={colors.white}>
               {sprayDay(spray, lang)}
             </T>
           </View>
@@ -46,9 +46,9 @@ export default function Undo() {
               mark(spray, false)
               forgetLast()
             }}
-            style={{ minHeight: 50, justifyContent: 'center', borderRadius: 14, borderTopRightRadius: 4, borderWidth: 2, borderColor: colors.lime, paddingHorizontal: 16 }}
+            style={{ minHeight: 50, justifyContent: 'center', borderRadius: 14, borderWidth: 2, borderColor: colors.lime, paddingHorizontal: 16 }}
           >
-            <T size={18} weight="bold" color={colors.lime}>
+            <T size="lead" weight="bold" color={colors.lime}>
               {w.undo}
             </T>
           </Pressable>

@@ -20,24 +20,24 @@ export function NextVisit({ farmer }) {
   const { w, lang } = useLang()
   const next = nextVisitText(farmer, w, lang)
   return (
-    <Card leaf>
+    <Card>
       <Row style={{ gap: 16 }}>
-        <View style={{ width: 56, height: 56, borderRadius: 18, borderTopRightRadius: 4, backgroundColor: next.late ? colors.sun : colors.lime, alignItems: 'center', justifyContent: 'center' }}>
-          <CalendarDays size={29} color={colors.ink} strokeWidth={2} />
+        <View style={{ width: 48, height: 48, borderRadius: 16, backgroundColor: next.late ? colors.sun : colors.lime, alignItems: 'center', justifyContent: 'center' }}>
+          <CalendarDays size={26} color={colors.ink} strokeWidth={2} />
         </View>
         <View style={{ flex: 1 }}>
-          <T size={17} color={colors.soft} style={{ lineHeight: 23 }}>
+          <T color={colors.soft}>
             {w.nextVisit}
           </T>
-          <T size={25} weight="big" style={{ lineHeight: 32 }}>
+          <T size="title" weight="big">
             {next.date}
           </T>
           {next.time !== '' && (
-            <T size={21} weight="bold" style={{ lineHeight: 29 }}>
+            <T size="lead" weight="bold">
               {next.time}
             </T>
           )}
-          <T size={18} weight="medium" color={next.late ? colors.red : colors.leaf} style={{ lineHeight: 25 }}>
+          <T size="lead" weight="medium" color={next.late ? colors.red : colors.leaf}>
             {next.when}
           </T>
         </View>
@@ -56,16 +56,16 @@ export function ConditionScale({ value }) {
   return (
     <View accessible accessibilityLabel={`${w.cropCondition}: ${w.conditions[value]}`} style={{ gap: 10 }}>
       <View>
-        <T size={17} color={colors.soft} style={{ lineHeight: 23 }}>
+        <T color={colors.soft}>
           {w.cropCondition}
         </T>
-        <T size={28} weight="big" style={{ lineHeight: 36 }}>
+        <T size="page" weight="big">
           {w.conditions[value]}
         </T>
       </View>
       <Row style={{ gap: 5 }} aria-hidden>
         {steps.map((step, i) => (
-          <View key={step} style={{ flex: 1, height: 14, borderRadius: 7, borderTopRightRadius: 3, backgroundColor: i <= at ? fills[at] : colors.line }} />
+          <View key={step} style={{ flex: 1, height: 10, borderRadius: 5, backgroundColor: i <= at ? fills[at] : colors.line }} />
         ))}
       </Row>
     </View>

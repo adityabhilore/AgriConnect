@@ -68,17 +68,17 @@ export default function Popup() {
   return (
     <View pointerEvents="box-none" style={{ position: 'absolute', left: 12, right: 12, top: insets.top + 10, alignItems: 'center' }}>
       <Drop key={first.id}>
-        <View accessibilityLiveRegion="assertive" role="alert" style={{ flexDirection: 'row', alignItems: 'flex-start', borderRadius: 22, borderTopRightRadius: 6, borderWidth: 2, borderColor: colors.lime, backgroundColor: colors.white, boxShadow: '0 10px 34px rgba(8, 30, 18, 0.38)' }}>
+        <View accessibilityLiveRegion="assertive" role="alert" style={{ flexDirection: 'row', alignItems: 'flex-start', borderRadius: 20, borderWidth: 1, borderColor: colors.line, backgroundColor: colors.white, boxShadow: '0 10px 34px rgba(8, 30, 18, 0.38)' }}>
           <Tap onPress={go} style={{ flex: 1, flexDirection: 'row', alignItems: 'flex-start', gap: 13, padding: 14, paddingRight: 0 }}>
-            <View style={{ width: 48, height: 48, borderRadius: 16, borderTopRightRadius: 4, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}>
+            <View style={{ width: 44, height: 44, borderRadius: 14, backgroundColor: colors.lime, alignItems: 'center', justifyContent: 'center' }}>
               <Icon size={26} color={colors.vine} strokeWidth={2.1} />
             </View>
             <View style={{ flex: 1 }}>
-              <T size={20} weight="bold" style={{ lineHeight: 27 }}>
+              <T size="lead" weight="bold">
                 {title}
               </T>
               {lines.map((line) => (
-                <T key={line} size={17} color={colors.soft} style={{ lineHeight: 24 }}>
+                <T key={line} color={colors.soft}>
                   {line}
                 </T>
               ))}

@@ -16,7 +16,7 @@ import { useNewVisits } from '../lib/useSeen'
 const Advised = ({ icon: Icon, color, children }) => (
   <Row style={{ gap: 6 }}>
     <Icon size={18} color={color} strokeWidth={2.1} />
-    <T size={16} weight="medium" color={color} style={{ lineHeight: 23 }}>
+    <T weight="medium" color={color}>
       {children}
     </T>
   </Row>
@@ -30,16 +30,16 @@ function Visit({ visit: v, isNew }) {
   return (
     <Card onPress={() => router.push(`/visit/${v.id}`)} style={{ padding: 14 }}>
       <Row style={{ alignItems: 'flex-start', gap: 14 }}>
-        <Image source={cropPhoto(v.cropName, v.variety)} style={{ width: 64, height: 64, borderRadius: 19, borderTopRightRadius: 5 }} resizeMode="cover" aria-hidden />
+        <Image source={cropPhoto(v.cropName, v.variety)} style={{ width: 64, height: 64, borderRadius: 19 }} resizeMode="cover" aria-hidden />
         <View style={{ flex: 1, gap: 4 }}>
           <Row style={{ justifyContent: 'space-between', gap: 8, flexWrap: 'wrap' }}>
-            <T size={23} weight="bold" style={{ lineHeight: 30 }}>
+            <T size="title" weight="bold">
               {day(v.visitDate, lang)}
             </T>
             <Row style={{ gap: 8 }}>
               {isNew && (
-                <View style={{ borderRadius: 14, borderTopRightRadius: 4, paddingHorizontal: 12, paddingVertical: 2, backgroundColor: colors.lime }}>
-                  <T size={17} weight="bold" style={{ lineHeight: 24 }}>
+                <View style={{ borderRadius: 14, paddingHorizontal: 12, paddingVertical: 2, backgroundColor: colors.lime }}>
+                  <T weight="bold">
                     {w.newVisit}
                   </T>
                 </View>
@@ -47,11 +47,11 @@ function Visit({ visit: v, isNew }) {
               <Condition value={v.farmCondition} />
             </Row>
           </Row>
-          <T size={17} color={colors.soft} style={{ lineHeight: 24 }}>
+          <T color={colors.soft}>
             {[plotTitle(v, lang), v.day !== null && w.plotDay(v.day).replace(' ', '\u00a0')].filter(Boolean).join(', ')}
           </T>
           {v.problems && (
-            <T size={18} weight="medium" numberOfLines={2} style={{ lineHeight: 25 }}>
+            <T size="lead" weight="medium" numberOfLines={2}>
               {v.problems}
             </T>
           )}

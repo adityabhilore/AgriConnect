@@ -12,10 +12,10 @@ function TabIcon({ icon: Icon, focused }) {
   }, [at, focused])
   const grow = useAnimatedStyle(() => ({ opacity: Math.min(1, at.value), transform: [{ scaleX: 0.4 + at.value * 0.6 }] }))
   return (
-    <View style={{ width: 68, height: 38, alignItems: 'center', justifyContent: 'center' }}>
-      <Animated.View style={[{ position: 'absolute', width: 68, height: 38, borderRadius: 14, borderTopRightRadius: 4, backgroundColor: colors.vine }, grow]} />
+    <View style={{ width: 60, height: 32, alignItems: 'center', justifyContent: 'center' }}>
+      <Animated.View style={[{ position: 'absolute', width: 60, height: 32, borderRadius: 16, backgroundColor: colors.vine }, grow]} />
       <View style={{ zIndex: 1 }}>
-        <Icon size={25} color={focused ? colors.lime : colors.vine} fill={focused ? 'transparent' : colors.mint} strokeWidth={1.9} />
+        <Icon size={24} color={focused ? colors.lime : colors.vine} fill={focused ? 'transparent' : colors.mint} strokeWidth={1.9} />
       </View>
     </View>
   )
@@ -32,8 +32,8 @@ export function useTabOptions() {
     tabBarActiveTintColor: colors.vine,
     tabBarInactiveTintColor: colors.soft,
     tabBarLabelPosition: 'below-icon',
-    tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 15, lineHeight: 22, marginTop: 3 },
-    tabBarIconStyle: { width: 68, height: 38 },
-    tabBarStyle: { height: 92 + insets.bottom, paddingTop: 10, paddingBottom: 8 + insets.bottom, borderTopWidth: 0, backgroundColor: colors.white, elevation: 0, boxShadow: '0 -4px 18px rgba(16, 50, 32, 0.10)' },
+    tabBarLabelStyle: { fontFamily: fonts.medium, fontSize: 14, lineHeight: 23, marginTop: 1 },
+    tabBarIconStyle: { width: 60, height: 32 },
+    tabBarStyle: { height: 72 + insets.bottom, paddingTop: 7, paddingBottom: 4 + insets.bottom, borderTopWidth: 1, borderTopColor: colors.line, backgroundColor: colors.white, elevation: 0 },
   }
 }

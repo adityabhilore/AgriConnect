@@ -33,9 +33,9 @@ export default function Notice() {
   return (
     <View pointerEvents="none" style={{ position: 'absolute', left: 14, right: 14, top: insets.top + 10, alignItems: 'center' }}>
       <Rise key={shown.key} style={{ width: '100%', maxWidth: MAX_WIDTH - 28 }}>
-        <View accessibilityLiveRegion="polite" role="status" style={{ flexDirection: 'row', alignItems: 'center', gap: 13, minHeight: 66, borderRadius: 20, borderTopRightRadius: 6, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: shown.waiting ? colors.sun : colors.lime, boxShadow: '0 8px 28px rgba(8, 30, 18, 0.35)' }}>
+        <View accessibilityLiveRegion="polite" role="status" style={{ flexDirection: 'row', alignItems: 'center', gap: 13, minHeight: 66, borderRadius: 20, paddingHorizontal: 16, paddingVertical: 12, backgroundColor: shown.waiting ? colors.sun : colors.lime, boxShadow: '0 8px 28px rgba(8, 30, 18, 0.35)' }}>
           <Sign size={26} strokeWidth={2.4} color={colors.ink} />
-          <T size={18} weight="medium" style={{ flex: 1, lineHeight: 25 }}>
+          <T size="lead" weight="medium" style={{ flex: 1 }}>
             {shown.text}
           </T>
         </View>

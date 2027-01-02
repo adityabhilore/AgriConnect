@@ -28,15 +28,15 @@ function Line({ visit: v, first, chosen, onChoose }) {
   return (
     <View style={{ flexDirection: 'row', alignItems: 'center', borderTopWidth: first ? 0 : 1, borderColor: colors.line }}>
       <Tap accessibilityRole="checkbox" accessibilityLabel={v.fullName} accessibilityState={{ checked: chosen }} aria-checked={chosen} onPress={onChoose} style={{ flex: 1, flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 78, paddingVertical: 10 }}>
-        <View style={{ width: 32, height: 32, borderRadius: 11, borderTopRightRadius: 4, borderWidth: 2, borderColor: chosen ? colors.vine : colors.edge, backgroundColor: chosen ? colors.vine : colors.white, alignItems: 'center', justifyContent: 'center' }}>{chosen && <Check size={21} color={colors.lime} strokeWidth={3.6} />}</View>
+        <View style={{ width: 32, height: 32, borderRadius: 11, borderWidth: 2, borderColor: chosen ? colors.vine : colors.edge, backgroundColor: chosen ? colors.vine : colors.white, alignItems: 'center', justifyContent: 'center' }}>{chosen && <Check size={21} color={colors.lime} strokeWidth={3.6} />}</View>
         <View style={{ flex: 1 }}>
-          <T size={19} weight="medium" style={{ lineHeight: 26 }}>
+          <T size="lead" weight="medium">
             {v.fullName}
           </T>
-          <T size={17} color={v.daysOverdue > 0 ? colors.red : colors.leaf} weight="medium" style={{ lineHeight: 23 }}>
+          <T color={v.daysOverdue > 0 ? colors.red : colors.leaf} weight="medium">
             {when}
           </T>
-          <T size={16} color={colors.soft} style={{ lineHeight: 22 }}>
+          <T color={colors.soft}>
             {v.villageName}
           </T>
         </View>
@@ -88,7 +88,7 @@ export default function NextVisits() {
       query={schedule}
       foot={picked.length > 0 && <Button onPress={() => setPlanning(true)}>{picked.length === 1 ? `Plan the visit to ${picked[0].fullName}` : `Plan the visits to ${picked.length} farmers`}</Button>}
     >
-      <Card leaf style={{ gap: 14 }}>
+      <Card style={{ gap: 14 }}>
         <Input label="Name or village" value={text} onChangeText={setText} autoCorrect={false} />
         {villages.length > 1 && villages.length <= 12 && <Chips small options={[[null, 'All'], ...villages]} value={village} onChange={setVillage} />}
       </Card>

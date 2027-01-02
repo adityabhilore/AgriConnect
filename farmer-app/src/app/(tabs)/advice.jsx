@@ -30,8 +30,8 @@ function Diary({ sprays, drip, plot }) {
           <Ticket key={s.id} sorted spray={s} behind={colors.white} onPress={() => open(s)} />
         ))}
         {chosen.length === 0 && (
-          <View style={{ borderRadius: 22, backgroundColor: colors.page, paddingHorizontal: 18, paddingVertical: 14 }}>
-            <T size={20} weight="bold">
+          <View style={{ borderRadius: 14, backgroundColor: colors.page, paddingHorizontal: 16, paddingVertical: 12 }}>
+            <T size="lead" weight="bold">
               {day(date, lang)}
             </T>
             <T color={colors.soft}>{drip ? (sprays.length ? w.noDripDay : w.noDrips) : sprays.length ? w.noSprayDay : w.noSprays}</T>
@@ -61,7 +61,7 @@ export default function SprayDiary() {
       corner={sprayPhoto}
       head={
         plot ? (
-          <View style={{ marginTop: 56 }}>
+          <View style={{ marginTop: 26 }}>
             <PlotPicker />
           </View>
         ) : (

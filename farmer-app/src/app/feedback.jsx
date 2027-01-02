@@ -47,21 +47,21 @@ export default function Feedback() {
           <Note tone="good">{w.feedbackSent}</Note>
         </Card>
       ) : (
-        <Card leaf style={{ gap: 20 }}>
+        <Card style={{ gap: 20 }}>
           <View style={{ gap: 14 }}>
             <Heading>{w.howWasIt}</Heading>
-            <Row style={{ justifyContent: 'space-between', gap: 0, marginHorizontal: -8 }}>
+            <Row style={{ justifyContent: 'space-between', gap: 2, marginHorizontal: -6 }}>
               {faces.map((Face, i) => {
                 const chosen = rating === i + 1
                 return (
-                  <Tap key={w.ratings[i]} accessibilityRole="button" accessibilityLabel={`${i + 1}: ${w.ratings[i]}`} accessibilityState={{ selected: chosen }} onPress={() => choose(i + 1)} style={{ width: 62, height: 62, borderRadius: 31, borderWidth: 4, borderColor: chosen ? colors.vine : colors.white, backgroundColor: moods[i], alignItems: 'center', justifyContent: 'center' }}>
-                    <Face size={36} color={colors.ink} strokeWidth={1.8} />
+                  <Tap key={w.ratings[i]} accessibilityRole="button" accessibilityLabel={`${i + 1}: ${w.ratings[i]}`} accessibilityState={{ selected: chosen }} onPress={() => choose(i + 1)} style={{ flex: 1, maxWidth: 62, aspectRatio: 1, borderRadius: 31, borderWidth: 4, borderColor: chosen ? colors.vine : colors.white, backgroundColor: moods[i], alignItems: 'center', justifyContent: 'center' }}>
+                    <Face size={32} color={colors.ink} strokeWidth={1.8} />
                   </Tap>
                 )
               })}
             </Row>
             {rating > 0 && (
-              <T size={26} weight="big" center>
+              <T size="page" weight="big" center>
                 {w.ratings[rating - 1]}
               </T>
             )}

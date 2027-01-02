@@ -54,9 +54,9 @@ export function OfflineLine() {
   const [hour, minute] = time.split(':')
   const when = [date !== today() && day(date, lang), w.time(Number(hour), minute)].filter(Boolean).join(', ')
   return (
-    <View accessibilityLiveRegion="polite" style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 38, borderRadius: 14, borderTopRightRadius: 4, paddingHorizontal: 13, paddingVertical: 5, backgroundColor: colors.sun }}>
+    <View accessibilityLiveRegion="polite" style={{ alignSelf: 'flex-start', flexDirection: 'row', alignItems: 'center', gap: 9, minHeight: 38, borderRadius: 14, paddingHorizontal: 13, paddingVertical: 5, backgroundColor: colors.sun }}>
       <CloudOff size={20} color={colors.ink} strokeWidth={2.2} />
-      <T size={16} weight="medium" style={{ flexShrink: 1, lineHeight: 22 }}>
+      <T weight="medium" style={{ flexShrink: 1 }}>
         {w.offline(when)}
       </T>
     </View>

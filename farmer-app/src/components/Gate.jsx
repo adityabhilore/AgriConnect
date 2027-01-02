@@ -57,7 +57,7 @@ function Hill({ width }) {
 function Languages() {
   const { w, lang, setLang } = useLang()
   return (
-    <View accessibilityRole="radiogroup" accessibilityLabel={w.language} style={{ flexDirection: 'row', alignSelf: 'flex-end', padding: 4, borderRadius: 17, borderTopRightRadius: 6, backgroundColor: 'rgba(7, 36, 21, 0.8)' }}>
+    <View accessibilityRole="radiogroup" accessibilityLabel={w.language} style={{ flexDirection: 'row', alignSelf: 'flex-end', padding: 4, borderRadius: 17, backgroundColor: 'rgba(7, 36, 21, 0.8)' }}>
       {Object.entries(languages).map(([key, name]) => (
         <Pressable
           key={key}
@@ -65,9 +65,9 @@ function Languages() {
           accessibilityState={{ checked: key === lang }}
           aria-checked={key === lang}
           onPress={() => setLang(key)}
-          style={{ minHeight: 44, minWidth: 66, paddingHorizontal: 12, borderRadius: 13, borderTopRightRadius: 4, alignItems: 'center', justifyContent: 'center', backgroundColor: key === lang ? colors.lime : 'transparent' }}
+          style={{ minHeight: 44, minWidth: 66, paddingHorizontal: 12, borderRadius: 13, alignItems: 'center', justifyContent: 'center', backgroundColor: key === lang ? colors.lime : 'transparent' }}
         >
-          <T size={17} weight="bold" color={key === lang ? colors.ink : colors.white}>
+          <T weight="bold" color={key === lang ? colors.ink : colors.white}>
             {name}
           </T>
         </Pressable>
@@ -77,7 +77,7 @@ function Languages() {
 }
 
 /** The screens before the farm: the vineyard on top, and what to fill in on the ground in front of it */
-export default function Gate({ title, size = 30, detail, children }) {
+export default function Gate({ title, size = 'page', detail, children }) {
   const { width, height: phone } = useWindowDimensions()
   const insets = useSafeAreaInsets()
   const height = Math.round(Math.max(236, Math.min(400, phone * 0.37)))
@@ -102,13 +102,13 @@ export default function Gate({ title, size = 30, detail, children }) {
           <Hill width={width} />
           <View style={{ width: '100%', maxWidth: MAX_WIDTH, alignSelf: 'center', paddingHorizontal: 22, paddingTop: 26, paddingBottom: insets.bottom + 26, gap: 20 }}>
             <View>
-              <View style={{ width: 82, height: 82, marginBottom: 6, borderRadius: 26, borderTopRightRadius: 7, overflow: 'hidden', borderWidth: 3, borderColor: colors.lime, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' }}>
+              <View style={{ width: 82, height: 82, marginBottom: 6, borderRadius: 26, overflow: 'hidden', borderWidth: 3, borderColor: colors.lime, backgroundColor: colors.white, alignItems: 'center', justifyContent: 'center' }}>
                 <Image source={require('../../assets/icon-foreground.png')} style={{ width: 128, height: 128 }} aria-hidden />
               </View>
               <Title size={size} color={colors.white}>
                 {title}
               </Title>
-              <T size={18} color={colors.white} style={{ lineHeight: 26 }}>
+              <T color={colors.white}>
                 {detail}
               </T>
             </View>
@@ -128,13 +128,13 @@ export function Field({ icon: Icon, label, before, hint, secret, ...props }) {
   const See = shown ? EyeOff : Eye
   return (
     <View style={{ gap: 5 }}>
-      <T size={17} weight="medium" color={colors.white}>
+      <T weight="medium" color={colors.white}>
         {label}
       </T>
-      <Row style={{ minHeight: 62, gap: 0, borderRadius: 18, borderTopRightRadius: 6, borderWidth: 3, borderColor: focused ? colors.lime : colors.white, backgroundColor: colors.white, paddingLeft: 13 }}>
+      <Row style={{ minHeight: 62, gap: 0, borderRadius: 18, borderWidth: 3, borderColor: focused ? colors.lime : colors.white, backgroundColor: colors.white, paddingLeft: 13 }}>
         <Icon size={24} color={colors.leaf} strokeWidth={2.1} />
         {before && (
-          <T size={20} weight="medium" color={colors.soft} style={{ marginLeft: 10 }}>
+          <T size="lead" weight="medium" color={colors.soft} style={{ marginLeft: 10 }}>
             {before}
           </T>
         )}
@@ -154,7 +154,7 @@ export function Field({ icon: Icon, label, before, hint, secret, ...props }) {
         )}
       </Row>
       {hint && (
-        <T size={16} color={colors.white}>
+        <T color={colors.white}>
           {hint}
         </T>
       )}
@@ -164,12 +164,12 @@ export function Field({ icon: Icon, label, before, hint, secret, ...props }) {
 
 /** The lime button that opens the farm */
 export const Enter = ({ busy, onPress, children }) => (
-  <Tap disabled={busy} onPress={onPress} style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 20, borderRadius: 20, borderTopRightRadius: 6, backgroundColor: colors.lime }}>
+  <Tap disabled={busy} onPress={onPress} style={{ minHeight: 64, flexDirection: 'row', alignItems: 'center', justifyContent: 'center', gap: 12, paddingHorizontal: 20, borderRadius: 20, backgroundColor: colors.lime }}>
     {busy ? (
       <ActivityIndicator color={colors.vine} />
     ) : (
       <>
-        <T size={22} weight="big" color={colors.vine} style={{ flexShrink: 1 }}>
+        <T size="title" weight="big" color={colors.vine} style={{ flexShrink: 1 }}>
           {children}
         </T>
         <ArrowRight size={26} color={colors.vine} strokeWidth={2.6} />

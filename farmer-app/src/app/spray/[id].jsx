@@ -56,7 +56,7 @@ export default function SprayPage() {
       query={sprays}
     >
       {list.map((spray, i) => (
-        <Card key={spray.id} leaf={i === 0} style={{ gap: 12, padding: 14 }}>
+        <Card key={spray.id} style={{ gap: 12, paddingVertical: 8 }}>
           {i === 0 && listen.note}
           {!single && <Heading>{how(spray, w)}</Heading>}
           <Products spray={spray} item={listen.item} />

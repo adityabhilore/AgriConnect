@@ -42,7 +42,7 @@ function Line({ item, first, have, onPress }) {
       onPress={onPress}
       style={{ flexDirection: 'row', alignItems: 'center', gap: 14, minHeight: 74, paddingVertical: 10, borderTopWidth: first ? 0 : 1, borderColor: have ? colors.white : colors.line }}
     >
-      <View style={{ width: 34, height: 34, borderRadius: 11, borderTopRightRadius: 3, borderWidth: 2, borderColor: have ? colors.leaf : colors.edge, backgroundColor: have ? colors.leaf : colors.white, alignItems: 'center', justifyContent: 'center' }}>
+      <View style={{ width: 34, height: 34, borderRadius: 11, borderWidth: 2, borderColor: have ? colors.leaf : colors.edge, backgroundColor: have ? colors.leaf : colors.white, alignItems: 'center', justifyContent: 'center' }}>
         {have && (
           <Pop>
             <Check size={23} color={colors.white} strokeWidth={3.2} />
@@ -50,14 +50,14 @@ function Line({ item, first, have, onPress }) {
         )}
       </View>
       <View style={{ flex: 1 }}>
-        <T size={19} weight="medium" color={have ? colors.soft : colors.ink} style={{ lineHeight: 26 }}>
+        <T size="lead" weight="medium" color={have ? colors.soft : colors.ink}>
           {item.name}
         </T>
-        <T size={16} color={colors.soft} style={{ lineHeight: 22 }}>
+        <T color={colors.soft}>
           {when}
         </T>
       </View>
-      <T size={22} weight="bold" color={have ? colors.soft : colors.ink}>
+      <T size="title" weight="bold" color={have ? colors.soft : colors.ink}>
         {much}
       </T>
     </Tap>
@@ -75,7 +75,7 @@ function Lists({ buy, have, mark }) {
               <Line key={item.id} first={i === 0} item={item} have={false} onPress={() => mark(item, true)} />
             ))}
           </Slip>
-          <T size={17} color={colors.soft} center>
+          <T color={colors.soft} center>
             {w.tickBought}
           </T>
         </View>
@@ -83,7 +83,7 @@ function Lists({ buy, have, mark }) {
         <Card>
           <Row>
             <Dot icon={PackageCheck} color={colors.lime} size={56} />
-            <T size={20} weight="bold" style={{ flex: 1 }}>
+            <T size="lead" weight="bold" style={{ flex: 1 }}>
               {have.length ? w.allBought : w.nothingToBuy}
             </T>
           </Row>
@@ -123,7 +123,7 @@ export default function Shopping() {
         )
       }
     >
-      <Card leaf style={{ padding: 10 }}>
+      <Card style={{ padding: 10 }}>
         <Switch label={w.shoppingList} options={[[7, w.days(7)], [15, w.days(15)], [0, w.allDays]]} value={days} onChange={setDays} />
       </Card>
       <Loaded query={sprays}>{() => buy && <Lists buy={buy} have={have} mark={mark} />}</Loaded>

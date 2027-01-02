@@ -13,10 +13,10 @@ function Balance({ balance: b }) {
   const done = b.totalFee > 0 && b.outstanding <= 0
   return (
     <View style={{ marginTop: 12 }}>
-      <T size={19} color={colors.white}>
+      <T size="lead" color={colors.white}>
         {b.outstanding < 0 ? w.paidAhead : done ? w.allPaid : w.toPay}
       </T>
-      <T size={54} weight="big" color={colors.lime} numberOfLines={1} adjustsFontSizeToFit style={{ lineHeight: 66 }}>
+      <T size="hero" weight="big" color={colors.lime} numberOfLines={1} adjustsFontSizeToFit>
         {money(done && b.outstanding === 0 ? b.paid : Math.abs(b.outstanding))}
       </T>
       {b.totalFee > 0 && (
@@ -38,7 +38,7 @@ export default function Fees() {
         {({ agreements, payments }) => (
           <>
             <List style={{ paddingTop: 16 }}>
-              <T size={24} weight="bold" accessibilityRole="header">
+              <T size="title" weight="bold" accessibilityRole="header">
                 {w.payments}
               </T>
               {payments.length === 0 && (

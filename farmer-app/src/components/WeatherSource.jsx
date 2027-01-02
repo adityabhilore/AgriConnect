@@ -8,13 +8,13 @@ export default function WeatherSource({ place }) {
   const { w } = useLang()
   return (
     <View style={{ gap: 6, paddingHorizontal: 4 }}>
-      <T size={15} color={colors.soft}>
+      <T size="tiny" color={colors.soft}>
         {w.weatherFor(place)}{' '}
-        <T size={15} weight="medium" color={colors.vine} accessibilityRole="link" style={{ textDecorationLine: 'underline' }} onPress={() => Linking.openURL('https://www.weatherapi.com/').catch(() => {})}>
+        <T size="tiny" weight="medium" color={colors.vine} accessibilityRole="link" style={{ textDecorationLine: 'underline' }} onPress={() => Linking.openURL('https://www.weatherapi.com/').catch(() => {})}>
           WeatherAPI.com
         </T>
       </T>
-      <T size={15} color={colors.soft}>
+      <T size="tiny" color={colors.soft}>
         {w.forecastOnly}
       </T>
     </View>
